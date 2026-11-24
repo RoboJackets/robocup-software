@@ -3,10 +3,14 @@
 <package format="3">
   <name>rj_referee</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>
+    Referee nodes for the RoboCup stack. external_referee_node receives SSL
+    game controller packets over UDP multicast during real matches;
+    internal_referee_node takes referee commands from the UI for simulation
+    and testing. Both publish game state, team info, and match state to ROS topics.
+  </description>
   <maintainer email="n8.wert.b@gmail.com">n8w3rt</maintainer>
-  <license>TODO: License declaration</license>
-
+  <license>Apache-2.0</license>
   <depend>rclcpp</depend>
   <depend>boost</depend>
   <depend>fmt</depend>
