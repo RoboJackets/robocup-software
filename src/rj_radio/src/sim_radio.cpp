@@ -2,70 +2,16 @@
 
 #include <rj_common/ros_params.hpp>
 
-using namespace std;
+#include "rj_radio/sim_radio/conversions.hpp"
+
 using namespace boost::asio;
 
 namespace radio {
 
-static SimulatorCommand convert_placement_to_proto(
-    const rj_ui_msgs::srv::SimPlacement::Request& placement) {
-    SimulatorCommand packet;
-    auto* control = packet.mutable_control();
-    if (!placement.ball.position.empty()) {
-        const auto& position = placement.ball.position.at(0);
-        control->mutable_teleport_ball()->set_x(static_cast<float>(position.x));
-        control->mutable_teleport_ball()->set_y(static_cast<float>(position.y));
-        control->mutable_teleport_ball()->set_z(0);
-        control->mutable_teleport_ball()->set_vx(0);
-        control->mutable_teleport_ball()->set_vy(0);
-        control->mutable_teleport_ball()->set_vz(0);
-        control->mutable_teleport_ball()->set_teleport_safely(true);
-    }
-
-    if (!placement.ball.velocity.empty()) {
-        const auto& velocity = placement.ball.velocity.at(0);
-        control->mutable_teleport_ball()->set_vx(velocity.x);
-        control->mutable_teleport_ball()->set_vy(velocity.y);
-        control->mutable_teleport_ball()->set_vz(0);
-    }
-
-    for (const auto& robot : placement.robots) {
-        auto* robot_proto = control->add_teleport_robot();
-        robot_proto->set_x(static_cast<float>(robot.pose.position.x));
-        robot_proto->set_y(static_cast<float>(robot.pose.position.y));
-        robot_proto->set_orientation(static_cast<float>(robot.pose.heading));
-
-        robot_proto->set_v_x(0);
-        robot_proto->set_v_y(0);
-        robot_proto->set_v_angular(0);
-        robot_proto->mutable_id()->set_id(robot.robot_id);
-        robot_proto->mutable_id()->set_team(robot.is_blue_team ? Team::BLUE : Team::YELLOW);
-
-        // TODO(Kevin): make this only happen in sim (set a param)
-        // this line sets robots with an ID above 6 to "not present", meaning
-        // they will be removed on their next sim command
-        // see "rj_protos/ssl-simulation-protocol/proto/ssl_simulation_control.proto"
-        //
-        // to see this in effect, click and drag the robots expected to be not
-        // present and they should disappear
-        if (robot.robot_id <= 5) {
-            robot_proto->set_present(true);
-        } else {
-            robot_proto->set_present(false);
-        }
-    }
-    return packet;
-}
-
 SimRadio::SimRadio(bool blue_team)
     : Radio(),
       socket_(io_service_, ip::udp::endpoint(ip::udp::v4(), blue_team ? kSimBlueStatusPort
-                                                                      : kSimYellowStatusPort)),
-      blue_team_(blue_team) {
-    for (size_t i = 0; i < kNumShells; ++i) {
-        last_sent_diff_.emplace_back(RJ::now());
-    }
-
+                                                                      : kSimYellowStatusPort)) {
     /* IP addr our radio should bind to
      * see PR #1887 for last time this file was used w/ external interface
      * run ifconfig to see list of interfaces on this computer
@@ -75,9 +21,11 @@ SimRadio::SimRadio(bool blue_team)
      */
     param_radio_interface_ = declare_required_param<std::string>(
         *this, "interface", "IP address of the simulator to send robot commands to");
+    param_visible_robots_ = declare_required_param<int>(
+        *this, "visible_robots", "Number of robots (per team) that should be visible in the sim");
     address_ = boost::asio::ip::make_address(param_radio_interface_).to_v4();
     robot_control_endpoint_ =
-        ip::udp::endpoint(address_, blue_team_ ? kSimBlueCommandPort : kSimYellowCommandPort);
+        ip::udp::endpoint(address_, blue_team ? kSimBlueCommandPort : kSimYellowCommandPort);
     sim_control_endpoint_ = ip::udp::endpoint(address_, kSimCommandPort);
 
     interface_callback_handle_ =
@@ -90,18 +38,21 @@ SimRadio::SimRadio(bool blue_team)
                     param_radio_interface_ = param.as_string();
                     address_ = ip::make_address(param_radio_interface_).to_v4();
                     robot_control_endpoint_ = ip::udp::endpoint(
-                        address_, blue_team_ ? kSimBlueCommandPort : kSimYellowCommandPort);
+                        address_, this->blue_team() ? kSimBlueCommandPort : kSimYellowCommandPort);
                     sim_control_endpoint_ = ip::udp::endpoint(address_, kSimCommandPort);
+                } else if (param.get_name() == "visible_robots") {
+                    param_visible_robots_ = param.as_int();
+                    // Assume visible robots are alive in sim
+                    for (uint8_t robot_id = 0; robot_id < param_visible_robots_; robot_id++) {
+                        alive_robots_[robot_id] = true;
+                    }
+                    reveal_robots(param_visible_robots_);
                 }
             }
 
             return result;
         });
 
-    // assume robots 0-6 are always alive in sim
-    for (uint8_t robot_id = 0; robot_id < 6; robot_id++) {
-        alive_robots_[robot_id] = true;
-    }
     alive_robots_pub_ = this->create_publisher<rj_radio_msgs::msg::AliveRobots>(
         topics::kAliveRobotsTopic, rclcpp::QoS(1));
 
@@ -114,41 +65,56 @@ SimRadio::SimRadio(bool blue_team)
     buffer_.resize(1024);
     start_receive();
 
-    const auto& placement_callback =
+    sim_placement_service_ = create_service<rj_ui_msgs::srv::SimPlacement>(
+        sim::topics::kSimPlacementSrv,
         [this](const rj_ui_msgs::srv::SimPlacement::Request::SharedPtr request,  // NOLINT
                [[maybe_unused]] const rj_ui_msgs::srv::SimPlacement::Response::SharedPtr
                    response) {  // NOLINT
-            send_sim_command(convert_placement_to_proto(*request));
-        };
-    sim_placement_service_ = create_service<rj_ui_msgs::srv::SimPlacement>(
-        sim::topics::kSimPlacementSrv, placement_callback);
+            SimulatorCommand cmd;
+            rclcpp::TypeAdapter<SimulatorCommand,
+                                rj_ui_msgs::srv::SimPlacement::Request>::convert_to_custom(*request,
+                                                                                           cmd);
+            send_sim_command(cmd);
+        });
+
+    // Make sure the correct number of robots are visible in the sim
+    reveal_robots(param_visible_robots_);
+}
+
+void SimRadio::send_control_messages(const std::array<ControlMessage, kNumShells>& messages) {
+    RobotControl sim_packet;
+
+    for (size_t robot_id = 0; robot_id < kNumShells; robot_id++) {
+        const auto& message = messages.at(robot_id);
+        if (message.motion_setpoint && message.manipulator_setpoint) {
+            rclcpp::TypeAdapter<RobotControl, radio::SimRadioCommand>::convert_to_custom(
+                radio::SimRadioCommand{static_cast<int>(robot_id), message.motion_setpoint,
+                                       message.manipulator_setpoint, hardware_params_},
+                sim_packet);
+        }
+    }
+
+    std::string out;
+    if (sim_packet.SerializeToString(&out)) {
+        socket_.send_to(boost::asio::buffer(out), robot_control_endpoint_);
+    } else {
+        SPDLOG_ERROR("Failed to serialize RobotControl packet");
+    }
 }
 
 void SimRadio::send_control_message(uint8_t robot_id,
                                     const rj_control_msgs::msg::MotionSetpoint& motion,
-                                    const rj_control_msgs::msg::ManipulatorSetpoint& manipulator,
-                                    strategy::Positions role) {
+                                    const rj_control_msgs::msg::ManipulatorSetpoint& manipulator) {
     RobotControl sim_packet;
-
-    // Send a sim packet with a single robot. The simulator can handle many robots, but our commands
-    // may come in at different times and it should be fine to just recalculate like this.
-    // TODO(Kyle): Verify that this is okay.
-    if (RJ::now() - last_sent_diff_.at(robot_id) < 5.1ms) {
-        return;
-    }
-    last_sent_diff_.at(robot_id) = RJ::now();
-    RobotCommand* sim_robot = sim_packet.add_robot_commands();
-    ConvertTx::ros_to_sim(manipulator, motion, robot_id, sim_robot, hardware_params_);
-
+    rclcpp::TypeAdapter<RobotControl, radio::SimRadioCommand>::convert_to_custom(
+        radio::SimRadioCommand{
+            static_cast<int>(robot_id),
+            std::make_shared<rj_control_msgs::msg::MotionSetpoint>(motion),
+            std::make_shared<rj_control_msgs::msg::ManipulatorSetpoint>(manipulator),
+            hardware_params_},
+        sim_packet);
     std::string out;
     sim_packet.SerializeToString(&out);
-
-    // print kick speed
-    // TODO(Alex): replace with UI indicator
-    /* if (sim_robot->kick_speed() > 0) { */
-    /*     SPDLOG_ERROR("sim_robot: {} {} {} \n", sim_robot->id(), sim_robot->kick_speed(), */
-    /*                  sim_robot->dribbler_speed()); */
-    /* } */
 
     socket_.send_to(buffer(out), robot_control_endpoint_);
 }
@@ -164,68 +130,45 @@ void SimRadio::start_receive() {
 }
 
 void SimRadio::receive_packet(const boost::system::error_code& error, std::size_t num_bytes) {
-    std::string data(buffer_.begin(), buffer_.end());
-    handle_receive(data);
-    start_receive();
-}
-
-void SimRadio::handle_receive(const std::string& data) {
-    RobotControlResponse packet;
-
-    packet.ParseFromString(data);
-
-    for (int pkt_idx = 0; pkt_idx < packet.feedback_size(); pkt_idx++) {
-        rj_radio_msgs::msg::RobotStatus status_ros;
-        RobotStatus status;
-        const RobotFeedback& sim_status = packet.feedback(pkt_idx);
-        ConvertRx::sim_to_status(sim_status, &status);
-        ConvertRx::status_to_ros(status, &status_ros);
-
-        publish_robot_status(status_ros.robot_id, status_ros);
-    }
-}
-
-void SimRadio::stop_robots() {
-    RobotControl sim_packet;
-
-    for (size_t shell = 0; shell < kNumShells; shell++) {
-        auto* sim_robot = sim_packet.add_robot_commands();
-        sim_robot->set_id(shell);
-        auto* local_velocity = sim_robot->mutable_move_command()->mutable_local_velocity();
-        local_velocity->set_forward(0);
-        local_velocity->set_left(0);
-        local_velocity->set_angular(0);
-
-        sim_robot->set_kick_speed(0);
-        sim_robot->set_kick_angle(0);
-
-        sim_robot->set_dribbler_speed(0);
-    }
-
-    std::string out;
-    sim_packet.SerializeToString(&out);
-    socket_.send_to(boost::asio::buffer(out), ip::udp::endpoint(ip::udp::v4(), kSimCommandPort));
-}
-
-void SimRadio::switch_team(bool blue_team) {
-    if (blue_team == blue_team_) {
+    if (error.failed()) {
+        SPDLOG_ERROR("Error receiving packet: {}", error.message());
+        start_receive();
         return;
     }
 
-    blue_team_ = blue_team;
+    // Decode the robot control response packet
+    RobotControlResponse packet;
+    std::string data(buffer_.begin(), buffer_.begin() + num_bytes);
+    if (!packet.ParseFromString(data)) {
+        SPDLOG_ERROR("Failed to parse RobotControlResponse packet");
+        start_receive();
+        return;
+    }
 
+    for (int pkt_idx = 0; pkt_idx < packet.feedback_size(); pkt_idx++) {
+        rj_radio_msgs::msg::RobotStatus status_ros;
+        const RobotFeedback& sim_status = packet.feedback(pkt_idx);
+        rclcpp::TypeAdapter<RobotFeedback, rj_radio_msgs::msg::RobotStatus>::convert_to_ros_message(
+            sim_status, status_ros);
+        publish_robot_status(status_ros.robot_id, status_ros);
+    }
+
+    // Start receiving the next packet
+    start_receive();
+}
+
+void SimRadio::switch_team(bool blue_team) {
     if (socket_.is_open()) {
-        stop_robots();
+        // Send an empty control message to stop all robots before switching teams
+        send_control_messages({});
         socket_.close();
     }
 
     socket_.open(ip::udp::v4());
 
     int status_port = blue_team ? kSimBlueStatusPort : kSimYellowStatusPort;
-
-    // Let them throw exceptions
-    // TODO(Kevin): fix me, in scrim-2022 we used the below line; what is this
-    // IP supposed to be?
+    // Bind to the localhost sim (if running on a network the commented line is the correct address
+    // to use)
     socket_.bind(ip::udp::endpoint(ip::udp::v4(), status_port));
     // socket_.bind(ip::udp::endpoint(ip::make_address("172.25.0.11").to_v4(), status_port));
 
@@ -241,6 +184,34 @@ void SimRadio::send_sim_command(const SimulatorCommand& cmd) {
     if (bytes == 0) {
         SPDLOG_ERROR("Sent 0 bytes.");
     }
+}
+
+void SimRadio::reveal_robots(int visible_robots) {
+    SimulatorCommand cmd;
+    auto* control = cmd.mutable_control();
+    // Set the visibility of our robots
+    for (size_t robot_id = 0; robot_id < kNumShells; robot_id++) {
+        auto* robot_proto = control->add_teleport_robot();
+        robot_proto->mutable_id()->set_id(robot_id);
+        robot_proto->mutable_id()->set_team(blue_team() ? Team::BLUE : Team::YELLOW);
+        if (robot_id < static_cast<size_t>(visible_robots)) {
+            robot_proto->set_present(true);
+        } else {
+            robot_proto->set_present(false);
+        }
+    }
+    // Set the visiblity of the opponent robots
+    for (size_t robot_id = 0; robot_id < kNumShells; robot_id++) {
+        auto* robot_proto = control->add_teleport_robot();
+        robot_proto->mutable_id()->set_id(robot_id);
+        robot_proto->mutable_id()->set_team(blue_team() ? Team::YELLOW : Team::BLUE);
+        if (robot_id < static_cast<size_t>(visible_robots)) {
+            robot_proto->set_present(true);
+        } else {
+            robot_proto->set_present(false);
+        }
+    }
+    send_sim_command(cmd);
 }
 
 }  // namespace radio
