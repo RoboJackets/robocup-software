@@ -15,6 +15,9 @@ Radio::Radio() : Node{"radio"} {
         declare_required_param<double>(*this, "robot.chip_angle", "Simulator chip angle (degrees)");
     hardware_params_.max_dribbler_speed = declare_required_param<double>(
         *this, "robot.max_dribbler_speed", "Simulator dribbler speed at full dribble (rpm)");
+    double hz = declare_required_param<double>(
+        *this, "hz", "Frequency (Hz) at which to send control messages to the robots");
+    tick_period_ = std::chrono::milliseconds(static_cast<int>(1000.0 / hz));
 
     hardware_params_callback_handle_ =
         add_on_set_parameters_callback([this](const std::vector<rclcpp::Parameter>& params) {
@@ -32,6 +35,15 @@ Radio::Radio() : Node{"radio"} {
                     updated.chip_angle = param.as_double();
                 } else if (name == "robot.max_dribbler_speed") {
                     updated.max_dribbler_speed = param.as_double();
+                } else if (name == "hz") {
+                    tick_period_ =
+                        std::chrono::milliseconds(static_cast<int>(1000.0 / param.as_double()));
+                    try {
+                        tick_timer_->cancel();
+                    } catch (const std::exception& e) {
+                        RCLCPP_ERROR(get_logger(), "Failed to cancel tick timer: %s", e.what());
+                    }
+                    tick_timer_ = create_wall_timer(tick_period_, [this]() { tick(); });
                 }
             }
 
@@ -74,8 +86,8 @@ Radio::Radio() : Node{"radio"} {
         referee::topics::kTeamColorTopic, rclcpp::QoS(1).transient_local(),
         [this](rj_referee_msgs::msg::TeamColor::SharedPtr color) {  // NOLINT
             if (color->is_blue != blue_team_) {
-                blue_team_ = color->is_blue;
                 switch_team(color->is_blue);
+                blue_team_ = color->is_blue;
             }
         });
 
@@ -85,14 +97,13 @@ Radio::Radio() : Node{"radio"} {
         manipulator_subs_.at(i) = create_subscription<rj_control_msgs::msg::ManipulatorSetpoint>(
             control::topics::manipulator_setpoint_topic(i), rclcpp::QoS(1),
             [this, i](rj_control_msgs::msg::ManipulatorSetpoint::SharedPtr manipulator) {  // NOLINT
-                manipulators_cached_.at(i) = *manipulator;
+                robot_control_messages_.at(i).manipulator_setpoint = manipulator;
             });
         motion_subs_.at(i) = create_subscription<rj_control_msgs::msg::MotionSetpoint>(
             control::topics::motion_setpoint_topic(i), rclcpp::QoS(1),
             [this, i](rj_control_msgs::msg::MotionSetpoint::SharedPtr motion) {  // NOLINT
                 last_updates_.at(i) = RJ::now();
-                motions_[i] = motion;
-                send_control_message(i, *motion, manipulators_cached_.at(i), positions_.at(i));
+                robot_control_messages_.at(i).motion_setpoint = motion;
             });
     }
 
@@ -114,30 +125,36 @@ void Radio::publish_alive_robots(const rj_radio_msgs::msg::AliveRobots& alive_ro
 bool Radio::blue_team() const { return blue_team_; }
 
 void Radio::tick() {
+    // Check for incoming messages
     poll_receive();
 
+    // Send stop commands to robots that have not been updated in a while
     RJ::Time update_time = RJ::now();
-
     for (size_t i = 0; i < kNumShells; i++) {
+        // If we are past the timeout
         if (last_updates_.at(i) + RJ::Seconds(param_timeout_) < update_time) {
             // Send Alive Robots an Empty Motion Command (i.e. `STOP`)
             using rj_control_msgs::msg::ManipulatorSetpoint;
             using rj_control_msgs::msg::MotionSetpoint;
 
             // Send a NOP packet if we haven't got any updates.
-            const auto motion = rj_control_msgs::build<MotionSetpoint>()
-                                    .velocity_x_mps(0)
-                                    .velocity_y_mps(0)
-                                    .velocity_z_radps(0);
-            const auto manipulator = rj_control_msgs::build<ManipulatorSetpoint>()
-                                         .shoot_mode(ManipulatorSetpoint::SHOOT_MODE_KICK)
-                                         .trigger_mode(ManipulatorSetpoint::TRIGGER_MODE_STAND_DOWN)
-                                         .kick_speed(0)
-                                         .dribbler_speed(0);
-            last_updates_.at(i) = RJ::now();
-            send_control_message(i, motion, manipulator, positions_.at(i));
+            robot_control_messages_.at(i).motion_setpoint =
+                std::make_shared<MotionSetpoint>(rj_control_msgs::build<MotionSetpoint>()
+                                                     .velocity_x_mps(0)
+                                                     .velocity_y_mps(0)
+                                                     .velocity_z_radps(0));
+            robot_control_messages_.at(i).manipulator_setpoint =
+                std::make_shared<ManipulatorSetpoint>(
+                    rj_control_msgs::build<ManipulatorSetpoint>()
+                        .shoot_mode(ManipulatorSetpoint::SHOOT_MODE_KICK)
+                        .trigger_mode(ManipulatorSetpoint::TRIGGER_MODE_STAND_DOWN)
+                        .kick_speed(0)
+                        .dribbler_speed(0));
         }
     }
+
+    // Send the control messages to each robot.
+    send_control_messages(robot_control_messages_);
 }
 
 }  // namespace radio

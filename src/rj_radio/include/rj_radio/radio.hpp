@@ -1,13 +1,8 @@
 #pragma once
 
-#include <deque>
-#include <mutex>
-
 #include <rclcpp/rclcpp.hpp>
 #include <spdlog/spdlog.h>
 
-#include <rj_common/radio/packet_convert.hpp>
-#include <rj_common/radio/robot_status.hpp>
 #include <rj_common/robot_intent.hpp>
 #include <rj_common/strategy/positions.hpp>
 #include <rj_common/topic_names.hpp>
@@ -17,7 +12,20 @@
 #include <rj_radio_msgs/msg/robot_status.hpp>
 #include <rj_referee_msgs/msg/team_color.hpp>
 
+#include "rj_radio/robot_hardware_params.hpp"
+
 namespace radio {
+
+/**
+ * @brief The data to be sent to an individual robot
+ *
+ */
+struct ControlMessage {
+    // The motion setpoint for the robot (i.e. it's command velocity)
+    std::shared_ptr<rj_control_msgs::msg::MotionSetpoint> motion_setpoint;
+    // The manipulator commands for the robot (i.e. dribbler speed, kick speed, kick mode)
+    std::shared_ptr<rj_control_msgs::msg::ManipulatorSetpoint> manipulator_setpoint;
+};
 
 /**
  * @brief Sends and receives information to/from our robots.
@@ -39,17 +47,33 @@ public:
 
 protected:
     /**
+     * @brief Send a control message to all robots. This will be called every tick by the radio
+     * to send the most recent control message for each robot.  The radio parent node will handle
+     * sending stop commands to robots that have not received a new command for a while by
+     * overwriting the most recent control message for that robot with a stop command.
+     *
+     * @param messages The most recent control message for each robot. The index of the array
+     * corresponds to the robot id.
+     */
+    virtual void send_control_messages(const std::array<ControlMessage, kNumShells>& messages) {
+        for (size_t robot_id = 0; robot_id < kNumShells; robot_id++) {
+            const auto& message = messages.at(robot_id);
+            if (message.motion_setpoint && message.manipulator_setpoint) {
+                send_control_message(static_cast<int>(robot_id), *message.motion_setpoint,
+                                     *message.manipulator_setpoint);
+            }
+        }
+    }
+    /**
      * @brief Send a control message to the corresponding robot.
      *
      * @param robot_id The robot to send to
      * @param motion The (x (m/s), y (m/s), z (rad/s)) velocities for the robot to move at
      * @param manipulator The Shoot Mode, Trigger Mode, Kick Speed, and Dribbler Speed for the Robot
-     * @param role The position for the robot
      */
-    virtual void send_control_message(uint8_t robot_id,
-                                      const rj_control_msgs::msg::MotionSetpoint& motion,
-                                      const rj_control_msgs::msg::ManipulatorSetpoint& manipulator,
-                                      strategy::Positions role) = 0;
+    virtual void send_control_message(
+        uint8_t robot_id, const rj_control_msgs::msg::MotionSetpoint& motion,
+        const rj_control_msgs::msg::ManipulatorSetpoint& manipulator) = 0;
 
     /**
      * @brief Poll the receiver service for Messages.
@@ -60,7 +84,7 @@ protected:
     /**
      * @brief Switch the team this radio is sending data to.
      *
-     * @param blue_team
+     * @param blue_team Are we going to be sending to the blue team?
      */
     virtual void switch_team(bool blue_team) = 0;
 
@@ -93,8 +117,8 @@ private:
      *
      */
     void tick();
-    // Time between consecutive calls to tick().
-    std::chrono::milliseconds tick_period_ = std::chrono::milliseconds(100);
+    // Time between consecutive calls to tick(). 10 milliseconds = 100Hz
+    std::chrono::milliseconds tick_period_ = std::chrono::milliseconds(10);
     // Ros timer to trigger tick every tick_period
     rclcpp::TimerBase::SharedPtr tick_timer_;
 
@@ -111,18 +135,15 @@ private:
     // Ros subscribers to receive velocity commands, which are sent to the robot
     std::array<rclcpp::Subscription<rj_control_msgs::msg::MotionSetpoint>::SharedPtr, kNumShells>
         motion_subs_;
-    // Last Update Timestamps (per robot)
-    std::array<RJ::Time, kNumShells> last_updates_ = {};
-    // Cached last velocity command
-    std::array<rj_control_msgs::msg::MotionSetpoint::SharedPtr, kNumShells> motions_;
-
     // Ros subscribers to receive auxillary control (i.e. shoot_mode, trigger_mode, kick_speed, and
     // dribbler_speed) which are stored and sent to the robot
     std::array<rclcpp::Subscription<rj_control_msgs::msg::ManipulatorSetpoint>::SharedPtr,
                kNumShells>
         manipulator_subs_;
-    // Cached auxillary control information
-    std::array<rj_control_msgs::msg::ManipulatorSetpoint, kNumShells> manipulators_cached_;
+    // Last Update Timestamps (per robot)
+    std::array<RJ::Time, kNumShells> last_updates_ = {};
+    // The most recent control message for each robot
+    std::array<ControlMessage, kNumShells> robot_control_messages_ = {};
 
     // Ros subscriber for the team's color.
     rclcpp::Subscription<rj_referee_msgs::msg::TeamColor>::SharedPtr team_color_sub_;

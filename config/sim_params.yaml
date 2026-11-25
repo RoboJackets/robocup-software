@@ -198,6 +198,9 @@
     timeout: 0.25
     use_sim_time: false
     interface: "127.0.0.1"
+    # Number of robots to reveal per team in the simulator.
+    visible_robots: 6
+    hz: 100.0
 
 /vision_receiver:
   ros__parameters:
