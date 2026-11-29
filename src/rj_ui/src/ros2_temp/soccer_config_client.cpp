@@ -1,9 +1,27 @@
 #include "rj_ui/ros2_temp/soccer_config_client.hpp"
 
+#include <mutex>
+
 namespace ros2_temp {
 SoccerConfigClient::SoccerConfigClient(Context* context) : context_{context} {
-    config_client_ = std::make_shared<config_client::ConfigClientNode>("soccer_config_client");
-    executor_.add_node(config_client_);
+    node_ = std::make_shared<rclcpp::Node>("soccer_config_client");
+    executor_.add_node(node_);
+
+    game_settings_sub_ = node_->create_subscription<GameSettings::Msg>(
+        referee::topics::kGameSettingsTopic, rclcpp::QoS(1).transient_local(),
+        [this](GameSettings::Msg::ConstSharedPtr msg) {
+            std::lock_guard<std::mutex> guard{mutex_};
+            game_settings_ = *msg;
+            has_game_settings_ = true;
+        });
+
+    field_dimensions_sub_ = node_->create_subscription<FieldDimensions::Msg>(
+        vision_filter::topics::kFieldDimensionsTopic, rclcpp::QoS(1).transient_local(),
+        [this](FieldDimensions::Msg::ConstSharedPtr msg) {
+            std::lock_guard<std::mutex> guard{mutex_};
+            field_dimensions_ = *msg;
+            has_field_dimensions_ = true;
+        });
 
     worker_ = std::thread{&SoccerConfigClient::spin, this};
 }
@@ -11,14 +29,16 @@ SoccerConfigClient::SoccerConfigClient(Context* context) : context_{context} {
 void SoccerConfigClient::spin() { executor_.spin(); }
 
 void SoccerConfigClient::run() {
+    std::lock_guard<std::mutex> guard{mutex_};
+
     // Check if it is connected, otherwise the below calls are invalid.
-    if (!config_client_->connected()) {
+    if (!has_field_dimensions_ || !has_game_settings_) {
         return;
     }
 
     rclcpp::TypeAdapter<GameSettings, GameSettings::Msg>::convert_to_custom(
-        config_client_->game_settings_threaded(), context_->game_settings);
+        game_settings_, context_->game_settings);
     rclcpp::TypeAdapter<FieldDimensions, FieldDimensions::Msg>::convert_to_custom(
-        config_client_->field_dimensions_threaded(), context_->field_dimensions);
+        field_dimensions_, context_->field_dimensions);
 }
 }  // namespace ros2_temp
