@@ -90,6 +90,5 @@ private:
 
     Point center_;
     float radius_;
-
 };
 }

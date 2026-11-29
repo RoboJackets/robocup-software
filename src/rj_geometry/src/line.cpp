@@ -8,8 +8,8 @@ namespace rj_geometry {
 // Has Simple Test
 float Line::dist_to(Point p) const {
     const Point d = delta();
-    const auto top = static_cast<float>(d.x() * (points_[0].y() - p.y()) -
-                                        (points_[0].x() - p.x()) * d.y());
+    const auto top =
+        static_cast<float>(d.x() * (points_[0].y() - p.y()) - (points_[0].x() - p.x()) * d.y());
 
     return std::fabs(top) / static_cast<float>(d.mag());
 }

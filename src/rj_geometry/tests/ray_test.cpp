@@ -1,7 +1,8 @@
+#include "rj_geometry/ray.hpp"
+
 #include <gtest/gtest.h>
 
 #include "rj_geometry/point.hpp"
-#include "rj_geometry/ray.hpp"
 
 namespace rj_geometry::Testing {
 

@@ -68,12 +68,8 @@ public:
 
     // --- Operators ---
 
-    std::shared_ptr<Shape> operator[](unsigned int index) {
-        return subshapes_[index];
-    }
-    std::shared_ptr<const Shape> operator[](unsigned int index) const {
-        return subshapes_[index];
-    }
+    std::shared_ptr<Shape> operator[](unsigned int index) { return subshapes_[index]; }
+    std::shared_ptr<const Shape> operator[](unsigned int index) const { return subshapes_[index]; }
 
     // --- Shape virtuals ---
 
@@ -127,7 +123,6 @@ protected:
     // --- Custom utilities ---
 
     // ... none for now ...
-
 };
 
 }  // namespace rj_geometry

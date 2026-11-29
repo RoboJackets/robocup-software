@@ -90,6 +90,5 @@ private:
     // --- Hidden parameters ---
 
     std::vector<Point> vertices_;
-
 };
 }  // namespace rj_geometry
