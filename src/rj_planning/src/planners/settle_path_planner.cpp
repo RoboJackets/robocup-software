@@ -424,9 +424,14 @@ Trajectory SettlePathPlanner::dampen(const PlanRequest& plan_request, RobotInsta
     // to move down
     // Accounts for weird targets
     Point ball_movement_dir(average_ball_vel_.normalized());
-    Ray ball_movement_ray(ball.position + delta_pos, ball_movement_dir);
-    Point nearest_point_to_robot = ball_movement_ray.nearest_point(start_instant.position());
-    double dist_to_ball_movement_ray = (start_instant.position() - nearest_point_to_robot).mag();
+    Point ball_movement_origin = ball.position + delta_pos;
+    Ray ball_movement_ray(ball_movement_origin, ball_movement_dir);
+    // The triangle math needs the true perpendicular gap, so project onto the full
+    // ball line here. This point may be behind the ball; it is clamped onto the ray below.
+    Point nearest_point_to_robot =
+        ball_movement_origin +
+        ball_movement_dir * ball_movement_dir.dot(start_instant.position() - ball_movement_origin);
+    double dist_to_ball_movement_line = (start_instant.position() - nearest_point_to_robot).mag();
 
     // Default to just moving to the closest point on the line
     Point final_stopping_point(nearest_point_to_robot);
@@ -435,23 +440,25 @@ Trajectory SettlePathPlanner::dampen(const PlanRequest& plan_request, RobotInsta
     if (stopping_dist >= 0.01f) {
         // The closer we are to the line, the less we should move into the line
         // to stop overshoot
-        double percent_stopping_dist_to_ball_movement_ray =
-            dist_to_ball_movement_ray / stopping_dist;
+        double percent_stopping_dist_to_ball_movement_line =
+            dist_to_ball_movement_line / stopping_dist;
 
         // 0% should be just stopping at stopping_dist down the ball movement
         // line from the nearest_point_to_robot 100% or more should just be trying
         // to get to the nearest_point_to_robot (Default case)
-        if (percent_stopping_dist_to_ball_movement_ray < 1) {
+        if (percent_stopping_dist_to_ball_movement_line < 1) {
             // c^2 - a^2 = b^2
             // c is stopping dist, a is dist to ball line
             // b is dist down ball line
-            double dist_down_ball_movement_ray =
+            double dist_down_ball_movement_line =
                 std::sqrt(stopping_dist * stopping_dist -
-                          dist_to_ball_movement_ray * dist_to_ball_movement_ray);
+                          dist_to_ball_movement_line * dist_to_ball_movement_line);
             final_stopping_point =
-                nearest_point_to_robot + dist_down_ball_movement_ray * ball_movement_dir;
+                nearest_point_to_robot + dist_down_ball_movement_line * ball_movement_dir;
         }
     }
+
+    final_stopping_point = ball_movement_ray.nearest_point(final_stopping_point);
 
     // Target stopping point with 0 speed.
     LinearMotionInstant final_stopping_motion{final_stopping_point};
