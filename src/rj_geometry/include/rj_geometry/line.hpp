@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <cassert>
 #include <ostream>
 #include <sstream>
 #include <string>
@@ -21,16 +22,15 @@ public:
 
     // --- Constructors ---
 
-    Line() = default;
     /**
      * Initialize a line through two points.
      *
      * @param p1: a point on the line
-     * @param p2: another point on the line
+     * @param p2: another point on the line, distinct from p1
      *
-     * NOTE: no assertions will be raised for degenerate lines (p1 == p2)
+     * @note if p1 and p2 are identical, an assertion will be thrown
      */
-    explicit Line(Point p1, Point p2) : points_{p1, p2} {}
+    explicit Line(Point p1, Point p2) : points_{p1, p2} { assert(p1 != p2); }
 
     // --- Getters ---
 
@@ -39,7 +39,10 @@ public:
 
     // --- Setters ---
 
-    void set_points(Point p1, Point p2) { points_ = {p1, p2}; }
+    void set_points(Point p1, Point p2) {
+        assert(p1 != p2);
+        points_ = {p1, p2};
+    }
 
     // --- Operators ---
 

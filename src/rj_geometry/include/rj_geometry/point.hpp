@@ -132,15 +132,10 @@ public:
         return Point(x() * s, y() * s);
     }
 
-    /**
-     * compares two points to see if both x and y are the same
-     * with the == operator and approx. double equality
-     */
-    [[nodiscard]] bool operator==(const Point& other) const { return this->nearly_equals(other); }
+    [[nodiscard]] bool operator==(const Point& other) const {
+        return x() == other.x() && y() == other.y();
+    }
 
-    /**
-     * this is the negation of operator operator !=
-     */
     [[nodiscard]] bool operator!=(Point other) const {
         return x() != other.x() || y() != other.y();
     }

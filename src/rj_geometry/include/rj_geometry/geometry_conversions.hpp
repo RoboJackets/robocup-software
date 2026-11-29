@@ -105,7 +105,7 @@ struct TypeAdapter<rj_geometry::Line, rj_geometry_msgs::msg::Line> {
                                 rj_geometry_msgs::msg::Point>::convert_to_custom(source.pt[i],
                                                                                  points[i]);
         }
-        destination.set_points(points[0], points[1]);
+        destination = rj_geometry::Line(points[0], points[1]);
     }
 };
 
