@@ -1,15 +1,11 @@
 #pragma once
 
-#include <optional>
-
 #include <rj_geometry/geometry_conversions.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_geometry/pose.hpp>
 #include <rj_planning_msgs/msg/linear_motion_instant.hpp>
 #include <rj_planning_msgs/msg/robot_instant.hpp>
 #include <rj_time/time_adapters.hpp>
-
-#include "rj_common/debug_drawer.hpp"
 
 namespace planning {
 
@@ -20,8 +16,7 @@ namespace planning {
 struct LinearMotionInstant {
     using Msg = rj_planning_msgs::msg::LinearMotionInstant;
 
-    explicit LinearMotionInstant(rj_geometry::Point pos = {0, 0},
-                                 rj_geometry::Point vel = {0, 0})
+    explicit LinearMotionInstant(rj_geometry::Point pos = {0, 0}, rj_geometry::Point vel = {0, 0})
         : position(pos), velocity(vel) {}
 
     rj_geometry::Point position;
@@ -43,8 +38,7 @@ struct LinearMotionInstant {
                rj_geometry::Point::nearly_equals(a.velocity, b.velocity, velocity_tolerance);
     }
 
-    friend std::ostream& operator<<(std::ostream& stream,
-                                    const LinearMotionInstant& instant) {
+    friend std::ostream& operator<<(std::ostream& stream, const LinearMotionInstant& instant) {
         return stream << "LinearMotionInstant(position=" << instant.position
                       << ", velocity=" << instant.velocity << ")";
     }
@@ -56,20 +50,17 @@ struct LinearMotionInstant {
 struct RobotInstant {
     using Msg = rj_planning_msgs::msg::RobotInstant;
 
-    RobotInstant(rj_geometry::Pose pose, rj_geometry::Twist velocity,
-                 RJ::Time stamp)
+    RobotInstant(rj_geometry::Pose pose, rj_geometry::Twist velocity, RJ::Time stamp)
         : pose(pose), velocity(velocity), stamp(stamp) {}
 
-    RobotInstant(LinearMotionInstant linear_motion, double heading,
-                 double angular_velocity)
+    RobotInstant(LinearMotionInstant linear_motion, double heading, double angular_velocity)
         : pose(linear_motion.position, heading),
           velocity(linear_motion.velocity, angular_velocity) {}
 
     static bool nearly_equals(const RobotInstant& a, const RobotInstant& b,
                               double tolerance = 1e-6) {
         return rj_geometry::Pose::nearly_equals(a.pose, b.pose, tolerance) &&
-               rj_geometry::Twist::nearly_equals(a.velocity, b.velocity,
-                                                tolerance) &&
+               rj_geometry::Twist::nearly_equals(a.velocity, b.velocity, tolerance) &&
                a.stamp == b.stamp;
     }
 
@@ -81,12 +72,8 @@ struct RobotInstant {
 
     [[nodiscard]] rj_geometry::Point& position() { return pose.position(); }
     [[nodiscard]] rj_geometry::Point position() const { return pose.position(); }
-    [[nodiscard]] rj_geometry::Point& linear_velocity() {
-        return velocity.linear();
-    }
-    [[nodiscard]] rj_geometry::Point linear_velocity() const {
-        return velocity.linear();
-    }
+    [[nodiscard]] rj_geometry::Point& linear_velocity() { return velocity.linear(); }
+    [[nodiscard]] rj_geometry::Point linear_velocity() const { return velocity.linear(); }
     [[nodiscard]] double& heading() { return pose.heading(); }
     [[nodiscard]] double heading() const { return pose.heading(); }
     [[nodiscard]] double& angular_velocity() { return velocity.angular(); }
@@ -100,16 +87,13 @@ struct RobotInstant {
      * Equality comparison operator.
      */
     bool operator==(const RobotInstant& other) const {
-        return pose == other.pose && velocity == other.velocity &&
-               stamp == other.stamp;
+        return pose == other.pose && velocity == other.velocity && stamp == other.stamp;
     }
 
     /**
      * Inequality comparison operator.
      */
-    bool operator!=(const RobotInstant& other) const {
-        return !(*this == other);
-    }
+    bool operator!=(const RobotInstant& other) const { return !(*this == other); }
 };
 
 }  // namespace planning

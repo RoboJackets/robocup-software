@@ -1,4 +1,4 @@
-#include "rj_common/robot_intent.hpp"
+#include "rj_motion_common/robot_intent.hpp"
 
 bool operator==(const RobotIntent& r1, const RobotIntent& r2) {
     // matches if robot_ids match and motion_commands match

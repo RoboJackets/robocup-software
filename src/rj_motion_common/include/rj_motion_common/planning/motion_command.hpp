@@ -3,6 +3,7 @@
 #include <variant>
 #include <vector>
 
+#include <rclcpp/type_adapter.hpp>
 #include <spdlog/spdlog.h>
 
 #include <rj_geometry/point.hpp>
@@ -10,9 +11,8 @@
 #include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_planning_msgs/msg/motion_command.hpp>
 
-#include "rj_common/planning/instant.hpp"
-#include "rj_common/planning/trajectory.hpp"
-#include "rj_common/world_state.hpp"
+#include "rj_motion_common/planning/instant.hpp"
+#include "rj_motion_common/planning/trajectory.hpp"
 
 namespace planning {
 

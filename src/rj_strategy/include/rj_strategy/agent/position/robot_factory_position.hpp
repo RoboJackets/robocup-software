@@ -10,8 +10,8 @@
 
 #include <rj_common/field_dimensions.hpp>
 #include <rj_common/game_state.hpp>
-#include <rj_common/planning/instant.hpp>
 #include <rj_geometry/geometry_conversions.hpp>
+#include <rj_motion_common/planning/instant.hpp>
 #include <rj_planning_msgs/action/robot_move.hpp>
 #include <rj_time/time.hpp>
 #include <rj_time/time_adapters.hpp>

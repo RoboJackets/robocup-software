@@ -10,11 +10,11 @@
 #include <spdlog/spdlog.h>
 
 #include <rj_common/context.hpp>
-#include <rj_common/planning/instant.hpp>
-#include <rj_common/planning/trajectory.hpp>
-#include <rj_common/robot_intent.hpp>
 #include <rj_common/ros_debug_drawer.hpp>
 #include <rj_common/world_state.hpp>
+#include <rj_motion_common/planning/instant.hpp>
+#include <rj_motion_common/planning/trajectory.hpp>
+#include <rj_motion_common/robot_intent.hpp>
 #include <rj_planning_msgs/action/robot_move.hpp>
 #include <rj_ros_common/topic_names.hpp>
 #include <rj_time/time.hpp>
