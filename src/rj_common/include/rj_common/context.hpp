@@ -7,6 +7,7 @@
 #include <rj_motion_primitives/planning/trajectory.hpp>
 #include <rj_motion_primitives/robot_intent.hpp>
 #include <rj_protos/state/ssl_gc_referee_message.pb.h>
+#include <rj_radio_common/robot_status.hpp>
 #include <rj_referee/game_settings.hpp>
 #include <rj_referee/match_state.hpp>
 #include <rj_referee/play_state.hpp>
@@ -18,7 +19,6 @@
 
 #include "rj_common/control/motion_setpoint.hpp"
 #include "rj_common/debug_drawer.hpp"
-#include "rj_common/radio/robot_status.hpp"
 #include "rj_common/ui_frame.hpp"
 
 constexpr size_t kMaxLogFrames = 60 * 60 * 30;

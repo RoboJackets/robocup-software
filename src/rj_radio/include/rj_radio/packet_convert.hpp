@@ -2,7 +2,6 @@
 
 #include <set>
 
-#include <rj_common/status.hpp>
 #include <rj_control_msgs/msg/manipulator_setpoint.hpp>
 #include <rj_control_msgs/msg/motion_setpoint.hpp>
 #include <rj_geometry/ssl_robot_constants.hpp>
@@ -11,15 +10,12 @@
 #include <rj_motion_primitives/robot_intent.hpp>
 #include <rj_protos/ssl_simulation_robot_control.pb.h>
 #include <rj_protos/ssl_simulation_robot_feedback.pb.h>
+#include <rj_radio_common/robot_status.hpp>
 #include <rj_radio_msgs/msg/robot_status.hpp>
 #include <rj_time/time.hpp>
-#include <rj_time/time_adapters.hpp>
 
-#include "rj_common/control/motion_setpoint.hpp"
-#include "rj_common/radio/messages/control_message.hpp"
-#include "rj_common/radio/messages/robot_status_message.hpp"
-#include "rj_common/radio/robot_status.hpp"
-#include "rj_common/strategy/positions.hpp"
+#include "rj_radio/messages/control_message.hpp"
+#include "rj_radio/messages/robot_status_message.hpp"
 
 // Max kick strength accepted by the robots
 inline constexpr size_t kMaxKick = 15;
@@ -34,8 +30,8 @@ inline constexpr size_t kMaxKick = 15;
  *  - RobotStatus. This is the in-memory representation used in Context.
  *
  * For Tx (soccer to robot), the structs are similar with one exception:
- * instead of a single equivalent to RobotStatus, in-memory representations of
- * Tx data is split across RobotIntent and MotionSetpoint.
+ * instead of a single equivalent to RobotStatus, Tx data arrives as separate
+ * ManipulatorSetpoint and MotionSetpoint ROS messages.
  */
 
 /**
@@ -58,24 +54,14 @@ void rtp_to_status(const RadioMessage::RobotStatusMessage& rtp, RobotStatus* sta
 
 void sim_to_status(const RobotFeedback& sim, RobotStatus* status);
 
-void status_to_ros(const RobotStatus& status, rj_radio_msgs::msg::RobotStatus* msg);
-
-void ros_to_status(const rj_radio_msgs::msg::RobotStatus& msg, RobotStatus* status);
-
 }  // namespace ConvertRx
 
 namespace ConvertTx {
 
-void to_rtp(const RobotIntent& intent, const MotionSetpoint& setpoint, int shell,
-            RadioMessage::ControlMessage* rtp, bool blue_team, const RobotHardwareParams& hardware);
-
 void ros_to_rtp(const rj_control_msgs::msg::ManipulatorSetpoint& manipulator,
                 const rj_control_msgs::msg::MotionSetpoint& motion, int shell,
-                RadioMessage::ControlMessage* rtp, strategy::Positions role, bool blue_team,
+                RadioMessage::ControlMessage* rtp, bool blue_team,
                 const RobotHardwareParams& hardware);
-
-void to_sim(const RobotIntent& intent, const MotionSetpoint& setpoint, int shell, RobotCommand* sim,
-            const RobotHardwareParams& hardware);
 
 void ros_to_sim(const rj_control_msgs::msg::ManipulatorSetpoint& manipulator,
                 const rj_control_msgs::msg::MotionSetpoint& motion, int shell, RobotCommand* sim,
