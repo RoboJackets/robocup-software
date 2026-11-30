@@ -13,7 +13,6 @@
 #include <rj_planning_msgs/action/robot_move.hpp>
 #include <rj_referee/play_state.hpp>
 #include <rj_time/time.hpp>
-#include <rj_time/time_adapters.hpp>
 #include <rj_ui_msgs/msg/override_position.hpp>
 #include <rj_vision_filter/field_dimensions.hpp>
 

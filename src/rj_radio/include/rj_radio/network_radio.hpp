@@ -14,7 +14,6 @@
 #include <rj_motion_primitives/robot_intent.hpp>
 #include <rj_radio_msgs/msg/alive_robots.hpp>
 #include <rj_time/time.hpp>
-#include <rj_time/time_adapters.hpp>
 
 #include "rj_radio/messages/control_message.hpp"
 #include "rj_radio/messages/robot_status_message.hpp"

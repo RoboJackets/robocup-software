@@ -16,6 +16,7 @@
 #include "rj_vision_filter/camera/camera_frame.hpp"
 #include "rj_vision_filter/camera/world.hpp"
 #include "rj_vision_filter/params.hpp"
+#include "rj_vision_filter/world_state.hpp"
 
 namespace vision_filter {
 using TeamColorMsg = rj_referee_msgs::msg::TeamColor;

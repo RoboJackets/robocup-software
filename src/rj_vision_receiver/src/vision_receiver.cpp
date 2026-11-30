@@ -8,6 +8,7 @@
 #include <rj_ros_common/ros_params.hpp>
 #include <rj_ros_common/topic_names.hpp>
 #include <rj_vision_filter/field_dimensions.hpp>
+#include <rj_vision_receiver/vision_receiver.hpp>
 
 #include "rj_vision_receiver/vision_conversions.hpp"
 

@@ -4,7 +4,6 @@
 
 #include <QtWidgets>
 
-
 /**
  * A static class to help manage stylesheets for soccer
  */

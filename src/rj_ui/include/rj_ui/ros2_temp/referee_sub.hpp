@@ -13,7 +13,6 @@
 
 #include "rj_ui/context.hpp"
 #include "rj_ui/node.hpp"
-
 namespace ros2_temp {
 
 using RawProtobufMsg = rj_vision_msgs::msg::RawProtobuf;

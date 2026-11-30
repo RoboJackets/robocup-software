@@ -6,7 +6,6 @@
 
 #include <rj_geometry/point.hpp>
 #include <rj_geometry/pose.hpp>
-#include <rj_geometry/util.hpp>
 #include <rj_vision_filter/filter/kalman_filter3_d.hpp>
 #include <rj_vision_filter/params.hpp>
 #include <rj_vision_filter/robot/camera_robot.hpp>

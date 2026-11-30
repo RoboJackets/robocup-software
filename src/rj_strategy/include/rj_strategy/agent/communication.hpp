@@ -11,7 +11,6 @@
 #include <rj_strategy_msgs/msg/agent_response.hpp>
 #include <rj_strategy_msgs/msg/agent_response_variant.hpp>
 #include <rj_time/time.hpp>
-#include <rj_time/time_adapters.hpp>
 
 #include "rj_strategy/agent/communication/acknowledge.hpp"
 #include "rj_strategy/agent/communication/ball_in_transit_request.hpp"

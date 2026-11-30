@@ -1,5 +1,7 @@
 #include "rj_ui/processor.hpp"
 
+#include <rj_time/time_adapters.hpp>
+
 using namespace boost;
 using namespace rj_geometry;
 using namespace google::protobuf;

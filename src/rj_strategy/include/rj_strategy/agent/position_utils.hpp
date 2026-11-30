@@ -17,7 +17,6 @@
 #include <rj_motion_primitives/robot_intent.hpp>
 #include <rj_referee/play_state.hpp>
 #include <rj_time/time.hpp>
-#include <rj_time/time_adapters.hpp>
 #include <rj_vision_filter/field_dimensions.hpp>
 #include <rj_vision_filter/world_state.hpp>
 

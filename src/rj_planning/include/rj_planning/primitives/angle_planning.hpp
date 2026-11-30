@@ -9,7 +9,6 @@
 #include <rj_planning/primitives/rotation_constraints.hpp>
 
 #include "rj_planning/primitives/trapezoidal_motion.hpp"
-#include "rj_planning/utils/low_pass_filter.hpp"
 
 namespace planning {
 

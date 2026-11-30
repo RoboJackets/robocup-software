@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <cstdio>
 #include <memory>
-#include <set>
 
 #include <QGLWidget>
 #include <QLabel>
@@ -20,7 +19,6 @@
 #include <rj_vision_filter/field_dimensions.hpp>
 
 #include "rj_ui/ui_frame.hpp"
-#include "rj_ui/vision_dot_pattern.hpp"
 
 using namespace std;
 

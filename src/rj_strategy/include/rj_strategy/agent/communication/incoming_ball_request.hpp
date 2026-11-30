@@ -7,8 +7,6 @@
 
 #include <rclcpp/type_adapter.hpp>
 
-#include <rj_time/time_adapters.hpp>
-
 #include "rj_strategy_msgs/msg/incoming_ball_request.hpp"
 
 namespace strategy::communication {

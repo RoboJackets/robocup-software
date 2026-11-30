@@ -13,7 +13,6 @@
 #include <rj_referee/play_state.hpp>
 #include <rj_ros_common/topic_names.hpp>
 #include <rj_time/time.hpp>
-#include <rj_time/time_adapters.hpp>
 #include <rj_vision_filter/world_state.hpp>
 #include <std_msgs/msg/float64.hpp>
 
