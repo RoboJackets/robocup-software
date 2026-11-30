@@ -17,6 +17,7 @@ find_package(std_msgs REQUIRED)
 find_package(rj_vision_msgs REQUIRED)
 find_package(rj_common REQUIRED)
 find_package(rj_motion_primitives REQUIRED)
+find_package(rj_referee REQUIRED)
 find_package(rj_ros_common REQUIRED)
 find_package(rj_time REQUIRED)
 find_package(rj_vision_filter REQUIRED)
@@ -28,6 +29,7 @@ set(RJ_CONTROL_DEPS
   rj_vision_msgs
   rj_common
   rj_motion_primitives
+  rj_referee
   rj_ros_common
   rj_time
   rj_vision_filter

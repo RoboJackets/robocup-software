@@ -26,7 +26,8 @@
 #include <rclcpp/rclcpp.hpp>
 #include <spdlog/spdlog.h>
 
-#include <rj_common/game_state.hpp>
+#include <rj_referee/match_state.hpp>
+#include <rj_referee/play_state.hpp>
 #include <rj_referee_msgs/srv/quick_commands.hpp>
 #include <rj_referee_msgs/srv/set_game_settings.hpp>
 #include <rj_ros_common/topic_names.hpp>

@@ -4,8 +4,9 @@
 #include <rclcpp/rclcpp.hpp>
 
 #include <rj_common/context.hpp>
-#include <rj_common/game_state.hpp>
 #include <rj_common/node.hpp>
+#include <rj_referee/match_state.hpp>
+#include <rj_referee/play_state.hpp>
 #include <rj_referee_msgs/msg/goalie_id.hpp>
 #include <rj_referee_msgs/msg/team_color.hpp>
 #include <rj_referee_msgs/msg/team_info.hpp>
