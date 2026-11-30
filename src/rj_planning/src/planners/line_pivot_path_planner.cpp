@@ -90,7 +90,7 @@ Trajectory LinePivotPathPlanner::pivot(const PlanRequest& request) {
     double start_angle = pivot_point.angle_to(
         request.world_state->get_robot(true, static_cast<int>(request.shell_id)).pose.position());
     double target_angle = pivot_point.angle_to(final_position);
-    double angle_change = fix_angle_radians(target_angle - start_angle);
+    double angle_change = wrap_angle_radians(target_angle - start_angle);
 
     cached_angle_change_ = angle_change;
 

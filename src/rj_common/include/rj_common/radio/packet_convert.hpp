@@ -14,13 +14,15 @@
 #include <rj_time/time_adapters.hpp>
 
 #include "rj_common/control/motion_setpoint.hpp"
-#include "rj_common/game_constants.hpp"
 #include "rj_common/planning/trajectory.hpp"
 #include "rj_common/radio/messages/control_message.hpp"
 #include "rj_common/radio/messages/robot_status_message.hpp"
 #include "rj_common/radio/robot_status.hpp"
 #include "rj_common/robot_intent.hpp"
 #include "rj_common/strategy/positions.hpp"
+
+// Max kick strength accepted by the robots
+inline constexpr size_t kMaxKick = 15;
 
 /**
  * There are several different structs used throughout our code used to

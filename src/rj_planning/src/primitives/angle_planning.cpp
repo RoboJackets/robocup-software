@@ -101,7 +101,7 @@ void plan_angles(Trajectory* trajectory, const RobotInstant& start_instant,
         double next_heading = target_angles.at(i); double next_velocity = velocity.at(i);
 
         double target_heading = target_angles.at(i - 1);
-        double delta = fix_angle_radians(next_heading - target_heading);
+        double delta = wrap_angle_radians(next_heading - target_heading);
 
         RJ::Time time_next = trajectory->instant_at(i).stamp;
         RJ::Time time_prev = trajectory->instant_at(i - 1).stamp;

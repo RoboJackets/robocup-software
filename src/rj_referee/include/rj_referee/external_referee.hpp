@@ -18,9 +18,9 @@
 #include <rj_common/game_state.hpp>
 #include <rj_common/referee_enums.hpp>
 #include <rj_common/team_info.hpp>
-#include <rj_common/utils.hpp>
 #include <rj_common/world_state.hpp>
 #include <rj_geometry/ssl_ball_constants.hpp>
+#include <rj_geometry/util.hpp>
 #include <rj_protos/state/ssl_gc_referee_message.pb.h>
 #include <rj_ros_common/topic_names.hpp>
 #include <rj_vision_msgs/msg/raw_protobuf.hpp>

@@ -21,6 +21,9 @@
 #include <rj_time/time.hpp>
 #include <rj_time/time_adapters.hpp>
 
+// The width between generated goal line targets for shot calculation
+inline constexpr float kShotCalculationGranularity = 0.04f;
+
 /**
  * This file is just to collect a bunch of common utilities.
  * Rules:

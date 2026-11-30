@@ -41,6 +41,16 @@
 #include "rj_ui/style_sheet_manager.hpp"
 #include "ui_MainWindow.h"
 
+namespace {
+template <typename T, typename S>
+void update_cache(T& value, const S& expected, bool* valid) {
+    if (value != expected) {
+        value = expected;
+        *valid = false;
+    }
+}
+}  // namespace
+
 using namespace std;
 using namespace boost;
 using namespace google::protobuf;

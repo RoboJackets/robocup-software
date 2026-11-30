@@ -12,7 +12,6 @@
 #include <spdlog/spdlog.h>
 
 #include <rj_common/field_dimensions.hpp>
-#include <rj_common/game_constants.hpp>
 #include <rj_common/game_state.hpp>
 #include <rj_common/robot_intent.hpp>
 #include <rj_common/ros_debug_drawer.hpp>

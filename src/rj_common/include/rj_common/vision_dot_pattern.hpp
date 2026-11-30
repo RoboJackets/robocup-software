@@ -1,5 +1,4 @@
-#ifndef VISIONDOTPATTERN_HPP
-#define VISIONDOTPATTERN_HPP
+#pragma once
 #include <QColor>
 
 /*!
@@ -26,4 +25,10 @@ const QColor kDotPatternColors[12][4] = {
     {Qt::green, Qt::green, Qt::magenta, Qt::magenta},
 };
 
-#endif  // VISIONDOTPATTERN_HPP
+// Dot pattern geometry (meters)
+
+inline constexpr float kDotsSmallOffset = 0.035;
+
+inline constexpr float kDotsLargeOffset = 0.054772;
+
+inline constexpr float kDotsRadius = 0.02;
