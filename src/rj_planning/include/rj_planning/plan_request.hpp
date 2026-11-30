@@ -4,7 +4,6 @@
 #include <memory>
 #include <utility>
 
-#include <rj_common/context.hpp>
 #include <rj_debug/ros_debug_drawer.hpp>
 #include <rj_geometry/ssl_ball_constants.hpp>
 #include <rj_geometry/ssl_robot_constants.hpp>

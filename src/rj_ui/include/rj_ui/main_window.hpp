@@ -75,7 +75,6 @@ private Q_SLOTS:
     void addLayer(int i, const QString& name, bool checked);
     void updateViews();
 
-    void on_fieldView_robotSelected(int shell);
     void on_actionCoords_toggled(bool state);
     void on_actionDotPatterns_toggled(bool state);
     void on_actionTeam_Names_toggled(bool state);
@@ -185,7 +184,7 @@ Q_SIGNALS:
 private:
     void updateStatus();
     void updateFromRefPacket(bool haveExternalReferee);
-    void updateDebugLayers(const rj_common::UIFrame& frame);
+    void updateDebugLayers(const rj_ui::UIFrame& frame);
     static std::string formatLabelBold(Side side, const std::string& label);
 
     enum class StatusType { Status_OK, Status_Warning, Status_Fail };

@@ -4,8 +4,6 @@
 #include <set>
 
 #include <rj_geometry/ssl_robot_constants.hpp>
-#include <rj_motion_primitives/planning/trajectory.hpp>
-#include <rj_motion_primitives/robot_intent.hpp>
 #include <rj_protos/state/ssl_gc_referee_message.pb.h>
 #include <rj_radio/robot_status.hpp>
 #include <rj_referee/game_settings.hpp>
@@ -13,13 +11,11 @@
 #include <rj_referee/play_state.hpp>
 #include <rj_referee/team_info.hpp>
 #include <rj_time/time.hpp>
-#include <rj_time/time_adapters.hpp>
 #include <rj_vision_filter/field_dimensions.hpp>
 #include <rj_vision_filter/world_state.hpp>
 
-#include "rj_common/control/motion_setpoint.hpp"
-#include "rj_common/debug_drawer.hpp"
-#include "rj_common/ui_frame.hpp"
+#include "rj_ui/debug_drawer.hpp"
+#include "rj_ui/ui_frame.hpp"
 
 constexpr size_t kMaxLogFrames = 60 * 60 * 30;
 constexpr RJ::Seconds kDropRobotThreshold = RJ::Seconds(0.5);
@@ -37,7 +33,7 @@ public:
     // Creates a UIFrame based on the current state of Context
     // and adds it to the frames vector.
     void create_ui_frame() {
-        auto frame = std::make_shared<rj_common::UIFrame>();
+        auto frame = std::make_shared<rj_ui::UIFrame>();
 
         frame->debug_draw_frame = debug_drawer.published_frame();
 
@@ -56,7 +52,7 @@ public:
                 continue;
             }
 
-            frame->self.push_back(rj_common::UIRobot(shell, state, status));
+            frame->self.push_back(rj_ui::UIRobot(shell, state, status));
         }
 
         for (size_t shell = 0; shell < kNumShells; shell++) {
@@ -65,7 +61,7 @@ public:
                 continue;
             }
 
-            frame->opp.push_back(rj_common::UIRobot(shell, state, std::nullopt));
+            frame->opp.push_back(rj_ui::UIRobot(shell, state, std::nullopt));
         }
 
         if (world_state.ball.visible) {
@@ -93,23 +89,8 @@ public:
         }
     }
 
-    // Gameplay -> Planning, Radio
-    std::array<RobotIntent, kNumShells> robot_intents;
-    // Motion control -> Radio
-    std::array<MotionSetpoint, kNumShells> motion_setpoints;
-    // Planning -> Motion control
-    std::array<planning::Trajectory, kNumShells> trajectories;
     // Radio -> Gameplay
     std::array<RobotStatus, kNumShells> robot_status;
-    // Coach -> Positions
-    // TODO(sid-parikh) Delete Robot_Positions UI stuff
-    std::array<uint32_t, kNumShells> robot_positions;
-    // MainWindow -> Manual control
-    std::array<bool, kNumShells> is_joystick_controlled{};
-    /** \brief Whether at least one joystick is connected */
-    bool joystick_valid = false;
-
-    rj_geometry::ShapeSet def_area_obstacles;
 
     PlayState play_state = PlayState::halt();
     MatchState match_state;
@@ -129,7 +110,7 @@ public:
 
     std::string behavior_tree;
 
-    std::vector<std::shared_ptr<rj_common::UIFrame>> frames;
+    std::vector<std::shared_ptr<rj_ui::UIFrame>> frames;
 
     RJ::Time start_time;
 };
