@@ -1,17 +1,20 @@
 #pragma once
 
 #include <memory>
+#include <optional>
+#include <string>
 
+#include <rclcpp/type_adapter.hpp>
 #include <spdlog/spdlog.h>
 
 #include <rj_common/field_dimensions.hpp>
 #include <rj_common/referee_enums.hpp>
-#include <rj_common/time.hpp>
 #include <rj_geometry/geometry_conversions.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_geometry/transform_matrix.hpp>
 #include <rj_referee_msgs/msg/match_state.hpp>
 #include <rj_referee_msgs/msg/play_state.hpp>
+#include <rj_time/time_adapters.hpp>
 
 struct PlayState {
 public:

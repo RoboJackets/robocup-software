@@ -5,9 +5,9 @@
 #include <utility>
 #include <vector>
 
-#include <rj_common/time.hpp>
 #include <rj_protos/state/ssl_gc_referee_message.pb.h>
 #include <rj_referee_msgs/msg/team_info.hpp>
+#include <rj_time/time_adapters.hpp>
 
 // Information about a single team.
 class TeamInfo {

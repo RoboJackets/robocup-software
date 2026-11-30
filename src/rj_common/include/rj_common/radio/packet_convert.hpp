@@ -3,13 +3,15 @@
 #include <set>
 
 #include <rj_common/status.hpp>
-#include <rj_common/time.hpp>
 #include <rj_control_msgs/msg/manipulator_setpoint.hpp>
 #include <rj_control_msgs/msg/motion_setpoint.hpp>
+#include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_geometry/util.hpp>
 #include <rj_protos/ssl_simulation_robot_control.pb.h>
 #include <rj_protos/ssl_simulation_robot_feedback.pb.h>
 #include <rj_radio_msgs/msg/robot_status.hpp>
+#include <rj_time/time.hpp>
+#include <rj_time/time_adapters.hpp>
 
 #include "rj_common/control/motion_setpoint.hpp"
 #include "rj_common/game_constants.hpp"

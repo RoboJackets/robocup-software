@@ -3,7 +3,10 @@
 #include <memory>
 #include <set>
 
+#include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_protos/state/ssl_gc_referee_message.pb.h>
+#include <rj_time/time.hpp>
+#include <rj_time/time_adapters.hpp>
 
 #include "rj_common/control/motion_setpoint.hpp"
 #include "rj_common/debug_drawer.hpp"
@@ -14,7 +17,6 @@
 #include "rj_common/radio/robot_status.hpp"
 #include "rj_common/robot_intent.hpp"
 #include "rj_common/team_info.hpp"
-#include "rj_common/time.hpp"
 #include "rj_common/ui_frame.hpp"
 #include "rj_common/world_state.hpp"
 

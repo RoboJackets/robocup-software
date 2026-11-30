@@ -5,9 +5,9 @@
 
 #include <spdlog/spdlog.h>
 
-#include <rj_common/time.hpp>
 #include <rj_geometry/pose.hpp>
 #include <rj_planning_msgs/msg/trajectory.hpp>
+#include <rj_time/time_adapters.hpp>
 
 #include "rj_common/debug_drawer.hpp"
 #include "rj_common/planning/instant.hpp"

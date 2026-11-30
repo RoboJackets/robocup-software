@@ -22,6 +22,7 @@
   <depend>rj_protos</depend>
   <depend>rj_geometry</depend>
   <depend>rj_drawing_msgs</depend>
+  <depend>rj_time</depend>
 
   <build_depend>protobuf-dev</build_depend>
 
