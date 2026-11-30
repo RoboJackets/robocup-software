@@ -12,7 +12,7 @@
 #include <rj_geometry/geometry_conversions.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_geometry/stadium_shape.hpp>
-#include "rj_common/topic_names.hpp"
+#include <rj_ros_common/topic_names.hpp>
 
 namespace rj_drawing {
 

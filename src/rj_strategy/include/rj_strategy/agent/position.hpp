@@ -16,7 +16,6 @@
 #include <rj_common/game_state.hpp>
 #include <rj_common/robot_intent.hpp>
 #include <rj_common/ros_debug_drawer.hpp>
-#include <rj_common/topic_names.hpp>
 #include <rj_common/world_state.hpp>
 #include <rj_geometry/geometry_conversions.hpp>
 #include <rj_geometry/point.hpp>
@@ -24,6 +23,7 @@
 #include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_planning_msgs/action/robot_move.hpp>
 #include <rj_radio_msgs/msg/alive_robots.hpp>
+#include <rj_ros_common/topic_names.hpp>
 #include <rj_time/time.hpp>
 #include <rj_time/time_adapters.hpp>
 

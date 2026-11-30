@@ -11,12 +11,13 @@
 
 #include <rj_common/context.hpp>
 #include <rj_common/node.hpp>
-#include <rj_common/topic_names.hpp>
 #include <rj_common/utils.hpp>
 #include <rj_control_msgs/msg/manipulator_setpoint.hpp>
 #include <rj_control_msgs/msg/motion_setpoint.hpp>
+#include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_joystick_msgs/srv/list_joysticks.hpp>
 #include <rj_joystick_msgs/srv/set_manual.hpp>
+#include <rj_ros_common/topic_names.hpp>
 
 #include "rj_joystick/manual_control.hpp"
 #include "rj_joystick/sdl_manual_control.hpp"

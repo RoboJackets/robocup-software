@@ -15,6 +15,7 @@ find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(rj_common REQUIRED)
+find_package(rj_ros_common REQUIRED)
 find_package(rj_control_msgs REQUIRED)
 find_package(rj_joystick_msgs REQUIRED)
 
@@ -27,6 +28,7 @@ set(RJ_JOYSTICK_DEPS
   rclcpp
   spdlog
   rj_common
+  rj_ros_common
   rj_control_msgs
   rj_joystick_msgs
   rclcpp_components

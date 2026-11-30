@@ -15,6 +15,7 @@ find_package(rclcpp_components REQUIRED)
 find_package(Boost REQUIRED)
 find_package(rj_vision_msgs REQUIRED)
 find_package(rj_common REQUIRED)
+find_package(rj_ros_common REQUIRED)
 find_package(rj_protos REQUIRED)
 find_package(rj_config_client REQUIRED)
 
@@ -23,6 +24,7 @@ set(VISION_RECEIVER_DEPS
   Boost
   rj_vision_msgs
   rj_common
+  rj_ros_common
   rj_protos
   rj_config_client
 )

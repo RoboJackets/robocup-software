@@ -6,8 +6,8 @@
 #include <spdlog/spdlog.h>
 
 #include <rj_common/field_dimensions.hpp>
-#include <rj_common/ros_params.hpp>
-#include <rj_common/topic_names.hpp>
+#include <rj_ros_common/ros_params.hpp>
+#include <rj_ros_common/topic_names.hpp>
 
 #include "rj_vision_receiver/vision_conversions.hpp"
 

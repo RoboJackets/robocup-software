@@ -17,6 +17,7 @@ find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(Boost REQUIRED)
 find_package(rj_common REQUIRED)
+find_package(rj_ros_common REQUIRED)
 find_package(rj_time REQUIRED)
 find_package(rj_control_msgs REQUIRED)
 find_package(rj_radio_msgs REQUIRED)
@@ -33,6 +34,7 @@ set(RJ_RADIO_DEPS
   rclcpp_components
   Boost
   rj_common
+  rj_ros_common
   rj_time
   rj_control_msgs
   rj_radio_msgs

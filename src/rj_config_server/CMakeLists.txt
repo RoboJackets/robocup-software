@@ -16,6 +16,7 @@ find_package(rj_referee_msgs REQUIRED)
 find_package(rj_vision_msgs REQUIRED)
 find_package(fmt REQUIRED)
 find_package(rj_common REQUIRED)
+find_package(rj_ros_common REQUIRED)
 
 add_executable(${PROJECT_NAME}_node
   src/config_server.cpp
@@ -39,6 +40,7 @@ ament_target_dependencies(${PROJECT_NAME}_node
   rj_vision_msgs
   fmt
   rj_common
+  rj_ros_common
 )
 
 install(

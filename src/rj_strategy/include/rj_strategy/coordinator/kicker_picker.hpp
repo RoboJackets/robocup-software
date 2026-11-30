@@ -7,8 +7,9 @@
 #include <rclcpp/rclcpp.hpp>
 
 #include <rj_common/game_constants.hpp>
-#include <rj_common/topic_names.hpp>
 #include <rj_common/world_state.hpp>
+#include <rj_geometry/ssl_robot_constants.hpp>
+#include <rj_ros_common/topic_names.hpp>
 #include <rj_strategy_msgs/msg/kicker_picker.hpp>
 #include <rj_strategy_msgs/srv/kicker_picker.hpp>
 #include <rj_vision_msgs/msg/world_state.hpp>

@@ -48,7 +48,6 @@ namespace planning::topics {
 static inline std::string trajectory_topic(int robot_id) {
     return "/planning/trajectory/robot_" + std::to_string(robot_id);
 }
-constexpr const char* kDefAreaObstaclesTopic{"/planning/def_area_obstacles"};
 }  // namespace planning::topics
 
 namespace control::topics {
@@ -60,9 +59,6 @@ static inline std::string motion_setpoint_topic(int robot_id) {
 }
 static inline std::string desired_state_topic(int robot_id) {
     return "/control/desired_state/robot_" + std::to_string(robot_id);
-}
-static inline std::string robot_controlled_topic(int robot_id) {
-    return "/control/robot_controlled/robot_" + std::to_string(robot_id);
 }
 }  // namespace control::topics
 
