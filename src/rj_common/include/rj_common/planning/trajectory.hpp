@@ -10,7 +10,6 @@
 #include <rj_planning_msgs/msg/trajectory.hpp>
 
 #include "rj_common/debug_drawer.hpp"
-#include "rj_common/planning/dynamic_obstacle.hpp"
 #include "rj_common/planning/instant.hpp"
 
 namespace planning {

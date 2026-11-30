@@ -9,7 +9,6 @@
 #include <rclcpp/rclcpp.hpp>
 
 #include <rj_common/context.hpp>
-#include <rj_common/network.hpp>
 #include <rj_common/topic_names.hpp>
 #include <rj_ui_msgs/msg/ball_placement.hpp>
 #include <rj_ui_msgs/msg/robot_placement.hpp>

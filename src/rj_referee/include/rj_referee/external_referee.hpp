@@ -4,6 +4,7 @@
 #include <mutex>
 #include <optional>
 #include <stdexcept>
+#include <string>
 #include <thread>
 #include <vector>
 
@@ -15,8 +16,6 @@
 #include <spdlog/spdlog.h>
 
 #include <rj_common/game_state.hpp>
-#include <rj_common/multicast.hpp>
-#include <rj_common/network.hpp>
 #include <rj_common/referee_enums.hpp>
 #include <rj_common/team_info.hpp>
 #include <rj_common/topic_names.hpp>
@@ -30,6 +29,13 @@
 #include "rj_referee/referee_base.hpp"
 
 namespace referee {
+
+/*
+ * The multicast address we expect referee packets to come from, given by the league.
+ * ExternalReferee joins this multicast group and listens for packets from it.
+ */
+static const std::string kRefereeSourceAddress = "224.5.23.1";
+static const int kProtobufRefereePort = 10003;
 
 using RawProtobufMsg = rj_vision_msgs::msg::RawProtobuf;
 

@@ -2,7 +2,6 @@
 
 #include <cmath>
 #include <stdexcept>
-
 #include <spdlog/spdlog.h>
 
 template <typename T>

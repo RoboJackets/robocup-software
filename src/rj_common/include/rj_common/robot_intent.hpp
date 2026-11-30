@@ -2,11 +2,12 @@
 
 #include <memory>
 
+#include <rclcpp/type_adapter.hpp>
+
 #include <rj_geometry/shape_set.hpp>
 #include <rj_planning_msgs/msg/robot_intent.hpp>
 
 #include "rj_common/planning/motion_command.hpp"
-#include "rj_common/planning/rotation_command.hpp"
 
 struct RobotIntent {
     int8_t robot_id = 0;

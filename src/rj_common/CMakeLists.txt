@@ -41,8 +41,6 @@ set(RJ_COMMON_DEPS
 add_library(${PROJECT_NAME} SHARED
   src/debug_drawer.cpp
   src/field_dimensions.cpp
-  src/multicast.cpp
-  src/qt_utils.cpp
   src/referee_enums.cpp
   src/robot_intent.cpp
   src/transforms.cpp
