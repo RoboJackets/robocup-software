@@ -90,7 +90,6 @@ public:
                                       .color(color_from_qt(color)));
     }
 
-
     void draw_text(const std::string& text, const rj_geometry::Point& position,
                    const QColor& color = QColor::fromRgb(0, 0, 0)) {
         rj_geometry_msgs::msg::Point position_msg;

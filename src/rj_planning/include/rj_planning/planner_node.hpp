@@ -10,7 +10,7 @@
 #include <spdlog/spdlog.h>
 
 #include <rj_common/context.hpp>
-#include <rj_common/ros_debug_drawer.hpp>
+#include <rj_debug/ros_debug_drawer.hpp>
 #include <rj_motion_primitives/planning/instant.hpp>
 #include <rj_motion_primitives/planning/trajectory.hpp>
 #include <rj_motion_primitives/robot_intent.hpp>
