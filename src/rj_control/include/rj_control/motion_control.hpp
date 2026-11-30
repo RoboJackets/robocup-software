@@ -8,7 +8,6 @@
 #include <rj_common/control/motion_setpoint.hpp>
 #include <rj_common/game_state.hpp>
 #include <rj_common/ros_debug_drawer.hpp>
-#include <rj_common/world_state.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_geometry/util.hpp>
 #include <rj_motion_primitives/planning/instant.hpp>
@@ -16,6 +15,7 @@
 #include <rj_ros_common/topic_names.hpp>
 #include <rj_time/time.hpp>
 #include <rj_time/time_adapters.hpp>
+#include <rj_vision_filter/world_state.hpp>
 #include <std_msgs/msg/float64.hpp>
 
 #include "rj_control/pid.hpp"

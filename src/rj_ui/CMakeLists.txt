@@ -23,6 +23,7 @@ find_package(fmt REQUIRED)
 find_package(rj_common REQUIRED)
 find_package(rj_motion_primitives REQUIRED)
 find_package(rj_ros_common REQUIRED)
+find_package(rj_vision_filter REQUIRED)
 find_package(rj_geometry REQUIRED)
 find_package(rj_planning REQUIRED)
 find_package(rj_radio_msgs REQUIRED)
@@ -93,6 +94,7 @@ set(RJ_UI_DEPS
   rj_common
   rj_motion_primitives
   rj_ros_common
+  rj_vision_filter
   rj_geometry
   rj_planning
   rj_radio_msgs

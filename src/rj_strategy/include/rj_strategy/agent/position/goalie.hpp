@@ -12,6 +12,7 @@
 #include <rj_planning_msgs/action/robot_move.hpp>
 #include <rj_time/time.hpp>
 #include <rj_time/time_adapters.hpp>
+#include <rj_vision_filter/world_state.hpp>
 
 #include "rj_strategy/agent/position.hpp"
 #include "rj_strategy/agent/position_utils.hpp"

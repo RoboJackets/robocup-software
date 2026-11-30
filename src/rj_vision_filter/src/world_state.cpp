@@ -1,4 +1,4 @@
-#include "rj_common/world_state.hpp"
+#include "rj_vision_filter/world_state.hpp"
 
 BallState BallState::predict_at(RJ::Time time, double ball_decay) const {
     // If the estimate isn't valid, just return an invalid ball.

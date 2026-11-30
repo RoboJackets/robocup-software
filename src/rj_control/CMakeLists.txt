@@ -19,6 +19,7 @@ find_package(rj_common REQUIRED)
 find_package(rj_motion_primitives REQUIRED)
 find_package(rj_ros_common REQUIRED)
 find_package(rj_time REQUIRED)
+find_package(rj_vision_filter REQUIRED)
 find_package(rj_geometry REQUIRED)
 find_package(rj_planning REQUIRED)
 
@@ -29,6 +30,7 @@ set(RJ_CONTROL_DEPS
   rj_motion_primitives
   rj_ros_common
   rj_time
+  rj_vision_filter
   rj_geometry
   rj_planning
 )

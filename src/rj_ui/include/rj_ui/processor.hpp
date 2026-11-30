@@ -24,6 +24,7 @@
 #include <rj_geometry/util.hpp>
 #include <rj_referee/external_referee.hpp>
 #include <rj_ros_common/topic_names.hpp>
+#include <rj_vision_filter/world_state.hpp>
 #include <rj_vision_msgs/msg/world_state.hpp>
 
 #include "rj_ui/ros2_temp/autonomy_interface.hpp"
@@ -90,8 +91,6 @@ public:
      * Stops all robots by clearing their intents and setpoints
      */
     void stop_robots();
-
-    void set_field_dimensions(const FieldDimensions& dims);
 
     bool is_initialized() const;
 

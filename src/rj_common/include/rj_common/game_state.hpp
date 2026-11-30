@@ -7,7 +7,6 @@
 #include <rclcpp/type_adapter.hpp>
 #include <spdlog/spdlog.h>
 
-#include <rj_common/field_dimensions.hpp>
 #include <rj_common/referee_enums.hpp>
 #include <rj_geometry/geometry_conversions.hpp>
 #include <rj_geometry/point.hpp>
@@ -15,6 +14,7 @@
 #include <rj_referee_msgs/msg/match_state.hpp>
 #include <rj_referee_msgs/msg/play_state.hpp>
 #include <rj_time/time_adapters.hpp>
+#include <rj_vision_filter/field_dimensions.hpp>
 
 struct PlayState {
 public:

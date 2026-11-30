@@ -17,6 +17,7 @@ find_package(fmt REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(rj_common REQUIRED)
 find_package(rj_ros_common REQUIRED)
+find_package(rj_vision_filter REQUIRED)
 find_package(rj_geometry REQUIRED)
 find_package(rj_referee_msgs REQUIRED)
 find_package(rj_vision_msgs REQUIRED)
@@ -31,6 +32,7 @@ set(RJ_REFEREE_DEPS
   spdlog
   rj_common
   rj_ros_common
+  rj_vision_filter
   rj_geometry
   rj_referee_msgs
   rj_vision_msgs

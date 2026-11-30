@@ -19,6 +19,7 @@
   <depend>rj_common</depend>
   <depend>rj_motion_primitives</depend>
   <depend>rj_ros_common</depend>
+  <depend>rj_vision_filter</depend>
   <depend>rj_geometry</depend>
   <depend>rj_planning</depend>
   <depend>rj_radio_msgs</depend>
