@@ -10,7 +10,6 @@
 #include <rj_common/field_dimensions.hpp>
 #include <rj_common/game_settings.hpp>
 #include <rj_common/network.hpp>
-#include <rj_config_client/config_client.hpp>
 #include <rj_protos/vision/ssl_vision_wrapper.pb.h>
 #include <rj_referee_msgs/msg/game_settings.hpp>
 #include <rj_vision_msgs/msg/detection_frame.hpp>

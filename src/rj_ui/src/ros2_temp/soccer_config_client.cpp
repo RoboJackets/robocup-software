@@ -1,7 +1,5 @@
 #include "rj_ui/ros2_temp/soccer_config_client.hpp"
 
-#include <mutex>
-
 namespace ros2_temp {
 SoccerConfigClient::SoccerConfigClient(Context* context) : context_{context} {
     node_ = std::make_shared<rclcpp::Node>("soccer_config_client");
@@ -24,6 +22,13 @@ SoccerConfigClient::SoccerConfigClient(Context* context) : context_{context} {
         });
 
     worker_ = std::thread{&SoccerConfigClient::spin, this};
+}
+
+SoccerConfigClient::~SoccerConfigClient() {
+    executor_.cancel();
+    if (worker_.joinable()) {
+        worker_.join();
+    }
 }
 
 void SoccerConfigClient::spin() { executor_.spin(); }

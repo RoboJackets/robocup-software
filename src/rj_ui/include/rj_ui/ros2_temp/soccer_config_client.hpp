@@ -18,6 +18,7 @@ namespace ros2_temp {
 class SoccerConfigClient {
 public:
     SoccerConfigClient(Context* context);
+    ~SoccerConfigClient();
 
     /**
      * @brief Updates config_server with the current values of GameSettings and
@@ -30,6 +31,7 @@ private:
     Context* context_;
     std::shared_ptr<rclcpp::Node> node_;
     rclcpp::executors::SingleThreadedExecutor executor_;
+    mutable std::mutex mutex_;
     std::thread worker_;
 
     /**
@@ -67,6 +69,5 @@ private:
      */
     bool has_field_dimensions_ = false;
 
-    mutable std::mutex mutex_;
 };
 }  // namespace ros2_temp
