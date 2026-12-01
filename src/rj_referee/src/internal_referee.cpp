@@ -14,10 +14,9 @@ InternalReferee::InternalReferee() : RefereeBase("internal_referee") {
             set_play_state(rj_convert::convert_from_ros(request->command));
         });
 
-    // NOLINTNEXTLINE(performance-unnecessary-value-param)
     game_settings_sub_ = create_subscription<rj_msgs::msg::GameSettings>(
         config_server::topics::kGameSettingsTopic, rclcpp::QoS(1).transient_local(),
-        [this](rj_msgs::msg::GameSettings::SharedPtr msg) {
+        [this](const rj_msgs::msg::GameSettings::ConstSharedPtr& msg) {
             set_team_color(msg->request_blue_team);
             override_goalie(msg->request_goalie_id);
             send();
