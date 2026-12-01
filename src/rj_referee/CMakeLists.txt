@@ -7,11 +7,7 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
-# uncomment the following section in order to fill in
-# further dependencies manually.
-# find_package(<dependency> REQUIRED)
 find_package(rclcpp REQUIRED)
-find_package(rclcpp_components REQUIRED)
 find_package(Boost REQUIRED)
 find_package(fmt REQUIRED)
 find_package(spdlog REQUIRED)
@@ -25,7 +21,6 @@ find_package(rj_config_client REQUIRED)
 
 set(RJ_REFEREE_DEPS
   rclcpp
-  rclcpp_components
   Boost
   fmt
   spdlog
