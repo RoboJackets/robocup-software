@@ -39,12 +39,10 @@ public:
     uint8_t goalie = 0;
 
     bool operator==(const TeamInfo& other) const {
-        return name == other.name && score == other.score &&
-               red_cards == other.red_cards &&
-               yellow_card_times == other.yellow_card_times &&
-               yellow_cards == other.yellow_cards &&
-               timeouts_left == other.timeouts_left &&
-               timeout_time == other.timeout_time && goalie == other.goalie;
+        return name == other.name && score == other.score && red_cards == other.red_cards &&
+               yellow_card_times == other.yellow_card_times && yellow_cards == other.yellow_cards &&
+               timeouts_left == other.timeouts_left && timeout_time == other.timeout_time &&
+               goalie == other.goalie;
     }
 
     bool operator!=(const TeamInfo& other) const { return !(*this == other); }
@@ -57,8 +55,7 @@ public:
         info.yellow_cards = packet.yellow_cards();
         info.yellow_card_times.resize(info.yellow_cards);
         for (int i = 0; i < packet.yellow_card_times_size(); i++) {
-            info.yellow_card_times[i] =
-                std::chrono::microseconds(packet.yellow_card_times(i));
+            info.yellow_card_times[i] = std::chrono::microseconds(packet.yellow_card_times(i));
         }
         info.timeouts_left = packet.timeouts();
         info.timeout_time = std::chrono::microseconds(packet.timeout_time());

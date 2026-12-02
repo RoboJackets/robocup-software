@@ -1,10 +1,14 @@
+#pragma once
+
+#include <rj_geometry/transform_matrix.hpp>
 #include <rj_vision_filter/field_dimensions.hpp>
 
-namespace rj_common {
+namespace referee {
 
 /**
- * @brief Returns the team angle
- * @return The team angle.
+ * Returns the angle to rotate the vision frame by to line it up with our team frame.
+ * @param defend_plus_x Whether our (defended) goal has positive x-coordinate in the vision frame
+ * @return -pi/2 if we defend +x, otherwise pi/2
  */
 [[nodiscard]] double team_angle(bool defend_plus_x);
 
@@ -16,4 +20,4 @@ namespace rj_common {
 [[nodiscard]] rj_geometry::TransformMatrix world_to_team(const FieldDimensions& dimensions,
                                                          bool defend_plus_x);
 
-}  // namespace rj_common
+}  // namespace referee

@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <rj_common/game_state.hpp>
+#include <rj_referee/play_state.hpp>
 
 #include "rj_control/motion_control_node.hpp"
 

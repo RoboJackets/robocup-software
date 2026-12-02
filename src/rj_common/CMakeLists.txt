@@ -24,6 +24,7 @@ find_package(Eigen3 REQUIRED)
 find_package(rj_geometry REQUIRED)
 find_package(rj_drawing_msgs REQUIRED)
 find_package(rj_motion_primitives REQUIRED)
+find_package(rj_referee REQUIRED)
 find_package(rj_ros_common REQUIRED)
 find_package(rj_time REQUIRED)
 find_package(rj_vision_filter REQUIRED)
@@ -41,6 +42,7 @@ set(RJ_COMMON_DEPS
   rj_geometry
   rj_drawing_msgs
   rj_motion_primitives
+  rj_referee
   rj_ros_common
   rj_time
   rj_vision_filter
@@ -48,8 +50,6 @@ set(RJ_COMMON_DEPS
 
 add_library(${PROJECT_NAME} SHARED
   src/debug_drawer.cpp
-  src/referee_enums.cpp
-  src/transforms.cpp
   src/radio/packet_convert.cpp
 )
 set_target_properties(${PROJECT_NAME} PROPERTIES UNITY_BUILD ON)

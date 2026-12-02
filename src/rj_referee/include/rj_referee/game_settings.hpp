@@ -1,13 +1,10 @@
 #pragma once
 
 #include <memory>
-#include <optional>
 
 #include <rclcpp/type_adapter.hpp>
 
-#include <rj_common/referee_enums.hpp>
 #include <rj_referee_msgs/msg/game_settings.hpp>
-#include <rj_time/time_adapters.hpp>
 
 /**
  * Settings for the game, set by MainWindow to be consumed by the rest of the

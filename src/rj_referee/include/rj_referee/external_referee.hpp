@@ -15,9 +15,6 @@
 #include <rclcpp/rclcpp.hpp>
 #include <spdlog/spdlog.h>
 
-#include <rj_common/game_state.hpp>
-#include <rj_common/referee_enums.hpp>
-#include <rj_common/team_info.hpp>
 #include <rj_geometry/ssl_ball_constants.hpp>
 #include <rj_geometry/util.hpp>
 #include <rj_protos/state/ssl_gc_referee_message.pb.h>
@@ -26,7 +23,10 @@
 #include <rj_vision_msgs/msg/raw_protobuf.hpp>
 #include <unistd.h>
 
+#include "rj_referee/match_state.hpp"
+#include "rj_referee/play_state.hpp"
 #include "rj_referee/referee_base.hpp"
+#include "rj_referee/team_info.hpp"
 
 namespace referee {
 
@@ -38,7 +38,8 @@ static const std::string kRefereeSourceAddress = "224.5.23.1";
 static const int kProtobufRefereePort = 10003;
 
 using RawProtobufMsg = rj_vision_msgs::msg::RawProtobuf;
-
+using Stage = Referee_Stage;
+using Command = Referee_Command;
 /**
  * @brief The ExternalReferee listens to a port for referee packets over the
  * network.

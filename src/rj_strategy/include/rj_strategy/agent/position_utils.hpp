@@ -12,10 +12,10 @@
 #include <rclcpp_action/rclcpp_action.hpp>
 #include <spdlog/spdlog.h>
 
-#include <rj_common/game_state.hpp>
 #include <rj_geometry/geometry_conversions.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_motion_primitives/robot_intent.hpp>
+#include <rj_referee/play_state.hpp>
 #include <rj_time/time.hpp>
 #include <rj_time/time_adapters.hpp>
 #include <rj_vision_filter/field_dimensions.hpp>

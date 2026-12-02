@@ -2,9 +2,6 @@
 
 #include <rclcpp/rclcpp.hpp>
 
-#include <rj_common/game_state.hpp>
-#include <rj_common/team_info.hpp>
-#include <rj_common/transforms.hpp>
 #include <rj_config_client/config_client.hpp>
 #include <rj_geometry/util.hpp>
 #include <rj_referee_msgs/msg/goalie_id.hpp>
@@ -15,6 +12,11 @@
 #include <rj_ros_common/topic_names.hpp>
 #include <rj_vision_filter/world_state.hpp>
 #include <rj_vision_msgs/msg/world_state.hpp>
+
+#include "rj_referee/match_state.hpp"
+#include "rj_referee/play_state.hpp"
+#include "rj_referee/team_info.hpp"
+#include "rj_referee/transforms.hpp"
 
 namespace referee {
 

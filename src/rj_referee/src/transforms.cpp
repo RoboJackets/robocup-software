@@ -1,6 +1,8 @@
-#include "../include/rj_common/transforms.hpp"
+#include "rj_referee/transforms.hpp"
 
-namespace rj_common {
+#include <cmath>
+
+namespace referee {
 
 [[nodiscard]] double team_angle(bool defend_plus_x) { return defend_plus_x ? -M_PI_2 : M_PI_2; }
 
@@ -13,4 +15,4 @@ namespace rj_common {
     return world_to_team;
 }
 
-}  // namespace rj_common
+}  // namespace referee
