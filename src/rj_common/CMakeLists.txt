@@ -23,6 +23,7 @@ find_package(eigen3_cmake_module REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(rj_geometry REQUIRED)
 find_package(rj_drawing_msgs REQUIRED)
+find_package(rj_time REQUIRED)
 
 set(RJ_COMMON_DEPS
   rj_control_msgs
@@ -36,6 +37,7 @@ set(RJ_COMMON_DEPS
   rj_protos
   rj_geometry
   rj_drawing_msgs
+  rj_time
 )
 
 add_library(${PROJECT_NAME} SHARED

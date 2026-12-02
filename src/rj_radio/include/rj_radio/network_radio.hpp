@@ -16,9 +16,10 @@
 #include <rj_common/robot_intent.hpp>
 #include <rj_common/status.hpp>
 #include <rj_common/strategy/positions.hpp>
-#include <rj_common/time.hpp>
 #include <rj_geometry/util.hpp>
 #include <rj_radio_msgs/msg/alive_robots.hpp>
+#include <rj_time/time.hpp>
+#include <rj_time/time_adapters.hpp>
 
 #include "rj_radio/radio.hpp"
 

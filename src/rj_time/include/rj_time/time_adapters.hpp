@@ -1,76 +1,14 @@
 #pragma once
 
 #include <chrono>
-#include <string>
 
 #include <builtin_interfaces/msg/duration.hpp>
 #include <builtin_interfaces/msg/time.hpp>
+#include <rclcpp/duration.hpp>
 #include <rclcpp/time.hpp>
 #include <rclcpp/type_adapter.hpp>
 
-#include <sys/time.h>
-
-using namespace std::chrono_literals;
-
-namespace RJ {
-
-/// type for storing time in microseconds
-using Time = std::chrono::system_clock::time_point;
-using Timestamp = int64_t;  // Time in microseconds
-using Seconds = std::chrono::duration<double>;
-/** returns the local system timestamp in microseconds */
-
-template <class Duration>
-constexpr int64_t num_microseconds(Duration d) {
-    return std::chrono::duration_cast<std::chrono::microseconds>(d).count();
-}
-
-inline Time now() {
-    return std::chrono::system_clock::now();
-    // struct timeval time;
-    // gettimeofday(&time, nullptr);
-    // return (Time)time.tv_sec * 1000000 + (Time)time.tv_usec;
-}
-
-constexpr Timestamp timestamp(Time time) {
-    return num_microseconds(time.time_since_epoch());
-}
-
-inline Timestamp timestamp() { return timestamp(now()); }
-
-/// Converts a decimal number of seconds to an integer timestamp in microseconds
-constexpr RJ::Timestamp secs_to_timestamp(double secs) {
-    return secs * 1000000.0f;
-}
-
-template <class Duration>
-constexpr double num_seconds(Duration d) {
-    return std::chrono::duration<double>(d).count();
-}
-
-/// Converts an integer timestamp in microseconds to a decimal number of seconds
-constexpr float timestamp_to_secs(RJ::Timestamp timestamp) {
-    return (float)(timestamp / 1000000.0f);
-}
-
-}  // namespace RJ
-
-inline RJ::Time operator+(const RJ::Time& time, const RJ::Seconds& sec) {
-    return time + std::chrono::duration_cast<RJ::Time::duration>(sec);
-}
-
-inline RJ::Time operator-(const RJ::Time& time, const RJ::Seconds& sec) {
-    return time - std::chrono::duration_cast<RJ::Time::duration>(sec);
-}
-
-inline std::string to_string(RJ::Seconds seconds) {
-    return std::to_string(seconds.count()) + "(Seconds)";
-}
-
-inline std::ostream& operator<<(std::ostream& os, RJ::Seconds seconds) {
-    os << to_string(seconds);
-    return os;
-}
+#include "rj_time/time.hpp"
 
 namespace rclcpp {
 
@@ -109,7 +47,6 @@ struct TypeAdapter<RJ::Time, builtin_interfaces::msg::Time> {
             rclcpp::Time{source.sec, source.nanosec}, destination);
     }
 };
-//std::chrono::duration_cast<std::chrono::nanoseconds>(value).count()
 template <>
 struct TypeAdapter<RJ::Seconds, rclcpp::Duration> {
     using is_specialized = std::true_type;

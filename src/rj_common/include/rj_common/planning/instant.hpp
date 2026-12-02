@@ -2,12 +2,12 @@
 
 #include <optional>
 
-#include <rj_common/time.hpp>
 #include <rj_geometry/geometry_conversions.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_geometry/pose.hpp>
 #include <rj_planning_msgs/msg/linear_motion_instant.hpp>
 #include <rj_planning_msgs/msg/robot_instant.hpp>
+#include <rj_time/time_adapters.hpp>
 
 #include "rj_common/debug_drawer.hpp"
 

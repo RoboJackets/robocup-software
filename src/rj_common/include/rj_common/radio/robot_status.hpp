@@ -1,9 +1,13 @@
 #pragma once
 
+#include <array>
 #include <optional>
 
-#include <rj_common/time.hpp>
+#include <rclcpp/type_adapter.hpp>
+
 #include <rj_geometry/pose.hpp>
+#include <rj_radio_msgs/msg/robot_status.hpp>
+#include <rj_time/time_adapters.hpp>
 
 /**
  * \brief Struct representing data returned from the robot, possibly including

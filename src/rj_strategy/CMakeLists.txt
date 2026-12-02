@@ -22,6 +22,7 @@ find_package(rj_strategy_msgs REQUIRED)
 find_package(rj_ui_msgs REQUIRED)
 find_package(rj_vision_msgs REQUIRED)
 find_package(rj_common REQUIRED)
+find_package(rj_time REQUIRED)
 find_package(rj_geometry REQUIRED)
 
 set(RJ_STRATEGY_DEPS
@@ -37,6 +38,7 @@ set(RJ_STRATEGY_DEPS
   rj_ui_msgs
   rj_vision_msgs
   rj_common
+  rj_time
   rj_geometry
 )
 
