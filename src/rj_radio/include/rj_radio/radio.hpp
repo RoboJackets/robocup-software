@@ -8,10 +8,10 @@
 
 #include <rj_common/radio/packet_convert.hpp>
 #include <rj_common/radio/robot_status.hpp>
-#include <rj_common/robot_intent.hpp>
 #include <rj_common/strategy/positions.hpp>
 #include <rj_control_msgs/msg/manipulator_setpoint.hpp>
 #include <rj_control_msgs/msg/motion_setpoint.hpp>
+#include <rj_motion_primitives/robot_intent.hpp>
 #include <rj_radio_msgs/msg/alive_robots.hpp>
 #include <rj_radio_msgs/msg/robot_status.hpp>
 #include <rj_referee_msgs/msg/team_color.hpp>

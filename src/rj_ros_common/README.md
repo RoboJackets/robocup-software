@@ -17,7 +17,7 @@ Define the package's purpose and fixed architectural classification before work 
 | --- | --- |
 | **Plain-language purpose** | Small ROS helpers shared by every node: canonical topic and service names and required-parameter declaration |
 | **Current responsibilities** | `topic_names.hpp` (topic/service names per producing node), `ros_params.hpp` (`declare_required_param`) |
-| **Out of scope** | Domain types (game state belongs in rj_referee, world state in rj_vision_filter, motion types in rj_motion_common, time and its ROS adapters in rj_time) and any node logic |
+| **Out of scope** | Domain types (game state belongs in rj_referee, world state in rj_vision_filter, motion types in rj_motion_primitives, time and its ROS adapters in rj_time) and any node logic |
 
 ## 2. Dependency Rules
 
@@ -28,7 +28,7 @@ Map package relationships before adding, deleting, or moving code. Dependency di
 | Field | Details |
 | --- | --- |
 | **Depends on** | None |
-| **Depended on by** | rj_config_client, rj_config_server, rj_control, rj_joystick, rj_motion_common, rj_planning, rj_radio, rj_referee, rj_strategy, rj_ui, rj_vision_filter, rj_vision_receiver |
+| **Depended on by** | rj_config_client, rj_config_server, rj_control, rj_joystick, rj_motion_primitives, rj_planning, rj_radio, rj_referee, rj_strategy, rj_ui, rj_vision_filter, rj_vision_receiver |
 
 
 ## 3. Operational Expectations

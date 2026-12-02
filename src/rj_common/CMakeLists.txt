@@ -23,6 +23,7 @@ find_package(eigen3_cmake_module REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(rj_geometry REQUIRED)
 find_package(rj_drawing_msgs REQUIRED)
+find_package(rj_motion_primitives REQUIRED)
 find_package(rj_ros_common REQUIRED)
 find_package(rj_time REQUIRED)
 
@@ -38,6 +39,7 @@ set(RJ_COMMON_DEPS
   rj_protos
   rj_geometry
   rj_drawing_msgs
+  rj_motion_primitives
   rj_ros_common
   rj_time
 )
@@ -46,11 +48,8 @@ add_library(${PROJECT_NAME} SHARED
   src/debug_drawer.cpp
   src/field_dimensions.cpp
   src/referee_enums.cpp
-  src/robot_intent.cpp
   src/transforms.cpp
   src/world_state.cpp
-  src/planning/motion_command.cpp
-  src/planning/trajectory.cpp
   src/radio/packet_convert.cpp
 )
 set_target_properties(${PROJECT_NAME} PROPERTIES UNITY_BUILD ON)

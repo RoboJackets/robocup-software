@@ -16,6 +16,7 @@ find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(rj_vision_msgs REQUIRED)
 find_package(rj_common REQUIRED)
+find_package(rj_motion_primitives REQUIRED)
 find_package(rj_ros_common REQUIRED)
 find_package(rj_time REQUIRED)
 find_package(rj_geometry REQUIRED)
@@ -25,6 +26,7 @@ set(RJ_CONTROL_DEPS
   std_msgs
   rj_vision_msgs
   rj_common
+  rj_motion_primitives
   rj_ros_common
   rj_time
   rj_geometry

@@ -9,8 +9,7 @@
 #include <rj_planning_msgs/msg/trajectory.hpp>
 #include <rj_time/time_adapters.hpp>
 
-#include "rj_common/debug_drawer.hpp"
-#include "rj_common/planning/instant.hpp"
+#include "rj_motion_primitives/planning/instant.hpp"
 
 namespace planning {
 
@@ -46,8 +45,7 @@ public:
      * @brief Create a trajectory from several "instants", each with a pose,
      * velocity, and timestamp. This
      */
-    explicit Trajectory(RobotInstantSequence instants)
-        : instants_(std::move(instants)) {}
+    explicit Trajectory(RobotInstantSequence instants) : instants_(std::move(instants)) {}
 
     /**
      * @brief Create a trajectory from two other trajectories.
@@ -134,9 +132,7 @@ public:
     /**
      * @return The duration of the trajectory.
      */
-    [[nodiscard]] RJ::Seconds duration() const {
-        return end_time() - begin_time();
-    }
+    [[nodiscard]] RJ::Seconds duration() const { return end_time() - begin_time(); }
 
     /**
      * @brief Evaluate this trajectory (calculate position and velocity) at a
@@ -161,8 +157,7 @@ public:
      * @return The RobotInstant at that duration into the path, or nullopt if
      *      seconds is out-of-bounds.
      */
-    [[nodiscard]] std::optional<RobotInstant> evaluate(
-        RJ::Seconds seconds) const;
+    [[nodiscard]] std::optional<RobotInstant> evaluate(RJ::Seconds seconds) const;
 
     /**
      * @brief Returns a trajectory formed using an interval subset of this
@@ -175,8 +170,7 @@ public:
      *
      * @return a sub-trajectory of the original trajectory.
      */
-    [[nodiscard]] Trajectory sub_trajectory(RJ::Time clip_start_time,
-                                           RJ::Time clip_end_time) const;
+    [[nodiscard]] Trajectory sub_trajectory(RJ::Time clip_start_time, RJ::Time clip_end_time) const;
 
     /**
      * @return the instant count. Intended for use when editing a trajectory
@@ -199,9 +193,7 @@ public:
     /**
      * @copydoc Trajectory::instant_at()
      */
-    [[nodiscard]] RobotInstant instant_at(int i) const {
-        return instants_.at(i);
-    }
+    [[nodiscard]] RobotInstant instant_at(int i) const { return instants_.at(i); }
 
     /**
      * @brief Iterator interface. Should only be used for working with STL
@@ -239,8 +231,7 @@ public:
     /**
      * @brief Check whether all poses in two trajectories are nearly equal.
      */
-    static bool nearly_equal(const Trajectory& a, const Trajectory& b,
-                             double tolerance = 1e-6);
+    static bool nearly_equal(const Trajectory& a, const Trajectory& b, double tolerance = 1e-6);
 
     /**
      * @brief Get the first instant in the past, or crash if the path is empty.
@@ -248,8 +239,7 @@ public:
      */
     RobotInstant& first() {
         if (empty()) {
-            throw std::runtime_error(
-                "Can't get the first() instant in an empty trajectory");
+            throw std::runtime_error("Can't get the first() instant in an empty trajectory");
         }
         return instants_.front();
     }
@@ -259,8 +249,7 @@ public:
      */
     [[nodiscard]] const RobotInstant& first() const {
         if (empty()) {
-            throw std::runtime_error(
-                "Can't get the first() instant in an empty trajectory");
+            throw std::runtime_error("Can't get the first() instant in an empty trajectory");
         }
         return instants_.front();
     }
@@ -271,29 +260,17 @@ public:
      */
     RobotInstant& last() {
         if (empty()) {
-            throw std::runtime_error(
-                "Can't get the last() instant in an empty trajectory");
+            throw std::runtime_error("Can't get the last() instant in an empty trajectory");
         }
         return instants_.back();
     }
 
     [[nodiscard]] const RobotInstant& last() const {
         if (empty()) {
-            throw std::runtime_error(
-                "Can't get the last() instant in an empty trajectory");
+            throw std::runtime_error("Can't get the last() instant in an empty trajectory");
         }
         return instants_.back();
     }
-
-    /**
-     * Draw this trajectory.
-     * @param drawer The debug drawer to use.
-     * @param alt_text_position Optional position at which to draw the text in
-     * the event that the trajectory is empty.
-     */
-    void draw(DebugDrawer* drawer,
-              std::optional<rj_geometry::Point> alt_text_position =
-                  std::nullopt) const;
 
     /**
      * Interpolate between two robot instants
@@ -302,14 +279,11 @@ public:
      * @param time time between previous and next
      * @return the interpolated robot instant at the given time
      */
-    static RobotInstant interpolated_instant(const RobotInstant& prev,
-                                            const RobotInstant& next,
-                                            RJ::Time time);
+    static RobotInstant interpolated_instant(const RobotInstant& prev, const RobotInstant& next,
+                                             RJ::Time time);
 
     void set_debug_text(std::string str) { debug_text_ = std::move(str); };
-    [[nodiscard]] std::string get_debug_text() const {
-        return debug_text_ ? *debug_text_ : "";
-    }
+    [[nodiscard]] std::optional<std::string> get_debug_text() const { return debug_text_; }
 
     /**
      * @brief Get the time this trajectory was created, or nullopt if it has not
@@ -341,16 +315,13 @@ public:
         /**
          * @brief Construct a cursor starting at a given iterator.
          */
-        Cursor(const Trajectory& trajectory,
-               RobotInstantSequence::const_iterator iterator);
+        Cursor(const Trajectory& trajectory, RobotInstantSequence::const_iterator iterator);
 
         /**
          * @brief Whether or not there exists an instant at the time specified
          *  by this cursor.
          */
-        [[nodiscard]] bool has_value() const {
-            return trajectory_.check_time(time_);
-        }
+        [[nodiscard]] bool has_value() const { return trajectory_.check_time(time_); }
 
         /**
          * @brief Evaluate the trajectory at the time specified by this cursor.

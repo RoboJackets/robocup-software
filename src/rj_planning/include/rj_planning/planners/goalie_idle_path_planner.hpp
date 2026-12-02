@@ -4,10 +4,10 @@
 
 #include <spdlog/spdlog.h>
 
-#include <rj_common/planning/instant.hpp>
-#include <rj_common/planning/motion_command.hpp>
-#include <rj_common/planning/trajectory.hpp>
 #include <rj_geometry/point.hpp>
+#include <rj_motion_primitives/planning/instant.hpp>
+#include <rj_motion_primitives/planning/motion_command.hpp>
+#include <rj_motion_primitives/planning/trajectory.hpp>
 #include <rj_time/time.hpp>
 #include <rj_time/time_adapters.hpp>
 

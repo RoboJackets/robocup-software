@@ -7,6 +7,8 @@
 #include <rj_control_msgs/msg/motion_setpoint.hpp>
 #include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_geometry/util.hpp>
+#include <rj_motion_primitives/planning/trajectory.hpp>
+#include <rj_motion_primitives/robot_intent.hpp>
 #include <rj_protos/ssl_simulation_robot_control.pb.h>
 #include <rj_protos/ssl_simulation_robot_feedback.pb.h>
 #include <rj_radio_msgs/msg/robot_status.hpp>
@@ -14,11 +16,9 @@
 #include <rj_time/time_adapters.hpp>
 
 #include "rj_common/control/motion_setpoint.hpp"
-#include "rj_common/planning/trajectory.hpp"
 #include "rj_common/radio/messages/control_message.hpp"
 #include "rj_common/radio/messages/robot_status_message.hpp"
 #include "rj_common/radio/robot_status.hpp"
-#include "rj_common/robot_intent.hpp"
 #include "rj_common/strategy/positions.hpp"
 
 // Max kick strength accepted by the robots
