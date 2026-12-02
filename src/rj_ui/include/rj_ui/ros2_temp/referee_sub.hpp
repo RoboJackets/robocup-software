@@ -3,8 +3,6 @@
 #include <rclcpp/executor.hpp>
 #include <rclcpp/rclcpp.hpp>
 
-#include <rj_common/context.hpp>
-#include <rj_common/node.hpp>
 #include <rj_referee/match_state.hpp>
 #include <rj_referee/play_state.hpp>
 #include <rj_referee_msgs/msg/goalie_id.hpp>
@@ -12,6 +10,9 @@
 #include <rj_referee_msgs/msg/team_info.hpp>
 #include <rj_ros_common/topic_names.hpp>
 #include <rj_vision_msgs/msg/raw_protobuf.hpp>
+
+#include "rj_ui/context.hpp"
+#include "rj_ui/node.hpp"
 
 namespace ros2_temp {
 

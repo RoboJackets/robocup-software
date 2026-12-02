@@ -9,8 +9,6 @@
 #include <rclcpp/rclcpp.hpp>
 #include <spdlog/spdlog.h>
 
-#include <rj_common/context.hpp>
-#include <rj_common/node.hpp>
 #include <rj_control_msgs/msg/manipulator_setpoint.hpp>
 #include <rj_control_msgs/msg/motion_setpoint.hpp>
 #include <rj_geometry/ssl_robot_constants.hpp>
