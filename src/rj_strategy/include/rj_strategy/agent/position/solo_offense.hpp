@@ -14,7 +14,6 @@
 #include <rj_motion_primitives/planning/instant.hpp>
 #include <rj_planning_msgs/action/robot_move.hpp>
 #include <rj_time/time.hpp>
-#include <rj_time/time_adapters.hpp>
 
 #include "rj_strategy/agent/position.hpp"
 #include "rj_strategy/agent/position_utils.hpp"

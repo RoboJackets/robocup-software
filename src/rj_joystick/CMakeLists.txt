@@ -15,8 +15,8 @@ find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(rj_control_msgs REQUIRED)
-find_package(rj_joystick_msgs REQUIRED)
 find_package(rj_geometry REQUIRED)
+find_package(rj_joystick_msgs REQUIRED)
 find_package(rj_ros_common REQUIRED)
 
 # Find sdl2
@@ -28,8 +28,8 @@ set(RJ_JOYSTICK_DEPS
   rclcpp
   spdlog
   rj_control_msgs
-  rj_joystick_msgs
   rj_geometry
+  rj_joystick_msgs
   rj_ros_common
   rclcpp_components
 )

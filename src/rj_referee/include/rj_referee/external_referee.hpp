@@ -16,7 +16,6 @@
 #include <spdlog/spdlog.h>
 
 #include <rj_geometry/ssl_ball_constants.hpp>
-#include <rj_geometry/util.hpp>
 #include <rj_protos/state/ssl_gc_referee_message.pb.h>
 #include <rj_ros_common/topic_names.hpp>
 #include <rj_vision_filter/world_state.hpp>

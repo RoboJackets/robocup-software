@@ -17,18 +17,18 @@ find_package(rclcpp_action REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(fmt REQUIRED)
+find_package(rj_referee REQUIRED)
+find_package(rj_vision_filter REQUIRED)
+find_package(rj_debug REQUIRED)
 find_package(rj_geometry REQUIRED)
 find_package(rj_control_msgs REQUIRED)
 find_package(rj_planning_msgs REQUIRED)
 find_package(rj_radio_msgs REQUIRED)
 find_package(rj_referee_msgs REQUIRED)
 find_package(rj_vision_msgs REQUIRED)
-find_package(rj_debug REQUIRED)
 find_package(rj_motion_primitives REQUIRED)
-find_package(rj_referee REQUIRED)
 find_package(rj_ros_common REQUIRED)
 find_package(rj_time REQUIRED)
-find_package(rj_vision_filter REQUIRED)
 
 set(RJ_PLANNING_DEPS
   rclcpp
@@ -36,18 +36,18 @@ set(RJ_PLANNING_DEPS
   rclcpp_components
   spdlog
   fmt
+  rj_referee
+  rj_vision_filter
+  rj_debug
   rj_geometry
   rj_control_msgs
   rj_planning_msgs
   rj_radio_msgs
   rj_referee_msgs
   rj_vision_msgs
-  rj_debug
   rj_motion_primitives
-  rj_referee
   rj_ros_common
   rj_time
-  rj_vision_filter
 )
 
 set(RJ_PLANNING_LIBS

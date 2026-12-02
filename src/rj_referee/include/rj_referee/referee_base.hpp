@@ -3,7 +3,6 @@
 #include <rclcpp/rclcpp.hpp>
 
 #include <rj_config_client/config_client.hpp>
-#include <rj_geometry/util.hpp>
 #include <rj_referee_msgs/msg/goalie_id.hpp>
 #include <rj_referee_msgs/msg/match_state.hpp>
 #include <rj_referee_msgs/msg/play_state.hpp>

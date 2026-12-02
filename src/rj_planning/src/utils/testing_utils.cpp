@@ -8,8 +8,6 @@
 #include <rj_motion_primitives/planning/trajectory.hpp>
 #include <rj_planning/primitives/robot_constraints.hpp>
 
-#include "rj_planning/utils/low_pass_filter.hpp"
-
 namespace planning::TestingUtils {
 
 using rj_geometry::Point;

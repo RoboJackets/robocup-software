@@ -9,7 +9,6 @@
 #include <rj_motion_primitives/planning/motion_command.hpp>
 #include <rj_motion_primitives/planning/trajectory.hpp>
 #include <rj_time/time.hpp>
-#include <rj_time/time_adapters.hpp>
 #include <rj_vision_filter/field_dimensions.hpp>
 
 #include "rj_planning/planners/path_planner.hpp"

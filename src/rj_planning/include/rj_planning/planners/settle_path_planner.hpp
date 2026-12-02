@@ -4,7 +4,6 @@
 
 #include <spdlog/spdlog.h>
 
-#include <rj_geometry/util.hpp>
 #include <rj_motion_primitives/planning/instant.hpp>
 #include <rj_vision_filter/world_state.hpp>
 
@@ -12,7 +11,6 @@
 #include "rj_planning/primitives/angle_planning.hpp"
 #include "rj_planning/primitives/create_path.hpp"
 #include "rj_planning/primitives/replanner.hpp"
-#include "rj_planning/utils/low_pass_filter.hpp"
 
 class Configuration;
 class ConfigDouble;

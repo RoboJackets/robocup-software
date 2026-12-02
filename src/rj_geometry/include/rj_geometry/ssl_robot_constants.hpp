@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+
 // Geometry derived from RoboCup Rules
 // https://robocup-ssl.github.io/ssl-rules/sslrules.pdf
 

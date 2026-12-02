@@ -12,7 +12,6 @@
 #include <rj_planning_msgs/srv/plan_hypothetical_path.hpp>
 #include <rj_radio_msgs/msg/robot_status.hpp>
 #include <rj_time/time.hpp>
-#include <rj_time/time_adapters.hpp>
 
 #include "rj_planning/global_state.hpp"
 #include "rj_planning/plan_request.hpp"
