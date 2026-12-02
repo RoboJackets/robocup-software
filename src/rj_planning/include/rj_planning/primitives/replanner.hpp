@@ -4,8 +4,8 @@
 
 #include <rj_common/field_dimensions.hpp>
 #include <rj_geometry/point.hpp>
-#include <rj_motion_common/planning/instant.hpp>
-#include <rj_motion_common/planning/trajectory.hpp>
+#include <rj_motion_primitives/planning/instant.hpp>
+#include <rj_motion_primitives/planning/trajectory.hpp>
 #include <rj_planning/primitives/robot_constraints.hpp>
 
 #include "rj_planning/obstacle_set.hpp"

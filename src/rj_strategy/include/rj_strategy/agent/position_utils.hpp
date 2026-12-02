@@ -17,7 +17,7 @@
 #include <rj_common/world_state.hpp>
 #include <rj_geometry/geometry_conversions.hpp>
 #include <rj_geometry/point.hpp>
-#include <rj_motion_common/robot_intent.hpp>
+#include <rj_motion_primitives/robot_intent.hpp>
 #include <rj_time/time.hpp>
 #include <rj_time/time_adapters.hpp>
 

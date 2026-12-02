@@ -4,8 +4,8 @@
 
 #include <rj_geometry/point.hpp>
 #include <rj_geometry/util.hpp>
-#include <rj_motion_common/planning/instant.hpp>
-#include <rj_motion_common/planning/trajectory.hpp>
+#include <rj_motion_primitives/planning/instant.hpp>
+#include <rj_motion_primitives/planning/trajectory.hpp>
 #include <rj_planning/primitives/robot_constraints.hpp>
 
 #include "rj_planning/utils/low_pass_filter.hpp"

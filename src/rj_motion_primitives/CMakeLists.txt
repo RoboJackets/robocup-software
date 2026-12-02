@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.8)
-project(rj_motion_common)
+project(rj_motion_primitives)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
@@ -16,7 +16,7 @@ find_package(rj_geometry REQUIRED)
 find_package(rj_ros_common REQUIRED)
 find_package(rj_time REQUIRED)
 
-set(RJ_MOTION_COMMON_DEPS
+set(RJ_MOTION_PRIMITIVES_DEPS
   Eigen3
   rclcpp
   spdlog
@@ -35,7 +35,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES UNITY_BUILD ON)
 
 ament_target_dependencies(${PROJECT_NAME}
   PUBLIC
-  ${RJ_MOTION_COMMON_DEPS}
+  ${RJ_MOTION_PRIMITIVES_DEPS}
 )
 
 target_link_libraries(${PROJECT_NAME}
@@ -50,7 +50,7 @@ target_include_directories(${PROJECT_NAME}
 )
 
 ament_export_dependencies(
-  ${RJ_MOTION_COMMON_DEPS}
+  ${RJ_MOTION_PRIMITIVES_DEPS}
 )
 
 install(

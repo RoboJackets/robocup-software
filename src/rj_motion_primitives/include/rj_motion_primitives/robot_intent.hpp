@@ -7,7 +7,7 @@
 #include <rj_geometry/shape_set.hpp>
 #include <rj_planning_msgs/msg/robot_intent.hpp>
 
-#include "rj_motion_common/planning/motion_command.hpp"
+#include "rj_motion_primitives/planning/motion_command.hpp"
 
 struct RobotIntent {
     int8_t robot_id = 0;

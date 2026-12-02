@@ -1,4 +1,4 @@
-#include "rj_motion_common/planning/motion_command.hpp"
+#include "rj_motion_primitives/planning/motion_command.hpp"
 
 namespace planning {
 

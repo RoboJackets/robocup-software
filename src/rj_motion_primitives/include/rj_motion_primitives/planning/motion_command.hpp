@@ -11,8 +11,8 @@
 #include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_planning_msgs/msg/motion_command.hpp>
 
-#include "rj_motion_common/planning/instant.hpp"
-#include "rj_motion_common/planning/trajectory.hpp"
+#include "rj_motion_primitives/planning/instant.hpp"
+#include "rj_motion_primitives/planning/trajectory.hpp"
 
 namespace planning {
 

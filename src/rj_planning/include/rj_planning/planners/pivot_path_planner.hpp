@@ -5,8 +5,8 @@
 
 #include <rj_geometry/pose.hpp>
 #include <rj_geometry/util.hpp>
-#include <rj_motion_common/planning/instant.hpp>
-#include <rj_motion_common/planning/trajectory.hpp>
+#include <rj_motion_primitives/planning/instant.hpp>
+#include <rj_motion_primitives/planning/trajectory.hpp>
 
 #include "rj_planning/planners/path_planner.hpp"
 #include "rj_planning/primitives/angle_planning.hpp"

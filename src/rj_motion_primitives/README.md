@@ -4,7 +4,7 @@ Reusable assessment, refactor, and verification template.
 
 | Package Details | Entry |
 | --- | --- |
-| **Package name** | rj_motion_common |
+| **Package name** | rj_motion_primitives |
 | **Assigned owner(s)** | Sanat Dhanyamraju |
 | **Reviewer(s)** | Nate, Cameron |
 | **Date started revision** | 11/17/2026 |

@@ -7,8 +7,8 @@
 #include <rj_control_msgs/msg/motion_setpoint.hpp>
 #include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_geometry/util.hpp>
-#include <rj_motion_common/planning/trajectory.hpp>
-#include <rj_motion_common/robot_intent.hpp>
+#include <rj_motion_primitives/planning/trajectory.hpp>
+#include <rj_motion_primitives/robot_intent.hpp>
 #include <rj_protos/ssl_simulation_robot_control.pb.h>
 #include <rj_protos/ssl_simulation_robot_feedback.pb.h>
 #include <rj_radio_msgs/msg/robot_status.hpp>

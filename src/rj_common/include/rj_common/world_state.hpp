@@ -5,8 +5,8 @@
 #include <rj_geometry/geometry_conversions.hpp>
 #include <rj_geometry/pose.hpp>
 #include <rj_geometry/ssl_robot_constants.hpp>
-#include <rj_motion_common/planning/instant.hpp>
-#include <rj_motion_common/planning/trajectory.hpp>
+#include <rj_motion_primitives/planning/instant.hpp>
+#include <rj_motion_primitives/planning/trajectory.hpp>
 #include <rj_time/time_adapters.hpp>
 #include <rj_vision_msgs/msg/ball_state.hpp>
 #include <rj_vision_msgs/msg/robot_state.hpp>

@@ -9,7 +9,7 @@
 #include <rj_planning_msgs/msg/trajectory.hpp>
 #include <rj_time/time_adapters.hpp>
 
-#include "rj_motion_common/planning/instant.hpp"
+#include "rj_motion_primitives/planning/instant.hpp"
 
 namespace planning {
 

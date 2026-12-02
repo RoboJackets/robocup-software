@@ -4,8 +4,8 @@
 
 #include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_geometry/util.hpp>
-#include <rj_motion_common/planning/instant.hpp>
-#include <rj_motion_common/planning/trajectory.hpp>
+#include <rj_motion_primitives/planning/instant.hpp>
+#include <rj_motion_primitives/planning/trajectory.hpp>
 #include <rj_planning/primitives/rotation_constraints.hpp>
 
 #include "rj_planning/primitives/trapezoidal_motion.hpp"
