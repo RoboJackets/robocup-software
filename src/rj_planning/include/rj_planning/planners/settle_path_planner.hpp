@@ -5,12 +5,13 @@
 #include <spdlog/spdlog.h>
 
 #include <rj_common/planning/instant.hpp>
-#include <rj_common/utils.hpp>
+#include <rj_geometry/util.hpp>
 
 #include "rj_planning/planners/path_planner.hpp"
 #include "rj_planning/primitives/angle_planning.hpp"
 #include "rj_planning/primitives/create_path.hpp"
 #include "rj_planning/primitives/replanner.hpp"
+#include "rj_planning/utils/low_pass_filter.hpp"
 
 class Configuration;
 class ConfigDouble;

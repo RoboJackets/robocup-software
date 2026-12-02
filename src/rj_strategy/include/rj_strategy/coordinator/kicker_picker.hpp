@@ -6,7 +6,6 @@
 
 #include <rclcpp/rclcpp.hpp>
 
-#include <rj_common/game_constants.hpp>
 #include <rj_common/world_state.hpp>
 #include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_ros_common/topic_names.hpp>

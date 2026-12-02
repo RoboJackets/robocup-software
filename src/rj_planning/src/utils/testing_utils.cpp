@@ -4,9 +4,11 @@
 
 #include <rj_common/planning/instant.hpp>
 #include <rj_common/planning/trajectory.hpp>
-#include <rj_common/utils.hpp>
 #include <rj_geometry/point.hpp>
+#include <rj_geometry/util.hpp>
 #include <rj_planning/primitives/robot_constraints.hpp>
+
+#include "rj_planning/utils/low_pass_filter.hpp"
 
 namespace planning::TestingUtils {
 
@@ -38,7 +40,7 @@ bool check_trajectory_continuous(const Trajectory& trajectory,
 
         // Check for continuous position
         double dist = current.position().dist_to(previous.position());
-        double delta_angle = std::abs(fix_angle_radians(current.heading() - previous.heading()));
+        double delta_angle = std::abs(wrap_angle_radians(current.heading() - previous.heading()));
         double tangential_acceleration =
             (current.linear_velocity().mag() - previous.linear_velocity().mag()) / dt;
 

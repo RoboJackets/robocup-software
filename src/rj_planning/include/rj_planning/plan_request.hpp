@@ -23,6 +23,9 @@
 
 namespace planning {
 
+// Extra clearance kept around the ball when it is an obstacle
+inline constexpr double kAvoidBallDistance = 0.01;
+
 /**
  * @brief Encapsulates information needed for planner to make a path
  *

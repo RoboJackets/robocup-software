@@ -5,9 +5,9 @@
 #include <rj_common/game_state.hpp>
 #include <rj_common/team_info.hpp>
 #include <rj_common/transforms.hpp>
-#include <rj_common/utils.hpp>
 #include <rj_common/world_state.hpp>
 #include <rj_config_client/config_client.hpp>
+#include <rj_geometry/util.hpp>
 #include <rj_referee_msgs/msg/goalie_id.hpp>
 #include <rj_referee_msgs/msg/match_state.hpp>
 #include <rj_referee_msgs/msg/play_state.hpp>

@@ -2,6 +2,13 @@
 
 #include <rj_ros_common/ros_params.hpp>
 
+namespace {
+template <typename T>
+T lerp(const T& a, const T& b, double factor) {
+    return (1 - factor) * a + factor * b;
+}
+}  // namespace
+
 namespace joystick {
 
 ManualControlNode::ManualControlNode() : rclcpp::Node("manual_control") {
