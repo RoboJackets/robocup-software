@@ -10,7 +10,6 @@
 #include <fmt/ostream.h>
 #include <spdlog/spdlog.h>
 
-#include <rj_common/status.hpp>
 #include <rj_geometry/util.hpp>
 #include <rj_motion_primitives/robot_intent.hpp>
 #include <rj_radio_msgs/msg/alive_robots.hpp>

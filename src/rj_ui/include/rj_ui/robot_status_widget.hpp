@@ -9,7 +9,7 @@
 
 #include <rj_common/status.hpp>
 #include <rj_common/ui_frame.hpp>
-#include <rj_radio_common/robot_status.hpp>
+#include <rj_radio/robot_status.hpp>
 #include <rj_vision_filter/world_state.hpp>
 
 #include "rj_ui/battery_profile.hpp"

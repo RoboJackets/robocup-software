@@ -24,7 +24,7 @@ find_package(Eigen3 REQUIRED)
 find_package(rj_geometry REQUIRED)
 find_package(rj_drawing_msgs REQUIRED)
 find_package(rj_motion_primitives REQUIRED)
-find_package(rj_radio_common REQUIRED)
+find_package(rj_radio REQUIRED)
 find_package(rj_referee REQUIRED)
 find_package(rj_time REQUIRED)
 find_package(rj_vision_filter REQUIRED)
@@ -42,7 +42,7 @@ set(RJ_COMMON_DEPS
   rj_geometry
   rj_drawing_msgs
   rj_motion_primitives
-  rj_radio_common
+  rj_radio
   rj_referee
   rj_time
   rj_vision_filter

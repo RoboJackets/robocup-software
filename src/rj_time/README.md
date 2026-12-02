@@ -28,7 +28,7 @@ Map package relationships before adding, deleting, or moving code. Dependency di
 | Field | Details |
 | --- | --- |
 | **Depends on** | builtin_interfaces, rclcpp |
-| **Depended on by** | rj_control, rj_motion_primitives, rj_planning, rj_radio, rj_radio_common, rj_referee, rj_strategy, rj_ui, rj_vision_filter |
+| **Depended on by** | rj_control, rj_motion_primitives, rj_planning, rj_radio, rj_referee, rj_strategy, rj_ui, rj_vision_filter |
 
 
 ## 3. Operational Expectations

@@ -6,7 +6,7 @@
 #include <rj_common/context.hpp>
 #include <rj_common/node.hpp>
 #include <rj_motion_primitives/robot_intent.hpp>
-#include <rj_radio_common/robot_status.hpp>
+#include <rj_radio/robot_status.hpp>
 #include <rj_radio_msgs/msg/robot_status.hpp>
 #include <rj_ros_common/topic_names.hpp>
 #include <std_msgs/msg/string.hpp>

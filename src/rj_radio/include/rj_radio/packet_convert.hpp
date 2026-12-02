@@ -10,12 +10,12 @@
 #include <rj_motion_primitives/robot_intent.hpp>
 #include <rj_protos/ssl_simulation_robot_control.pb.h>
 #include <rj_protos/ssl_simulation_robot_feedback.pb.h>
-#include <rj_radio_common/robot_status.hpp>
 #include <rj_radio_msgs/msg/robot_status.hpp>
 #include <rj_time/time.hpp>
 
 #include "rj_radio/messages/control_message.hpp"
 #include "rj_radio/messages/robot_status_message.hpp"
+#include "rj_radio/robot_status.hpp"
 
 // Max kick strength accepted by the robots
 inline constexpr size_t kMaxKick = 15;

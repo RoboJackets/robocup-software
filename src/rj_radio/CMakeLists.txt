@@ -23,12 +23,8 @@ find_package(rj_ui_msgs REQUIRED)
 find_package(rj_motion_primitives REQUIRED)
 find_package(rj_protos REQUIRED)
 find_package(rj_ros_common REQUIRED)
-find_package(rj_strategy REQUIRED)
 find_package(rj_geometry REQUIRED)
-find_package(rj_planning REQUIRED)
-find_package(rj_radio_common REQUIRED)
 find_package(rj_time REQUIRED)
-find_package(rj_common REQUIRED)
 
 set(RJ_RADIO_DEPS
   spdlog
@@ -42,12 +38,8 @@ set(RJ_RADIO_DEPS
   rj_motion_primitives
   rj_protos
   rj_ros_common
-  rj_strategy
   rj_geometry
-  rj_planning
-  rj_radio_common
   rj_time
-  rj_common
 )
 
 add_library(${PROJECT_NAME} SHARED
@@ -86,9 +78,11 @@ install(
 
 install(
   TARGETS ${PROJECT_NAME}
-  LIBRARY DESTINATION lib
+  EXPORT ${PROJECT_NAME}
   ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
+  INCLUDES DESTINATION include
 )
 
 install(
@@ -96,4 +90,6 @@ install(
   DESTINATION lib/${PROJECT_NAME}
 )
 
+ament_export_dependencies(${RJ_RADIO_DEPS})
+ament_export_targets(${PROJECT_NAME})
 ament_package()
