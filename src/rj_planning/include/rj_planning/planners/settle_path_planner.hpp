@@ -6,6 +6,7 @@
 
 #include <rj_geometry/util.hpp>
 #include <rj_motion_primitives/planning/instant.hpp>
+#include <rj_vision_filter/world_state.hpp>
 
 #include "rj_planning/planners/path_planner.hpp"
 #include "rj_planning/primitives/angle_planning.hpp"

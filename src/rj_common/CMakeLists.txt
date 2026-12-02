@@ -26,6 +26,7 @@ find_package(rj_drawing_msgs REQUIRED)
 find_package(rj_motion_primitives REQUIRED)
 find_package(rj_ros_common REQUIRED)
 find_package(rj_time REQUIRED)
+find_package(rj_vision_filter REQUIRED)
 
 set(RJ_COMMON_DEPS
   rj_control_msgs
@@ -42,14 +43,13 @@ set(RJ_COMMON_DEPS
   rj_motion_primitives
   rj_ros_common
   rj_time
+  rj_vision_filter
 )
 
 add_library(${PROJECT_NAME} SHARED
   src/debug_drawer.cpp
-  src/field_dimensions.cpp
   src/referee_enums.cpp
   src/transforms.cpp
-  src/world_state.cpp
   src/radio/packet_convert.cpp
 )
 set_target_properties(${PROJECT_NAME} PROPERTIES UNITY_BUILD ON)
@@ -96,19 +96,6 @@ install(
   INCLUDES DESTINATION include
 )
 
-if(BUILD_TESTING)
-  find_package(ament_cmake_gtest REQUIRED)
-
-  set(RJ_COMMON_TESTS
-    ball_test
-  )
-
-  foreach(TEST IN LISTS RJ_COMMON_TESTS)
-    ament_add_gtest(${TEST} tests/${TEST}.cpp)
-    target_include_directories(${TEST} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
-    target_link_libraries(${TEST} ${PROJECT_NAME})
-  endforeach()
-endif()
 
 ament_export_targets(${PROJECT_NAME})
 ament_package()

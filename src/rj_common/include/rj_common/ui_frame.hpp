@@ -9,11 +9,12 @@
 #include <rj_motion_primitives/robot_intent.hpp>
 #include <rj_time/time.hpp>
 #include <rj_time/time_adapters.hpp>
+#include <rj_vision_filter/field_dimensions.hpp>
+#include <rj_vision_filter/world_state.hpp>
 
 #include "rj_common/control/motion_setpoint.hpp"
 #include "rj_common/debug_drawings.hpp"
 #include "rj_common/radio/robot_status.hpp"
-#include "rj_common/world_state.hpp"
 
 namespace rj_common {
 
@@ -66,6 +67,7 @@ struct UIFrame {
     int manual_id = -1;
     std::string blue_name;
     std::string yellow_name;
+    FieldDimensions field_dimensions;
     DebugDrawFrame debug_draw_frame;
 };
 

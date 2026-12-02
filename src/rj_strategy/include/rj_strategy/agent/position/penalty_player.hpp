@@ -4,10 +4,10 @@
 
 #include <rclcpp/rclcpp.hpp>
 
-#include <rj_common/field_dimensions.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_motion_primitives/planning/instant.hpp>
 #include <rj_motion_primitives/planning/motion_command.hpp>
+#include <rj_vision_filter/field_dimensions.hpp>
 
 #include "rj_strategy/agent/position.hpp"
 #include "rj_strategy/agent/position/role_interface.hpp"

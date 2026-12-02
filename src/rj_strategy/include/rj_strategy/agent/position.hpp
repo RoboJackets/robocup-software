@@ -11,10 +11,8 @@
 #include <rclcpp_action/rclcpp_action.hpp>
 #include <spdlog/spdlog.h>
 
-#include <rj_common/field_dimensions.hpp>
 #include <rj_common/game_state.hpp>
 #include <rj_common/ros_debug_drawer.hpp>
-#include <rj_common/world_state.hpp>
 #include <rj_geometry/geometry_conversions.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_geometry/ssl_ball_constants.hpp>
@@ -25,6 +23,8 @@
 #include <rj_ros_common/topic_names.hpp>
 #include <rj_time/time.hpp>
 #include <rj_time/time_adapters.hpp>
+#include <rj_vision_filter/field_dimensions.hpp>
+#include <rj_vision_filter/world_state.hpp>
 
 #include "rj_strategy/agent/position/overriding_positions.hpp"
 
@@ -280,7 +280,7 @@ protected:
     // TODO: this is not thread-safe, does it need to be?
     // (if so match world_state below)
     bool our_possession_{};
-    FieldDimensions field_dimensions_ = FieldDimensions::kDefaultDimensions;
+    FieldDimensions field_dimensions_{};
     PlayState current_play_state_ = PlayState::halt();
 
     // Current queue of requests to return to the AAC

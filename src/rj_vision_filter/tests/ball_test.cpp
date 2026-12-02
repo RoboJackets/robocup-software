@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include "rj_common/world_state.hpp"
+#include "rj_vision_filter/world_state.hpp"
 
 // Same value as ball_decay_constant in sim_params.yaml / real_params.yaml.
 constexpr double kBallDecayConstant = 0.18;

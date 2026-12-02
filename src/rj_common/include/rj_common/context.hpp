@@ -9,6 +9,8 @@
 #include <rj_protos/state/ssl_gc_referee_message.pb.h>
 #include <rj_time/time.hpp>
 #include <rj_time/time_adapters.hpp>
+#include <rj_vision_filter/field_dimensions.hpp>
+#include <rj_vision_filter/world_state.hpp>
 
 #include "rj_common/control/motion_setpoint.hpp"
 #include "rj_common/debug_drawer.hpp"
@@ -17,7 +19,6 @@
 #include "rj_common/radio/robot_status.hpp"
 #include "rj_common/team_info.hpp"
 #include "rj_common/ui_frame.hpp"
-#include "rj_common/world_state.hpp"
 
 constexpr size_t kMaxLogFrames = 60 * 60 * 30;
 constexpr RJ::Seconds kDropRobotThreshold = RJ::Seconds(0.5);
@@ -74,6 +75,7 @@ public:
         frame->defend_plus_x = game_settings.defend_plus_x;
         frame->use_our_half = game_settings.use_our_half;
         frame->use_their_half = game_settings.use_their_half;
+        frame->field_dimensions = field_dimensions;
 
         if (blue_team) {
             frame->yellow_name = their_info.name;

@@ -35,10 +35,7 @@ struct RobotState {
 
     RobotState(const rj_geometry::Pose& pose, const rj_geometry::Twist& velocity,
                const RJ::Time& timestamp, bool visible)
-        : pose{pose},
-          velocity{velocity},
-          timestamp{timestamp},
-          visible{visible} {}
+        : pose{pose}, velocity{velocity}, timestamp{timestamp}, visible{visible} {}
 };
 
 /**
@@ -169,11 +166,9 @@ struct WorldState {
     /**
      * @brief Constructor for WorldState.
      */
-    WorldState(std::vector<RobotState> their_robots,
-               std::vector<RobotState> our_robots, const BallState& ball)
-        : their_robots{std::move(their_robots)},
-          our_robots{std::move(our_robots)},
-          ball{ball} {}
+    WorldState(std::vector<RobotState> their_robots, std::vector<RobotState> our_robots,
+               const BallState& ball)
+        : their_robots{std::move(their_robots)}, our_robots{std::move(our_robots)}, ball{ball} {}
 
     RobotState& get_robot(bool ours, int shell) {
         if (ours) {

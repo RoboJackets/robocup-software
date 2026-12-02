@@ -12,14 +12,14 @@
 #include <rclcpp_action/rclcpp_action.hpp>
 #include <spdlog/spdlog.h>
 
-#include <rj_common/field_dimensions.hpp>
 #include <rj_common/game_state.hpp>
-#include <rj_common/world_state.hpp>
 #include <rj_geometry/geometry_conversions.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_motion_primitives/robot_intent.hpp>
 #include <rj_time/time.hpp>
 #include <rj_time/time_adapters.hpp>
+#include <rj_vision_filter/field_dimensions.hpp>
+#include <rj_vision_filter/world_state.hpp>
 
 // The width between generated goal line targets for shot calculation
 inline constexpr float kShotCalculationGranularity = 0.04f;
