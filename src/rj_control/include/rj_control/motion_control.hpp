@@ -6,7 +6,7 @@
 #include <rclcpp/rclcpp.hpp>
 
 #include <rj_common/control/motion_setpoint.hpp>
-#include <rj_common/ros_debug_drawer.hpp>
+#include <rj_debug/ros_debug_drawer.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_geometry/util.hpp>
 #include <rj_motion_primitives/planning/instant.hpp>

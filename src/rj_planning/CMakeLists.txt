@@ -19,6 +19,7 @@ find_package(spdlog REQUIRED)
 find_package(fmt REQUIRED)
 find_package(rj_geometry REQUIRED)
 find_package(rj_common REQUIRED)
+find_package(rj_debug REQUIRED)
 find_package(rj_motion_primitives REQUIRED)
 find_package(rj_referee REQUIRED)
 find_package(rj_ros_common REQUIRED)
@@ -38,6 +39,7 @@ set(RJ_PLANNING_DEPS
   fmt
   rj_geometry
   rj_common
+  rj_debug
   rj_motion_primitives
   rj_referee
   rj_ros_common

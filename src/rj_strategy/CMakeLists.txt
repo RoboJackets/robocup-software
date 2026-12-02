@@ -21,13 +21,13 @@ find_package(rj_referee_msgs REQUIRED)
 find_package(rj_strategy_msgs REQUIRED)
 find_package(rj_ui_msgs REQUIRED)
 find_package(rj_vision_msgs REQUIRED)
-find_package(rj_common REQUIRED)
+find_package(rj_geometry REQUIRED)
+find_package(rj_debug REQUIRED)
 find_package(rj_motion_primitives REQUIRED)
 find_package(rj_referee REQUIRED)
 find_package(rj_ros_common REQUIRED)
 find_package(rj_time REQUIRED)
 find_package(rj_vision_filter REQUIRED)
-find_package(rj_geometry REQUIRED)
 
 set(RJ_STRATEGY_DEPS
   rclcpp
@@ -41,13 +41,13 @@ set(RJ_STRATEGY_DEPS
   rj_strategy_msgs
   rj_ui_msgs
   rj_vision_msgs
-  rj_common
+  rj_geometry
+  rj_debug
   rj_motion_primitives
   rj_referee
   rj_ros_common
   rj_time
   rj_vision_filter
-  rj_geometry
 )
 
 set(RJ_STRATEGY_SRC
