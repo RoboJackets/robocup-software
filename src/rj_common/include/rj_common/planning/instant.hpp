@@ -10,7 +10,6 @@
 #include <rj_planning_msgs/msg/robot_instant.hpp>
 
 #include "rj_common/debug_drawer.hpp"
-#include "rj_common/planning/dynamic_obstacle.hpp"
 
 namespace planning {
 

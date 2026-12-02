@@ -42,7 +42,6 @@
 // Responses
 #include <rj_strategy_msgs/msg/acknowledge.hpp>
 #include <rj_strategy_msgs/msg/pass_response.hpp>
-#include <rj_strategy_msgs/msg/position_request.hpp>
 #include <rj_strategy_msgs/msg/test_response.hpp>
 
 // Coordinators
