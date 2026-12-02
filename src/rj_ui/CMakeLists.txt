@@ -21,6 +21,7 @@ find_package(Protobuf REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(fmt REQUIRED)
 find_package(rj_common REQUIRED)
+find_package(rj_ros_common REQUIRED)
 find_package(rj_geometry REQUIRED)
 find_package(rj_planning REQUIRED)
 find_package(rj_radio_msgs REQUIRED)
@@ -89,6 +90,7 @@ set(RJ_UI_DEPS
   std_msgs
   fmt
   rj_common
+  rj_ros_common
   rj_geometry
   rj_planning
   rj_radio_msgs

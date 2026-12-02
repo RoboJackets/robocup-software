@@ -12,6 +12,7 @@ find_package(ament_cmake REQUIRED)
 # find_package(<dependency> REQUIRED)
 find_package(rj_geometry REQUIRED)
 find_package(rj_common REQUIRED)
+find_package(rj_ros_common REQUIRED)
 find_package(rj_time REQUIRED)
 find_package(rj_referee_msgs REQUIRED)
 find_package(rj_vision_msgs REQUIRED)
@@ -26,6 +27,7 @@ find_package(rj_config_client REQUIRED)
 set(RJ_VISION_FILTER_DEPS
   rj_geometry
   rj_common
+  rj_ros_common
   rj_time
   rj_referee_msgs
   rj_vision_msgs

@@ -6,10 +6,10 @@
 #include <rj_common/context.hpp>
 #include <rj_common/game_state.hpp>
 #include <rj_common/node.hpp>
-#include <rj_common/topic_names.hpp>
 #include <rj_referee_msgs/msg/goalie_id.hpp>
 #include <rj_referee_msgs/msg/team_color.hpp>
 #include <rj_referee_msgs/msg/team_info.hpp>
+#include <rj_ros_common/topic_names.hpp>
 #include <rj_vision_msgs/msg/raw_protobuf.hpp>
 
 namespace ros2_temp {
