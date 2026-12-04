@@ -102,6 +102,12 @@ MotionControl::MotionControl(int shell_id, rclcpp::Node* node)
         node->create_publisher<std_msgs::msg::Float64>("debug/motion_control/pose_error_y", 10);
     error_heading_pub_ = node->create_publisher<std_msgs::msg::Float64>(
         "debug/motion_control/pose_error_heading", 10);
+    latency_pub_ =
+        node->create_publisher<std_msgs::msg::Float64>("debug/motion_control/latency", 10);
+    commanded_velocity_pub_ =
+        node->create_publisher<geometry_msgs::msg::Vector3Stamped>("debug/motion_control/commanded_velocity", 10);
+    vision_velocity_pub_ =
+        node->create_publisher<geometry_msgs::msg::Vector3Stamped>("debug/motion_control/vision_velocity", 10);
 }
 
 void MotionControl::run(const RobotState& state, const planning::Trajectory& trajectory,
@@ -172,6 +178,16 @@ void MotionControl::run(const RobotState& state, const planning::Trajectory& tra
             error_heading_pub_->publish(error_heading_msg);
         }
 
+        if (latency_pub_->get_subscription_count() > 0) {
+            std_msgs::msg::Float64 latency_msg;
+            double latency = RJ::num_seconds(RJ::now() - state.timestamp) * 1000;
+            latency_msg.data = latency;
+            latency_pub_->publish(latency_msg);
+        }
+        
+        
+
+
         correction = Twist(position_x_controller_.run(static_cast<float>(error.position().x())),
                            position_y_controller_.run(static_cast<float>(error.position().y())),
                            angle_controller_.run(static_cast<float>(error.heading())));
@@ -183,6 +199,27 @@ void MotionControl::run(const RobotState& state, const planning::Trajectory& tra
     Twist result_world = velocity_target + correction;
     Twist result_body(result_world.linear().rotated(M_PI_2 - state.pose.heading()),
                       result_world.angular());
+
+    if (commanded_velocity_pub_->get_subscription_count() > 0) {
+        geometry_msgs::msg::Vector3Stamped data;
+        // Making copy of result_world so that the actual result_world stays consisten for
+        // velocity line drawing
+        rj_geometry::Point clamped_velocity = result_world.linear();
+
+        clamped_velocity.clamp(max_velocity_);
+        data.vector.x = clamped_velocity.x();
+        data.vector.y = clamped_velocity.y();
+        data.header.stamp = rj_convert::convert_to_ros(RJ::now());
+        commanded_velocity_pub_->publish(data);
+    }
+
+    if (vision_velocity_pub_->get_subscription_count() > 0) {
+        geometry_msgs::msg::Vector3Stamped data;
+        data.vector.x = state.velocity.linear().x();
+        data.vector.y = state.velocity.linear().y();
+        data.header.stamp = rj_convert::convert_to_ros(state.timestamp);
+        vision_velocity_pub_->publish(data);
+    }
 
     set_velocity(setpoint, result_body);
 

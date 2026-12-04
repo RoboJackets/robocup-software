@@ -24,9 +24,11 @@ find_package(rj_common REQUIRED)
 find_package(rj_geometry REQUIRED)
 find_package(rj_planning REQUIRED)
 find_package(rj_convert REQUIRED)
+find_package(geometry_msgs REQUIRED)
 
 set(RJ_CONTROL_DEPS
   std_msgs
+  geometry_msgs
   Flann
   rj_utils
   rj_constants

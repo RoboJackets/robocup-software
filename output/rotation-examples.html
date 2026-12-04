@@ -1,0 +1,82 @@
+<div id="rotation-examples">
+  <h3>Same field velocity →, five robot headings</h3>
+  <div class="viz-row text-small"><span class="rx-velocity">━━ Desired velocity</span><span class="rx-robot">▲ Robot nose</span></div>
+  <div id="rx-examples"></div>
+</div>
+<style>
+#rotation-examples { color:var(--foreground); display:grid; gap:calc(var(--font-size-base) * .75); }
+#rotation-examples #rx-examples { display:grid; gap:calc(var(--font-size-base) * 1.25); }
+#rotation-examples .rx-example { display:grid; gap:calc(var(--font-size-base) * .25); }
+#rotation-examples .rx-views { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:calc(var(--font-size-base) * .5); }
+#rotation-examples svg { display:block; width:100%; height:160px; }
+#rotation-examples svg text { fill:var(--foreground); }
+#rotation-examples .rx-velocity { color:var(--viz-series-1); }
+#rotation-examples .rx-robot { color:var(--viz-series-2); }
+#rotation-examples .rx-axis { color:var(--muted-foreground); }
+@media(max-width:420px) { #rotation-examples .rx-views { grid-template-columns:minmax(0,1fr); } }
+</style>
+<script>
+(() => {
+ const root=document.getElementById('rotation-examples');
+ const holder=root.querySelector('#rx-examples');
+ const ns='http://www.w3.org/2000/svg';
+ const cases=[
+  {theta:0,facing:'→',turn:90,body:'↑',motion:'Forward',xy:'(0, +1)'},
+  {theta:90,facing:'↑',turn:0,body:'→',motion:'Right',xy:'(+1, 0)'},
+  {theta:180,facing:'←',turn:-90,body:'↓',motion:'Backward',xy:'(0, −1)'},
+  {theta:-90,facing:'↓',turn:180,body:'←',motion:'Left',xy:'(−1, 0)'},
+  {theta:45,facing:'↗',turn:45,body:'↗',motion:'Forward and right',xy:'(+0.71, +0.71)'}
+ ];
+ const rad=Math.PI/180;
+ function mark(svg,tag,attrs,text) {
+  const el=document.createElementNS(ns,tag);
+  Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,String(v)));
+  if(text!==undefined) el.textContent=text;
+  svg.appendChild(el);return el;
+ }
+ function label(svg,x,y,text,anchor='middle') {
+  mark(svg,'text',{x,y,'text-anchor':anchor,'dominant-baseline':'middle'},text);
+ }
+ function arrow(svg,x,y,angle,length,cls,weight) {
+  const dx=Math.cos(angle*rad),dy=-Math.sin(angle*rad),ex=x+length*dx,ey=y+length*dy;
+  mark(svg,'line',{x1:x,y1:y,x2:ex,y2:ey,stroke:'currentColor','stroke-width':weight,class:cls});
+  mark(svg,'polygon',{points:`${ex},${ey} ${ex-8*dx-4*dy},${ey-8*dy+4*dx} ${ex-8*dx+4*dy},${ey-8*dy-4*dx}`,fill:'currentColor',class:cls});
+ }
+ function robot(svg,cx,cy,theta) {
+  const points=[[16,0],[-10,-10],[-10,10]].map(([a,b])=>`${cx+a*Math.cos(theta*rad)-b*Math.sin(theta*rad)},${cy-a*Math.sin(theta*rad)-b*Math.cos(theta*rad)}`).join(' ');
+  mark(svg,'polygon',{points,fill:'var(--viz-series-2)'});
+ }
+ const views=[];
+ for(const c of cases) {
+  const section=document.createElement('section');section.className='rx-example';
+  const heading=document.createElement('h3');heading.textContent=`Heading ${c.theta}° ${c.facing} · rotate coordinates ${c.turn}°`;
+  const row=document.createElement('div');row.className='rx-views';
+  for(const type of ['field','body']) {
+   const svg=document.createElementNS(ns,'svg');
+   svg.setAttribute('role','img');
+   svg.setAttribute('aria-label',`${type==='field'?'Field':'Robot'} view at heading ${c.theta} degrees. Desired field velocity is (1,0); robot velocity is ${c.xy}, ${c.motion.toLowerCase()}.`);
+   row.appendChild(svg); views.push({svg,c,type});
+  }
+  const summary=document.createElement('div');summary.className='tabular-nums';
+  summary.textContent=`${c.body} ${c.motion} · robot velocity ${c.xy} m/s`;
+  section.append(heading,row,summary);holder.appendChild(section);
+ }
+ function draw() {
+  for(const {svg,c,type} of views) {
+   svg.replaceChildren();
+   const w=Math.max(270,svg.getBoundingClientRect().width),cx=w/2,cy=87,l=43;
+   svg.setAttribute('viewBox',`0 0 ${w} 160`);
+   label(svg,cx,12,type==='field'?'Field view':'Robot view: nose always ↑');
+   arrow(svg,cx-l,cy,0,2*l,'rx-axis',1);
+   arrow(svg,cx,cy+l,90,2*l,'rx-axis',1);
+   label(svg,cx,cy-l-13,type==='field'?'+Y':'+Y forward');
+   label(svg,w-3,cy+18,type==='field'?'+X':'+X right','end');
+   arrow(svg,cx,cy,type==='field'?0:c.turn,l+6,'rx-velocity',4);
+   robot(svg,cx,cy,type==='field'?c.theta:90);
+   label(svg,cx,148,type==='field'?'v = (1, 0) m/s':`v = ${c.xy} m/s`);
+  }
+ }
+ new ResizeObserver(draw).observe(holder);
+ draw();
+})();
+</script>

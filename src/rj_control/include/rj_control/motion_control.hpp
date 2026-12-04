@@ -18,6 +18,7 @@
 #include <rj_param_utils/param.hpp>
 #include <rj_utils/logging.hpp>
 #include <std_msgs/msg/float64.hpp>
+#include <geometry_msgs/msg/vector3_stamped.hpp>
 
 #include "rj_control/pid.hpp"
 
@@ -96,6 +97,9 @@ private:
     rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr error_x_pub_;
     rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr error_y_pub_;
     rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr error_heading_pub_;
+    rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr latency_pub_;
+    rclcpp::Publisher<geometry_msgs::msg::Vector3Stamped>::SharedPtr commanded_velocity_pub_;
+    rclcpp::Publisher<geometry_msgs::msg::Vector3Stamped>::SharedPtr vision_velocity_pub_;
     rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr param_callback_handle_;
 
     // Robot-specific PID gains

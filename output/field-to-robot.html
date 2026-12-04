@@ -1,0 +1,102 @@
+<div id="frame-rotation-viz">
+  <h3>One velocity, two coordinate systems</h3>
+  <label class="form-label" for="robot-heading">Robot heading θ: <span id="heading-value" class="tabular-nums">45°</span></label>
+  <input id="robot-heading" class="form-range" type="range" min="0" max="360" step="1" value="45">
+  <div class="frame-panels">
+    <section><h3>Field view</h3><svg id="field-view" role="img" aria-label="Fixed field axes, a velocity pointing right, and robot axes rotating with its heading"></svg></section>
+    <section><h3>Robot view</h3><svg id="body-view" role="img" aria-label="Robot axes fixed with forward up; the same velocity expressed relative to the robot"></svg></section>
+  </div>
+  <div class="viz-row text-small"><span class="velocity-key">━━ Desired velocity</span><span class="robot-key">━━ Robot axes</span><span class="text-muted">Thin axes: field</span></div>
+  <div id="frame-values" class="tabular-nums" aria-live="polite"></div>
+</div>
+<style>
+#frame-rotation-viz { display:grid; gap:calc(var(--font-size-base) * 0.75); color:var(--foreground); }
+#frame-rotation-viz .frame-panels { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:calc(var(--font-size-base) * 1); }
+#frame-rotation-viz section { min-width:0; }
+#frame-rotation-viz svg { width:100%; height:280px; display:block; overflow:visible; }
+#frame-rotation-viz svg text { fill:var(--foreground); }
+#frame-rotation-viz .velocity-key { color:var(--viz-series-1); }
+#frame-rotation-viz .robot-key { color:var(--viz-series-2); }
+#frame-rotation-viz .axis-field { color:var(--muted-foreground); }
+#frame-rotation-viz .axis-body { color:var(--viz-series-2); }
+#frame-rotation-viz .velocity { color:var(--viz-series-1); }
+</style>
+<script>
+(() => {
+ const root=document.getElementById('frame-rotation-viz');
+ const slider=root.querySelector('#robot-heading');
+ const headingValue=root.querySelector('#heading-value');
+ const values=root.querySelector('#frame-values');
+ const field=root.querySelector('#field-view');
+ const body=root.querySelector('#body-view');
+ const ns='http://www.w3.org/2000/svg';
+ const rad=Math.PI/180;
+ function add(svg,tag,attrs,text) {
+   const el=document.createElementNS(ns,tag);
+   Object.entries(attrs).forEach(([key,val])=>el.setAttribute(key,String(val)));
+   if(text!==undefined) el.textContent=text;
+   svg.appendChild(el); return el;
+ }
+ function arrow(svg,x,y,angle,length,cls,width) {
+   const dx=Math.cos(angle*rad),dy=-Math.sin(angle*rad);
+   const endX=x+length*dx,endY=y+length*dy;
+   add(svg,'line',{x1:x,y1:y,x2:endX,y2:endY,stroke:'currentColor','stroke-width':width,class:cls});
+   const px=-dy,py=dx;
+   add(svg,'polygon',{points:`${endX},${endY} ${endX-9*dx+4*px},${endY-9*dy+4*py} ${endX-9*dx-4*px},${endY-9*dy-4*py}`,fill:'currentColor',class:cls});
+ }
+ function label(svg,x,y,text,anchor='middle') { add(svg,'text',{x,y,'text-anchor':anchor,'dominant-baseline':'middle'},text); }
+ function fmt(n) { return (Math.abs(n)<0.005?0:n).toFixed(2); }
+ function draw() {
+   const theta=Number(slider.value);
+   headingValue.textContent=theta+'°';
+   for(const svg of [field,body]) {
+     svg.replaceChildren();
+     const w=Math.max(280,svg.getBoundingClientRect().width),h=280,cx=w/2,cy=145;
+     svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+     const axisLength=Math.min(80,w/2-50),vLength=axisLength+6;
+     if(svg===field) {
+       arrow(svg,cx-axisLength,cy,0,axisLength*2,'axis-field',1);
+       arrow(svg,cx,cy+axisLength,90,axisLength*2,'axis-field',1);
+       label(svg,w-5,cy+21,'Field +X','end');
+       label(svg,cx,cy-axisLength-20,'Field +Y');
+       arrow(svg,cx,cy,theta,axisLength,'axis-body',2);
+       arrow(svg,cx,cy,theta-90,axisLength,'axis-body',2);
+       arrow(svg,cx,cy,0,vLength,'velocity',4);
+       label(svg,cx+vLength/2,cy-16,'v');
+       label(svg,w/2,18,'v = (1, 0) m/s in the field');
+       label(svg,w/2,255,'Robot forward points at θ');
+       const half=13,front=21;
+       const local=[[front,0],[-half,-half],[-half,half]];
+       const pts=local.map(([a,b])=>[cx+a*Math.cos(theta*rad)-b*Math.sin(theta*rad),cy-a*Math.sin(theta*rad)-b*Math.cos(theta*rad)].join(',')).join(' ');
+       add(svg,'polygon',{points:pts,fill:'var(--background)',stroke:'var(--viz-series-2)','stroke-width':2});
+     } else {
+       arrow(svg,cx-axisLength,cy,0,axisLength*2,'axis-body',2);
+       arrow(svg,cx,cy+axisLength,90,axisLength*2,'axis-body',2);
+       label(svg,cx,cy-axisLength-20,'+Y forward');
+       label(svg,w-5,cy+21,'+X right','end');
+       arrow(svg,cx,cy,90-theta,vLength,'velocity',4);
+       const a=(90-theta)*rad;
+       label(svg,cx+(vLength+18)*Math.cos(a),cy-(vLength+18)*Math.sin(a),'v');
+       label(svg,w/2,18,'Same motion, relative to the robot');
+       label(svg,w/2,255,`Rotation applied: ${90-theta}°`);
+       add(svg,'circle',{cx,cy,r:4,fill:'var(--foreground)'});
+     }
+   }
+   values.textContent=`Robot velocity: right ${fmt(Math.sin(theta*rad))} m/s · forward ${fmt(Math.cos(theta*rad))} m/s`;
+ }
+ function restore(state) {
+   const theta=state?.modelContent?.headingDegrees;
+   if(typeof theta==='number' && theta>=0 && theta<=360) slider.value=String(theta);
+   draw();
+ }
+ slider.addEventListener('input',draw);
+ slider.addEventListener('change',()=>{
+   if(window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:{headingDegrees:Number(slider.value)},privateContent:null}).catch(()=>{});
+ });
+ window.addEventListener('openai:set_globals',event=>{
+   if(event.detail?.globals?.widgetState) restore(event.detail.globals.widgetState);
+ });
+ new ResizeObserver(draw).observe(root.querySelector('.frame-panels'));
+ restore(window.openai?.widgetState);
+})();
+</script>
