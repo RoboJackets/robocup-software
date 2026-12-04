@@ -114,6 +114,5 @@ private:
     // --- Hidden parameters ---
 
     std::array<Point, 2> corners_;
-
 };
 }  // namespace rj_geometry

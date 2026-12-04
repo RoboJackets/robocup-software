@@ -81,7 +81,6 @@ private:
     // --- Hidden parameters ---
 
     // ... none for now ...
-
 };
 
 }  // namespace rj_geometry

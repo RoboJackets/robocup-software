@@ -50,8 +50,6 @@ std::unique_ptr<StadiumShape> StadiumShape::clone() const {
     return std::unique_ptr<StadiumShape>(clone_impl());
 }
 
-StadiumShape* StadiumShape::clone_impl() const {
-    return new StadiumShape(*this);
-}
+StadiumShape* StadiumShape::clone_impl() const { return new StadiumShape(*this); }
 
 }  // namespace rj_geometry

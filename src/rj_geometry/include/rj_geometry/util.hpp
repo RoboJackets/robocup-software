@@ -1,9 +1,8 @@
 #pragma once
 
 #include <cmath>
+
 #include <math.h>
-
-
 
 constexpr float degrees_to_radians(float x) {
     return (x) * static_cast<float>(M_PI) / 180.f;

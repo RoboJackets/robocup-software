@@ -82,7 +82,8 @@ bool Rect::near_segment(const Segment& seg, float clearance) const {
     Segment edges[4] = {Segment(corners_[0], ur), Segment(ur, corners_[1]),
                         Segment(corners_[0], ll), Segment(ll, corners_[1])};
 
-    // If either endpoint of the segment is near an edge of the rect, then the segment is near this rect.
+    // If either endpoint of the segment is near an edge of the rect,
+    // then the segment is near this rect.
     for (Segment& edge : edges) {
         if (edge.near_point(p1, clearance) || edge.near_point(p2, clearance)) {
             return true;
