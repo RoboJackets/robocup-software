@@ -60,31 +60,21 @@ VisionReceiver::VisionReceiver() : Node{"vision_receiver"}, config_{this}, socke
 
     detection_frame_pub_ = create_publisher<DetectionFrameMsg>(topics::kDetectionFrameTopic, 10);
 
-    // Spin off threads for the networking part and the publishing part.
+    // rclcpp::spin occupies the main thread, so receive on a separate one.
     network_thread_ = std::thread{&VisionReceiver::receive_thread, this};
-    publish_thread_ = std::thread{&VisionReceiver::publish_thread, this};
 
-    rclcpp::on_shutdown([this]() {
-        network_thread_.join();
-        publish_thread_.join();
-    });
+    rclcpp::on_shutdown([this]() { network_thread_.join(); });
 }
 
 void VisionReceiver::receive_thread() {
-    while (rclcpp::ok()) {
-        io_context_.run_for(kTimeout);
-    }
-}
-
-void VisionReceiver::publish_thread() {
-    // Block wait until either ConfigClient is connected or rclcpp::ok returns
-    // false.
+    // Packets need the game settings, so wait until either ConfigClient is
+    // connected or rclcpp::ok returns false.
     if (!config_.wait_until_connected()) {
         return;
     }
 
     while (rclcpp::ok()) {
-        process_one_packet();
+        io_context_.run_for(kTimeout);
     }
 }
 
@@ -114,25 +104,6 @@ void VisionReceiver::open_socket(int port) {
     // Start receiving. Note that this only listens once; any later receive
     // will call `start_receive` again to continue listening.
     start_receive();
-}
-
-void VisionReceiver::process_one_packet() {
-    StampedSSLWrapperPacket::UniquePtr packet;
-    if (!packets_.try_get(packet, kTimeout)) {
-        return;
-    }
-
-    if (packet->wrapper.has_geometry()) {
-        update_field_dimensions(packet->wrapper.geometry().field());
-    }
-
-    if (packet->wrapper.has_detection()) {
-        DetectionFrameMsg::UniquePtr detection_frame_msg = std::make_unique<DetectionFrameMsg>(
-            construct_ros_msg(packet->wrapper.detection(), packet->receive_time));
-        sync_detection_timestamp(detection_frame_msg.get(), packet->receive_time);
-
-        detection_frame_pub_->publish(std::move(detection_frame_msg));
-    }
 }
 
 DetectionFrameMsg VisionReceiver::construct_ros_msg(const SSL_DetectionFrame& frame,
@@ -189,17 +160,26 @@ void VisionReceiver::receive_packet(const boost::system::error_code& error, std:
         return;
     }
 
-    // Parse the protobuf message and tack on the receive time.
-    StampedSSLWrapperPacket::UniquePtr stamped_packet = std::make_unique<StampedSSLWrapperPacket>();
-    stamped_packet->receive_time = get_clock()->now();
-    if (!stamped_packet->wrapper.ParseFromArray(recv_buffer_.data(), num_bytes)) {
+    const rclcpp::Time receive_time = get_clock()->now();
+    SSL_WrapperPacket packet;
+    if (!packet.ParseFromArray(recv_buffer_.data(), num_bytes)) {
         RCLCPP_ERROR_STREAM(get_logger(), "Got bad packet of " << num_bytes << " bytes from "
                                                                << sender_endpoint_.address() << ":"
                                                                << sender_endpoint_.port());
         return;
     }
 
-    packets_.push(std::move(stamped_packet));
+    if (packet.has_geometry()) {
+        update_field_dimensions(packet.geometry().field());
+    }
+
+    if (packet.has_detection()) {
+        DetectionFrameMsg::UniquePtr detection_frame_msg = std::make_unique<DetectionFrameMsg>(
+            construct_ros_msg(packet.detection(), receive_time));
+        sync_detection_timestamp(detection_frame_msg.get(), receive_time);
+
+        detection_frame_pub_->publish(std::move(detection_frame_msg));
+    }
 }
 
 std::optional<FieldDimensions> VisionReceiver::parse_field_dimensions(

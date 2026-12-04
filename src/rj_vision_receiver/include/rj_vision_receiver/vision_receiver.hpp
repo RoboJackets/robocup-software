@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <boost/asio.hpp>
@@ -13,8 +14,6 @@
 #include <rj_vision_filter/field_dimensions.hpp>
 #include <rj_vision_msgs/msg/detection_frame.hpp>
 
-#include "rj_vision_receiver/concurrent_queue.hpp"
-#include "rj_vision_receiver/stamped_wrapper_packet.hpp"
 #include "rj_vision_receiver/vision_conversions.hpp"
 
 namespace vision_receiver {
@@ -34,18 +33,16 @@ using DetectionRobotMsg = rj_vision_msgs::msg::DetectionRobot;
  *
  * @details The constructor joins kSharedVisionSourceAddress on the "port"
  * parameter (10006 for real vision, 10020 for the ER-Force simulator) and
- * starts two threads. The network thread parses each packet, stamps it with
- * its receive time and pushes it onto @c packets_. The publish thread pops
- * packets, publishes detections on kDetectionFrameTopic and sends any field
- * geometry to the config server.
+ * starts a network thread. Once the config server is connected, that thread
+ * parses each packet as it arrives, publishes its detections on
+ * kDetectionFrameTopic and sends any field geometry to the config server.
  */
 class VisionReceiver : public rclcpp::Node {
 public:
     static constexpr std::chrono::milliseconds kTimeout{100};
 
     /**
-     * @brief Opens the vision socket and starts the network and publish
-     * threads.
+     * @brief Opens the vision socket and starts the network thread.
      * @throw std::runtime_error if the socket cannot bind to the port.
      */
     VisionReceiver();
@@ -60,26 +57,20 @@ private:
     void open_socket(int port);
 
     void start_receive();
+
+    /**
+     * @brief Parses one received packet. If it has geometry info, send it to
+     * the config server. If it has detection information, publish that.
+     * @param error The receive error, if any.
+     * @param num_bytes The size of the packet in @c recv_buffer_.
+     */
     void receive_packet(const boost::system::error_code& error, std::size_t num_bytes);
 
     /**
-     * @brief Handles the network packets for vision.
+     * @brief Waits for the config server, then runs the network callbacks
+     * until shutdown.
      */
     void receive_thread();
-
-    /**
-     * @brief Consumes the raw vision packets, converts them to ROS messages
-     * and publishes them.
-     */
-    void publish_thread();
-
-    /**
-     * @brief Process one packet from the queue, waiting up to kTimeout for it.
-     *
-     * If the packet has geometry info, send it to the config server. If it has
-     * detection information, publish that.
-     */
-    void process_one_packet();
 
     /**
      * @brief Converts from the janky floating point time that is used in
@@ -140,9 +131,6 @@ private:
     boost::asio::ip::udp::socket socket_;
     boost::asio::ip::udp::endpoint sender_endpoint_;
     std::thread network_thread_;
-    std::thread publish_thread_;
-
-    vision_receiver::ConcurrentQueue<StampedSSLWrapperPacket::UniquePtr> packets_;
 
     rclcpp::Publisher<DetectionFrameMsg>::SharedPtr detection_frame_pub_;
 
