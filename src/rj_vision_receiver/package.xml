@@ -3,9 +3,9 @@
 <package format="3">
   <name>rj_vision_receiver</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>Receives SSL-Vision packets over UDP multicast and publishes detections and field geometry</description>
   <maintainer email="n8.wert.b@gmail.com">n8w3rt</maintainer>
-  <license>TODO: License declaration</license>
+  <license>Apache-2.0</license>
 
   <depend>rclcpp</depend>
   <depend>boost</depend>

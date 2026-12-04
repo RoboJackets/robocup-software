@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -9,8 +10,8 @@
 
 #include <rj_config_client/config_client.hpp>
 #include <rj_protos/vision/ssl_vision_wrapper.pb.h>
+#include <rj_vision_filter/field_dimensions.hpp>
 #include <rj_vision_msgs/msg/detection_frame.hpp>
-#include <rj_vision_msgs/msg/raw_protobuf.hpp>
 
 #include "rj_vision_receiver/concurrent_queue.hpp"
 #include "rj_vision_receiver/stamped_wrapper_packet.hpp"
@@ -23,35 +24,43 @@ namespace vision_receiver {
  * VisionReceiver joins this multicast group and listens for packets from it.
  */
 static const std::string kSharedVisionSourceAddress = "224.5.23.2";
-using RawProtobufMsg = rj_vision_msgs::msg::RawProtobuf;
 using DetectionFrameMsg = rj_vision_msgs::msg::DetectionFrame;
 using DetectionBallMsg = rj_vision_msgs::msg::DetectionBall;
 using DetectionRobotMsg = rj_vision_msgs::msg::DetectionRobot;
 
 /**
- * @brief Receives vision packets over UDP and places them in a buffer until
- * they are read.
+ * @brief Receives SSL-Vision packets over UDP multicast and republishes them
+ * as ROS messages.
  *
- * @details When start() is called, a new thread is spawned that listens on a
- * UDP port for packets. If sim = true, it tries both simulator ports until one
- * works. Otherwise, it connects to the port specified in the constructor.
- *
- * Whenever a new packet comes in (encoded as Google Protobuf), it is parsed
- * into an SSL_WrapperPacket and placed onto the circular buffer @_packets.
- * They remain there until they are retrieved with get_packets().
+ * @details The constructor joins kSharedVisionSourceAddress on the "port"
+ * parameter (10006 for real vision, 10020 for the ER-Force simulator) and
+ * starts two threads. The network thread parses each packet, stamps it with
+ * its receive time and pushes it onto @c packets_. The publish thread pops
+ * packets, publishes detections on kDetectionFrameTopic and sends any field
+ * geometry to the config server.
  */
 class VisionReceiver : public rclcpp::Node {
 public:
     static constexpr std::chrono::milliseconds kTimeout{100};
 
+    /**
+     * @brief Opens the vision socket and starts the network and publish
+     * threads.
+     * @throw std::runtime_error if the socket cannot bind to the port.
+     */
     VisionReceiver();
 
-    void set_port(const std::string& interface, int port);
-
 private:
+    /**
+     * @brief Opens the socket, joins the vision multicast group on the
+     * default network interface and binds to @p port.
+     * @param port The UDP port to listen on.
+     * @throw std::runtime_error if the bind fails.
+     */
+    void open_socket(int port);
+
     void start_receive();
-    void receive_packet(const boost::system::error_code& error,
-                       std::size_t num_bytes);
+    void receive_packet(const boost::system::error_code& error, std::size_t num_bytes);
 
     /**
      * @brief Handles the network packets for vision.
@@ -65,21 +74,10 @@ private:
     void publish_thread();
 
     /**
-     * @brief Given the current config on which half we are enabling vision on,
-     * return whether the x coordinate lies in an enabled half. Used to
-     * determine whether to remove irrelevant robots (ie. a different team
-     * practicing on the other half) or not.
-     * @param defend_plus_x Whether we are defending x>0.
-     * @param x The x coordinate.
-     * @return Whether the x coordinate lies in an enabled half.
-     */
-    [[nodiscard]] bool in_used_half(bool defend_plus_x, double x) const;
-
-    /**
-     * @brief Process new packets
+     * @brief Process one packet from the queue, waiting up to kTimeout for it.
      *
-     * Publishes the raw packet. If the packet has geometry info, publish that.
-     * If it has detection information, also publish that.
+     * If the packet has geometry info, send it to the config server. If it has
+     * detection information, publish that.
      */
     void process_one_packet();
 
@@ -100,28 +98,45 @@ private:
      * @param receive_time The time we received the message on this computer.
      */
     static void sync_detection_timestamp(DetectionFrameMsg* frame,
-                                       const rclcpp::Time& receive_time);
-
-    void update_geometry_packet(const SSL_GeometryFieldSize& field_size);
+                                         const rclcpp::Time& receive_time);
 
     /**
-     * @brief Converts from a SSL_WrapperPacket to a DetectionFrameMsg,
-     * respecting the "exclude half" config as well as performing timestamp
-     * synchronization.
+     * @brief Converts SSL-Vision field geometry to FieldDimensions.
+     *
+     * Penalty area sizes come from the penalty_area_* fields when vision sends
+     * them, then from the named penalty lines, then from the FieldDimensions
+     * defaults.
+     * @param field_size The geometry from SSL-Vision, in millimeters.
+     * @param border The field border to use, in meters. SSL-Vision does not
+     * send the border we use.
+     * @return The field dimensions, or std::nullopt if the geometry has no
+     * field lines, no center circle, or zero line thickness.
+     */
+    [[nodiscard]] static std::optional<FieldDimensions> parse_field_dimensions(
+        const SSL_GeometryFieldSize& field_size, float border);
+
+    /**
+     * @brief Sends the field geometry to the config server if it differs from
+     * the last geometry sent.
+     * @param field_size The geometry from SSL-Vision.
+     */
+    void update_field_dimensions(const SSL_GeometryFieldSize& field_size);
+
+    /**
+     * @brief Converts from a SSL_DetectionFrame to a DetectionFrameMsg,
+     * respecting the "exclude half" config.
      * @param frame
      * @param received_time Time that this packet was received.
      * @return
      */
-    [[nodiscard]] DetectionFrameMsg construct_ros_msg(
-        const SSL_DetectionFrame& frame,
-        const rclcpp::Time& received_time) const;
+    [[nodiscard]] DetectionFrameMsg construct_ros_msg(const SSL_DetectionFrame& frame,
+                                                      const rclcpp::Time& received_time) const;
 
     config_client::ConfigClient config_;
-    int port_;
 
     std::vector<uint8_t> recv_buffer_{};
 
-    boost::asio::io_service io_context_;
+    boost::asio::io_context io_context_;
     boost::asio::ip::udp::socket socket_;
     boost::asio::ip::udp::endpoint sender_endpoint_;
     std::thread network_thread_;
@@ -129,10 +144,10 @@ private:
 
     vision_receiver::ConcurrentQueue<StampedSSLWrapperPacket::UniquePtr> packets_;
 
-    rclcpp::Publisher<SSL_WrapperPacket>::SharedPtr raw_packet_pub_;
     rclcpp::Publisher<DetectionFrameMsg>::SharedPtr detection_frame_pub_;
 
-    int param_port_;
-    std::string param_vision_interface_;
+    // The last field dimensions sent to the config server, so unchanged
+    // geometry is not re-sent on every packet.
+    std::optional<FieldDimensions::Msg> last_field_dimensions_;
 };
 }  // namespace vision_receiver

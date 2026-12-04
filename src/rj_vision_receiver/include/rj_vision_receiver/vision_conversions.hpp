@@ -6,7 +6,6 @@
 #include <rj_vision_msgs/msg/detection_ball.hpp>
 #include <rj_vision_msgs/msg/detection_frame.hpp>
 #include <rj_vision_msgs/msg/detection_robot.hpp>
-#include <rj_vision_msgs/msg/raw_protobuf.hpp>
 
 template <>
 struct rclcpp::TypeAdapter<SSL_DetectionRobot, rj_vision_msgs::msg::DetectionRobot> {
@@ -68,25 +67,6 @@ struct rclcpp::TypeAdapter<SSL_DetectionBall, rj_vision_msgs::msg::DetectionBall
     }
 };
 
-template <>
-struct rclcpp::TypeAdapter<SSL_WrapperPacket, rj_vision_msgs::msg::RawProtobuf> {
-    using is_specialized = std::true_type;
-    using custom_type = SSL_WrapperPacket;
-    using ros_message_type = rj_vision_msgs::msg::RawProtobuf;
-
-    static void convert_to_ros_message(const SSL_WrapperPacket& source,
-                                       rj_vision_msgs::msg::RawProtobuf& target) {
-        target.data.resize(source.ByteSizeLong());
-        source.SerializeWithCachedSizesToArray(target.data.data());
-    }
-
-    static void convert_to_custom(const rj_vision_msgs::msg::RawProtobuf& source,
-                                  SSL_WrapperPacket& target) {
-        target.ParseFromArray(source.data.data(), source.data.size());
-    }
-};
-
 RCLCPP_USING_CUSTOM_TYPE_AS_ROS_MESSAGE_TYPE(SSL_DetectionRobot,
                                              rj_vision_msgs::msg::DetectionRobot);
 RCLCPP_USING_CUSTOM_TYPE_AS_ROS_MESSAGE_TYPE(SSL_DetectionBall, rj_vision_msgs::msg::DetectionBall);
-RCLCPP_USING_CUSTOM_TYPE_AS_ROS_MESSAGE_TYPE(SSL_WrapperPacket, rj_vision_msgs::msg::RawProtobuf);

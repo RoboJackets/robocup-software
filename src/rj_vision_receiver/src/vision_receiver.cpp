@@ -1,46 +1,63 @@
 #include "rj_vision_receiver/vision_receiver.hpp"
 
 #include <cmath>
+#include <stdexcept>
 
-#include <boost/exception/diagnostic_information.hpp>
 #include <spdlog/spdlog.h>
 
 #include <rj_ros_common/ros_params.hpp>
 #include <rj_ros_common/topic_names.hpp>
-#include <rj_vision_filter/field_dimensions.hpp>
-#include <rj_vision_receiver/vision_receiver.hpp>
-
-#include "rj_vision_receiver/vision_conversions.hpp"
 
 namespace vision_receiver {
 using boost::asio::ip::udp;
 
-VisionReceiver::VisionReceiver()
-    : Node{"vision_receiver"}, config_{this}, port_{-1}, socket_{io_context_} {
+namespace {
+// SSL-Vision sends distances in millimeters; FieldDimensions uses meters.
+constexpr float kMmToM = 0.001f;
+
+/**
+ * @brief Given the current config on which half we are enabling vision on,
+ * return whether the x coordinate lies in an enabled half. Used to remove
+ * irrelevant robots (ie. a different team practicing on the other half).
+ */
+bool in_used_half(const config_client::GameSettingsMsg& game_settings, double x) {
+    const bool defend_plus_x = game_settings.defend_plus_x;
+    const bool in_our_half = (defend_plus_x && x > 0) || (!defend_plus_x && x < 0);
+    const bool in_their_half = !in_our_half;
+
+    return (game_settings.use_their_half && in_their_half) ||
+           (game_settings.use_our_half && in_our_half);
+}
+
+/**
+ * @brief Converts the detections in @p source that lie in a used half and
+ * appends them to @p target.
+ */
+template <typename ProtoT, typename MsgT>
+void convert_in_used_half(const google::protobuf::RepeatedPtrField<ProtoT>& source,
+                          std::vector<MsgT>& target,
+                          const config_client::GameSettingsMsg& game_settings) {
+    target.reserve(source.size());
+    for (const ProtoT& detection : source) {
+        if (in_used_half(game_settings, detection.x())) {
+            rclcpp::TypeAdapter<ProtoT, MsgT>::convert_to_ros_message(detection,
+                                                                      target.emplace_back());
+        }
+    }
+}
+}  // namespace
+
+VisionReceiver::VisionReceiver() : Node{"vision_receiver"}, config_{this}, socket_{io_context_} {
     recv_buffer_.resize(65536);
 
-    /* port=10006 for real vision (per SSL rulebook)
-     * port=10020 for ER-force sim
-     *
-     * The receiver always joins kSharedVisionSourceAddress; see PR #1887 for
-     * the last time this used a configurable network interface.
-     */
-
-    // TODO(Kevin): since these are set on init, this does not allow us to
-    // dynamic reconfigure these values, which would be nice
-
-    // port number for vision receiver
-    param_port_ = declare_required_param<int>(
+    // 10006 for real vision (per SSL rulebook), 10020 for the ER-Force sim.
+    const int port = declare_required_param<int>(
         *this, "port",
         "UDP port to receive SSL vision packets on (10006 real, 10020 ER-Force sim)");
-    // The hardware interface to use.
-    this->get_parameter("vision_interface", param_vision_interface_);
-    SPDLOG_INFO("VisionReceiver port: {}", param_port_);
-    SPDLOG_INFO("VisionReceiver vision_interface: {}", param_vision_interface_);
+    SPDLOG_INFO("VisionReceiver port: {}", port);
 
-    set_port(param_vision_interface_, param_port_);
+    open_socket(port);
 
-    raw_packet_pub_ = create_publisher<SSL_WrapperPacket>(topics::kRawProtobufTopic, 10);
     detection_frame_pub_ = create_publisher<DetectionFrameMsg>(topics::kDetectionFrameTopic, 10);
 
     // Spin off threads for the networking part and the publishing part.
@@ -67,48 +84,31 @@ void VisionReceiver::publish_thread() {
     }
 
     while (rclcpp::ok()) {
-        // Blocking call to get one packet and process it.
         process_one_packet();
     }
 }
 
-void VisionReceiver::set_port(const std::string& interface, int port) {
-    // If the socket is already open, close it to cancel any pending
-    // operations before we reopen it on a new port.
-    if (socket_.is_open()) {
-        socket_.close();
-    }
-
-    port_ = port;
-
-    // Open the socket and allow address reuse. We need this to allow
-    // multiple instances of soccer to listen on the same multicast port.
+void VisionReceiver::open_socket(int port) {
+    // Allow address reuse so multiple instances of the stack can listen on
+    // the same multicast port.
     socket_.open(udp::v4());
     socket_.set_option(udp::socket::reuse_address(true));
 
-    // VisionReceiver will find any packets from kSharedVisionSourceAddressand
-    // take them
+    // Join on the kernel's default interface. See PR #2612 for the removed
+    // option to pick a network interface.
     SPDLOG_INFO("VisionReceiver joining kSharedVisionSourceAddress: {}",
                 kSharedVisionSourceAddress);
-    const boost::asio::ip::address_v4 multicast_address =
-        boost::asio::ip::address::from_string(kSharedVisionSourceAddress).to_v4();
-    if (interface.empty()) {
-        socket_.set_option(boost::asio::ip::multicast::join_group(multicast_address));
-    } else {
-        const boost::asio::ip::address_v4 interface_address =
-            boost::asio::ip::address::from_string(interface).to_v4();
-        socket_.set_option(
-            boost::asio::ip::multicast::join_group(multicast_address, interface_address));
-    }
+    socket_.set_option(boost::asio::ip::multicast::join_group(
+        boost::asio::ip::make_address_v4(kSharedVisionSourceAddress)));
 
-    // Bind the socket.
     boost::system::error_code bind_error;
     socket_.bind(udp::endpoint(udp::v4(), port),
                  bind_error);  // NOLINT(bugprone-unused-return-value)
     if (static_cast<bool>(bind_error)) {
-        RCLCPP_ERROR_STREAM(get_logger(),
-                            "Vision port bind failed with error: " << bind_error.message());
-        return;
+        // Without vision the stack cannot run, so fail loudly instead of
+        // running with no data.
+        throw std::runtime_error("Failed to bind to vision port " + std::to_string(port) + ": " +
+                                 bind_error.message());
     }
 
     // Start receiving. Note that this only listens once; any later receive
@@ -117,27 +117,18 @@ void VisionReceiver::set_port(const std::string& interface, int port) {
 }
 
 void VisionReceiver::process_one_packet() {
-    // Get a packet, with blocking.
     StampedSSLWrapperPacket::UniquePtr packet;
     if (!packets_.try_get(packet, kTimeout)) {
         return;
     }
 
-    // Publish raw packet
-    raw_packet_pub_->publish(packet->wrapper);
-
-    // If packet has geometry data, attempt to read information and
-    // update if changed.
     if (packet->wrapper.has_geometry()) {
-        update_geometry_packet(packet->wrapper.geometry().field());
+        update_field_dimensions(packet->wrapper.geometry().field());
     }
 
-    // If the packet has detection data, publish it.
     if (packet->wrapper.has_detection()) {
-        SSL_DetectionFrame* det = packet->wrapper.mutable_detection();
-
-        DetectionFrameMsg::UniquePtr detection_frame_msg =
-            std::make_unique<DetectionFrameMsg>(construct_ros_msg(*det, packet->receive_time));
+        DetectionFrameMsg::UniquePtr detection_frame_msg = std::make_unique<DetectionFrameMsg>(
+            construct_ros_msg(packet->wrapper.detection(), packet->receive_time));
         sync_detection_timestamp(detection_frame_msg.get(), packet->receive_time);
 
         detection_frame_pub_->publish(std::move(detection_frame_msg));
@@ -154,41 +145,10 @@ DetectionFrameMsg VisionReceiver::construct_ros_msg(const SSL_DetectionFrame& fr
     msg.t_received = received_time;
     msg.camera_id = frame.camera_id();
 
-    const bool defend_plus_x = config_.game_settings().defend_plus_x;
-
-    // Only add balls that are in a used half
-    const google::protobuf::RepeatedPtrField<SSL_DetectionBall>& balls = frame.balls();
-    msg.balls.reserve(balls.size());
-    for (int i = 0; i < balls.size(); ++i) {
-        const SSL_DetectionBall& ball = balls.Get(i);
-        if (in_used_half(defend_plus_x, ball.x())) {
-            rclcpp::TypeAdapter<SSL_DetectionBall, rj_vision_msgs::msg::DetectionBall>::
-                convert_to_ros_message(ball, msg.balls.emplace_back());
-        }
-    }
-
-    // Add blue robots that are in a used half
-    const google::protobuf::RepeatedPtrField<SSL_DetectionRobot>& robots_blue = frame.robots_blue();
-    msg.robots_blue.reserve(robots_blue.size());
-    for (int i = 0; i < robots_blue.size(); ++i) {
-        const SSL_DetectionRobot& robot = robots_blue.Get(i);
-        if (in_used_half(defend_plus_x, robot.x())) {
-            rclcpp::TypeAdapter<SSL_DetectionRobot, rj_vision_msgs::msg::DetectionRobot>::
-                convert_to_ros_message(robot, msg.robots_blue.emplace_back());
-        }
-    }
-
-    // Add yellow robots that are in a used half
-    const google::protobuf::RepeatedPtrField<SSL_DetectionRobot>& robots_yellow =
-        frame.robots_yellow();
-    msg.robots_yellow.reserve(robots_yellow.size());
-    for (int i = 0; i < robots_yellow.size(); ++i) {
-        const SSL_DetectionRobot& robot = robots_yellow.Get(i);
-        if (in_used_half(defend_plus_x, robot.x())) {
-            rclcpp::TypeAdapter<SSL_DetectionRobot, rj_vision_msgs::msg::DetectionRobot>::
-                convert_to_ros_message(robot, msg.robots_yellow.emplace_back());
-        }
-    }
+    const config_client::GameSettingsMsg& game_settings = config_.game_settings();
+    convert_in_used_half(frame.balls(), msg.balls, game_settings);
+    convert_in_used_half(frame.robots_blue(), msg.robots_blue, game_settings);
+    convert_in_used_half(frame.robots_yellow(), msg.robots_yellow, game_settings);
 
     return msg;
 }
@@ -224,7 +184,6 @@ void VisionReceiver::start_receive() {
 }
 
 void VisionReceiver::receive_packet(const boost::system::error_code& error, std::size_t num_bytes) {
-    // Check for error
     if (static_cast<bool>(error)) {
         RCLCPP_ERROR_STREAM(get_logger(), "Vision receive failed with error: " << error.message());
         return;
@@ -233,116 +192,100 @@ void VisionReceiver::receive_packet(const boost::system::error_code& error, std:
     // Parse the protobuf message and tack on the receive time.
     StampedSSLWrapperPacket::UniquePtr stamped_packet = std::make_unique<StampedSSLWrapperPacket>();
     stamped_packet->receive_time = get_clock()->now();
-    if (!stamped_packet->wrapper.ParseFromArray(&recv_buffer_[0], num_bytes)) {
+    if (!stamped_packet->wrapper.ParseFromArray(recv_buffer_.data(), num_bytes)) {
         RCLCPP_ERROR_STREAM(get_logger(), "Got bad packet of " << num_bytes << " bytes from "
                                                                << sender_endpoint_.address() << ":"
                                                                << sender_endpoint_.port());
         return;
     }
 
-    // Put the message into the list
     packets_.push(std::move(stamped_packet));
 }
 
-bool VisionReceiver::in_used_half(bool defend_plus_x, double x) const {
-    const bool use_their_half = config_.game_settings().use_their_half;
-    const bool use_our_half = config_.game_settings().use_our_half;
+std::optional<FieldDimensions> VisionReceiver::parse_field_dimensions(
+    const SSL_GeometryFieldSize& field_size, float border) {
+    if (field_size.field_lines_size() == 0) {
+        return std::nullopt;
+    }
 
-    const bool in_our_half = (defend_plus_x && x > 0) || (!defend_plus_x && x < 0);
-    const bool in_their_half = !in_our_half;
+    const SSL_FieldCircularArc* center_circle = nullptr;
+    for (const SSL_FieldCircularArc& arc : field_size.field_arcs()) {
+        if (arc.type() == CenterCircle || arc.name() == "CenterCircle") {
+            center_circle = &arc;
+        }
+    }
 
-    return (use_their_half && in_their_half) || (use_our_half && in_our_half);
+    // The line thickness, in meters. Vision reports the center of each line,
+    // so half of it is added to the center circle to reach its outside edge.
+    const float line_width = field_size.field_lines(0).thickness() * kMmToM;
+    if (center_circle == nullptr || line_width == 0) {
+        return std::nullopt;
+    }
+
+    const FieldDimensions defaults{};
+    float penalty_short_dist = defaults.penalty_short_dist();
+    float penalty_long_dist = defaults.penalty_long_dist();
+    float goal_flat = defaults.goal_flat();
+
+    if (field_size.has_penalty_area_depth() && field_size.has_penalty_area_width()) {
+        penalty_short_dist = field_size.penalty_area_depth() * kMmToM;
+        penalty_long_dist = field_size.penalty_area_width() * kMmToM;
+        goal_flat = penalty_long_dist;
+    } else {
+        // Older SSL-Vision versions only describe the penalty area as lines.
+        for (const SSL_FieldLineSegment& line : field_size.field_lines()) {
+            if (line.type() == RightPenaltyStretch || line.name() == "RightPenaltyStretch") {
+                penalty_long_dist = std::abs(line.p2().y() - line.p1().y()) * kMmToM;
+                goal_flat = penalty_long_dist;
+            } else if (line.type() == RightFieldRightPenaltyStretch ||
+                       line.name() == "RightFieldRightPenaltyStretch") {
+                penalty_short_dist = std::abs(line.p2().x() - line.p1().x()) * kMmToM;
+            }
+        }
+    }
+
+    const float length = field_size.field_length() * kMmToM;
+    const float width = field_size.field_width() * kMmToM;
+    const float center_radius = center_circle->radius() * kMmToM + line_width / 2;
+
+    return FieldDimensions{length,
+                           width,
+                           border,
+                           line_width,
+                           field_size.goal_width() * kMmToM,
+                           field_size.goal_depth() * kMmToM,
+                           defaults.goal_height(),
+                           penalty_short_dist,
+                           penalty_long_dist,
+                           center_radius,
+                           center_radius * 2,
+                           goal_flat,
+                           length + border * 2,
+                           width + border * 2};
 }
 
-/*
- * Updates the geometry packet in `Context` based on data from the vision packet
- */
-void VisionReceiver::update_geometry_packet(const SSL_GeometryFieldSize& field_size) {
+void VisionReceiver::update_field_dimensions(const SSL_GeometryFieldSize& field_size) {
+    // Some geometry packets carry only camera calibration, not the field.
     if (field_size.field_lines_size() == 0) {
         return;
     }
 
-    const SSL_FieldCircularArc* center = nullptr;
-    float penalty_short_dist = 0;                                          // default value
-    float penalty_long_dist = 0;                                           // default value
-    float displacement = FieldDimensions{}.goal_flat();                    // default displacment
-
-    // Loop through field arcs looking for needed fields
-    for (const SSL_FieldCircularArc& arc : field_size.field_arcs()) {
-        if (arc.name() == "CenterCircle") {
-            // Assume center circle
-            center = &arc;
-        }
-    }
-
-    for (const SSL_FieldLineSegment& line : field_size.field_lines()) {
-        if (line.name() == "RightPenaltyStretch") {
-            displacement = abs(line.p2().y() - line.p1().y());
-            penalty_long_dist = displacement;
-        } else if (line.name() == "RightFieldRightPenaltyStretch") {
-            penalty_short_dist = abs(line.p2().x() - line.p1().x());
-        }
-    }
-
-    float thickness = field_size.field_lines().Get(0).thickness() / 1000.0f;
-
-    // The values we get are the center of the lines, we want to use the
-    // outside, so we can add this as an offset.
-    float adj = field_size.field_lines().Get(0).thickness() / 1000.0f / 2.0f;
-
-    float field_border = config_.field_dimensions().border;
-
-    if (penalty_long_dist != 0 && penalty_short_dist != 0 && center != nullptr && thickness != 0) {
-        // Force a resize
-        const FieldDimensions new_field_dim{
-            field_size.field_length() / 1000.0f,
-            field_size.field_width() / 1000.0f,
-            field_border,
-            thickness,
-            field_size.goal_width() / 1000.0f,
-            field_size.goal_depth() / 1000.0f,
-            FieldDimensions{}.goal_height(),
-            penalty_short_dist / 1000.0f,
-            penalty_long_dist / 1000.0f,
-            center->radius() / 1000.0f + adj,
-            (center->radius()) * 2 / 1000.0f + adj,
-            displacement / 1000.0f,
-            (field_size.field_length() / 1000.0f + (field_border)*2),
-            (field_size.field_width() / 1000.0f + (field_border)*2)};
-        config_.update_field_dimensions([&new_field_dim] {
-            FieldDimensions::Msg message;
-            rclcpp::TypeAdapter<FieldDimensions, FieldDimensions::Msg>::convert_to_ros_message(
-                new_field_dim, message);
-            return message;
-        }());
-    } else if (center != nullptr && thickness != 0) {
-        const FieldDimensions default_dim{};
-
-        const FieldDimensions new_field_dim{
-            field_size.field_length() / 1000.0f,
-            field_size.field_width() / 1000.0f,
-            field_border,
-            thickness,
-            field_size.goal_width() / 1000.0f,
-            field_size.goal_depth() / 1000.0f,
-            FieldDimensions{}.goal_height(),
-            default_dim.penalty_short_dist(),
-            default_dim.penalty_long_dist(),
-            center->radius() / 1000.0f + adj,
-            (center->radius()) * 2 / 1000.0f + adj,
-            displacement / 1000.0f,
-            (field_size.field_length() / 1000.0f + (field_border)*2),
-            (field_size.field_width() / 1000.0f + (field_border)*2)};
-
-        config_.update_field_dimensions([&new_field_dim] {
-            FieldDimensions::Msg message;
-            rclcpp::TypeAdapter<FieldDimensions, FieldDimensions::Msg>::convert_to_ros_message(
-                new_field_dim, message);
-            return message;
-        }());
-    } else {
+    const std::optional<FieldDimensions> field_dimensions =
+        parse_field_dimensions(field_size, config_.field_dimensions().border);
+    if (!field_dimensions.has_value()) {
         RCLCPP_ERROR(get_logger(),
                      "Error: failed to decode SSL geometry packet. Not resizing field.");
+        return;
     }
+
+    FieldDimensions::Msg msg;
+    rclcpp::TypeAdapter<FieldDimensions, FieldDimensions::Msg>::convert_to_ros_message(
+        *field_dimensions, msg);
+    if (msg == last_field_dimensions_) {
+        return;
+    }
+
+    config_.update_field_dimensions(msg);
+    last_field_dimensions_ = msg;
 }
 }  // namespace vision_receiver
