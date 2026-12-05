@@ -59,6 +59,9 @@ static SimulatorCommand convert_placement_to_proto(
 
 SimRadio::SimRadio(bool blue_team)
     : Radio(),
+      // main() constructs both sim radios with the default yellow team.
+      // If yellow starts first, both sim radios can briefly bind this port; the
+      // second one exits with "bind: Address already in use". Launch blue first.
       socket_(io_service_, ip::udp::endpoint(ip::udp::v4(), blue_team ? kSimBlueStatusPort
                                                                       : kSimYellowStatusPort)),
       blue_team_(blue_team) 
@@ -131,27 +134,23 @@ void SimRadio::send_control_message(uint8_t robot_id, const rj_msgs::msg::Motion
     RobotCommand* sim_robot = sim_packet.add_robot_commands();
     ConvertTx::ros_to_sim(manipulator, motion, robot_id, sim_robot);
 
-    if (RJ::now() - last_log.at(robot_id) >= RJ::Seconds(2)) {
-        std::ofstream file("mini_project_radio_log.txt", std::ios::app);
-        file << "[robot_id: " << static_cast<unsigned int>(robot_id)
-            << ", kick_speed: " << manipulator.kick_speed
-            << ", dribbler_speed: " << manipulator.dribbler_speed << "]\n";
-        last_log.at(robot_id) = RJ::now();
-    }
-
-
     std::string out;
     sim_packet.SerializeToString(&out);
-
-    // print kick speed
-    // TODO(Alex): replace with UI indicator
-    /* if (sim_robot->kick_speed() > 0) { */
-    /*     SPDLOG_ERROR("sim_robot: {} {} {} \n", sim_robot->id(), sim_robot->kick_speed(), */
-    /*                  sim_robot->dribbler_speed()); */
-    /* } */
-
     socket_.send_to(buffer(out), robot_control_endpoint_);
 
+    const auto now = RJ::now();
+    if (now - last_log.at(robot_id) >= RJ::Seconds(2)) {
+        const auto& velocity = sim_robot->move_command().local_velocity();
+        std::ofstream file("mini_project_radio_log.txt", std::ios::app);
+        file << "[time: " << RJ::timestamp(now)
+             << ", robot_id: " << static_cast<unsigned int>(robot_id)
+             << ", kick_speed: " << sim_robot->kick_speed()
+             << ", velocity_forward: " << velocity.forward()
+             << ", velocity_left: " << velocity.left()
+             << ", velocity_angular: " << velocity.angular()
+             << ", dribbler_speed: " << sim_robot->dribbler_speed() << "]\n";
+        last_log.at(robot_id) = now;
+    }
 }
 
 void SimRadio::poll_receive() { io_service_.poll(); }
@@ -250,7 +249,7 @@ int main(int argc, char** argv) {
     rclcpp::init(argc, argv);
     rj_utils::set_spdlog_default_ros2("processor");
 
-    auto radio = std::make_shared<radio::SimRadio>();
+    auto radio = std::make_shared<radio::SimRadio>(true);
     start_global_param_provider(radio.get(), kGlobalParamServerNode);
     rclcpp::spin(radio);
 }

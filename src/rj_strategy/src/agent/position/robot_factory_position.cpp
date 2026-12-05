@@ -16,7 +16,7 @@ RobotFactoryPosition::RobotFactoryPosition(int r_id, rclcpp::Node::SharedPtr nod
     if (robot_id_ == 0) {
         current_position_ = std::make_unique<Goalie>(robot_id_);
     } else if (robot_id_ == 1) {
-        current_position_ = std::make_unique<Runner>(robot_id_);
+        current_position_ = std::make_unique<Offense>(robot_id_);
     } else if (robot_id_ == 2) {
         current_position_ = std::make_unique<Offense>(robot_id_);
     } else {
@@ -33,7 +33,7 @@ std::optional<RobotIntent> RobotFactoryPosition::derived_get_task([
     current_position_->set_debug_drawer(strategy_debug_drawer_);
 
     if (robot_id_ == 1) {
-        set_current_position<Runner>();
+        set_current_position<Offense>();
         return current_position_->get_task(*last_world_state_, field_dimensions_,
                                            current_play_state_);
     }
