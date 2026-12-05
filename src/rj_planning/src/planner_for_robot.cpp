@@ -246,9 +246,12 @@ Trajectory PlannerForRobot::unsafe_plan_for_robot(const planning::PlanRequest& r
 
 Trajectory PlannerForRobot::safe_plan_for_robot(const planning::PlanRequest& request) {
     Trajectory trajectory;
+    const std::string& last_planner_name_ = current_path_planner_->name();
+    bool planner_unsafe = false;
     try {
         trajectory = unsafe_plan_for_robot(request);
     } catch (std::runtime_error exception) {
+        planner_unsafe = true;
         SPDLOG_WARN("PelannerForRobot {} error caught: {}", robot_id_, exception.what());
         // SPDLOG_WARN("PlannerForRobot {}: Defaulting to EscapeObstaclesPathPlanner", robot_id_);
 
@@ -258,6 +261,19 @@ Trajectory PlannerForRobot::safe_plan_for_robot(const planning::PlanRequest& req
         // without crashing, instead of resorting to default planner
         // (currently the ros_convert throws "cannot serialize trajectory with
         // invalid angles")
+    }
+
+    // command for highlighting log in terminal: 
+    // make run-sim 2>&1 | grep --line-buffered --color=always -E "Planner Change|$"
+    const std::string& now_name = current_path_planner_->name();
+    if (now_name != last_planner_name_) {
+        if (!planner_unsafe) {
+            SPDLOG_INFO("Planner Change: Robot ID: {} New Planner: {}",
+            robot_id_, now_name);
+        } else {
+            SPDLOG_WARN("Planner Change: Robot ID {} attempted planner {} unsuccessfully fell back to {}", robot_id_,
+        request.motion_command.name, now_name);
+        }
     }
 
     // draw robot's desired path
