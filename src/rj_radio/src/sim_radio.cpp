@@ -1,4 +1,5 @@
 #include "rj_radio/sim_radio.hpp"
+#include <bits/stdc++.h>
 
 using namespace std;
 using namespace Packet;
@@ -58,12 +59,19 @@ static SimulatorCommand convert_placement_to_proto(
 
 SimRadio::SimRadio(bool blue_team)
     : Radio(),
+      // main() constructs both sim radios with the default yellow team.
+      // If yellow starts first, both sim radios can briefly bind this port; the
+      // second one exits with "bind: Address already in use". Launch blue first.
       socket_(io_service_, ip::udp::endpoint(ip::udp::v4(), blue_team ? kSimBlueStatusPort
                                                                       : kSimYellowStatusPort)),
-      blue_team_(blue_team) {
-    for (size_t i = 0; i < kNumShells; ++i) {
-        last_sent_diff_.emplace_back(RJ::now());
-    }
+      blue_team_(blue_team) 
+      
+      {
+        for (size_t i = 0; i < kNumShells; ++i) {
+            last_sent_diff_.emplace_back(RJ::now());
+            last_log.emplace_back(RJ::Time{});
+
+        }
 
     /* IP addr our radio should bind to
      * see PR #1887 for last time this file was used w/ external interface
@@ -84,7 +92,7 @@ SimRadio::SimRadio(bool blue_team)
     // assume robots 0-6 are always alive in sim
     for (uint8_t robot_id = 0; robot_id < 6; robot_id++) {
         alive_robots_[robot_id] = true;
-    }
+    }   
     alive_robots_pub_ = this->create_publisher<rj_msgs::msg::AliveRobots>(topics::kAliveRobotsTopic,
                                                                           rclcpp::QoS(1));
 
@@ -105,12 +113,16 @@ SimRadio::SimRadio(bool blue_team)
         };
     sim_placement_service_ = create_service<rj_msgs::srv::SimPlacement>(
         sim::topics::kSimPlacementSrv, placement_callback);
+
+    
 }
 
 void SimRadio::send_control_message(uint8_t robot_id, const rj_msgs::msg::MotionSetpoint& motion,
                                     const rj_msgs::msg::ManipulatorSetpoint& manipulator,
                                     strategy::Positions role) {
     RobotControl sim_packet;
+    std::string s;
+
 
     // Send a sim packet with a single robot. The simulator can handle many robots, but our commands
     // may come in at different times and it should be fine to just recalculate like this.
@@ -124,15 +136,21 @@ void SimRadio::send_control_message(uint8_t robot_id, const rj_msgs::msg::Motion
 
     std::string out;
     sim_packet.SerializeToString(&out);
-
-    // print kick speed
-    // TODO(Alex): replace with UI indicator
-    /* if (sim_robot->kick_speed() > 0) { */
-    /*     SPDLOG_ERROR("sim_robot: {} {} {} \n", sim_robot->id(), sim_robot->kick_speed(), */
-    /*                  sim_robot->dribbler_speed()); */
-    /* } */
-
     socket_.send_to(buffer(out), robot_control_endpoint_);
+
+    const auto now = RJ::now();
+    if (now - last_log.at(robot_id) >= RJ::Seconds(2)) {
+        const auto& velocity = sim_robot->move_command().local_velocity();
+        std::ofstream file("mini_project_radio_log.txt", std::ios::app);
+        file << "[time: " << RJ::timestamp(now)
+             << ", robot_id: " << static_cast<unsigned int>(robot_id)
+             << ", kick_speed: " << sim_robot->kick_speed()
+             << ", velocity_forward: " << velocity.forward()
+             << ", velocity_left: " << velocity.left()
+             << ", velocity_angular: " << velocity.angular()
+             << ", dribbler_speed: " << sim_robot->dribbler_speed() << "]\n";
+        last_log.at(robot_id) = now;
+    }
 }
 
 void SimRadio::poll_receive() { io_service_.poll(); }
@@ -231,7 +249,7 @@ int main(int argc, char** argv) {
     rclcpp::init(argc, argv);
     rj_utils::set_spdlog_default_ros2("processor");
 
-    auto radio = std::make_shared<radio::SimRadio>();
+    auto radio = std::make_shared<radio::SimRadio>(true);
     start_global_param_provider(radio.get(), kGlobalParamServerNode);
     rclcpp::spin(radio);
 }

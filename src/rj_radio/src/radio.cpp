@@ -1,6 +1,6 @@
 #include "rj_radio/radio.hpp"
 
-namespace radio {
+namespace radio { 
 
 DEFINE_FLOAT64(kRadioParamModule, timeout, 0.25,
                "Timeout after which radio will assume a robot is disconnected. Seconds.");
