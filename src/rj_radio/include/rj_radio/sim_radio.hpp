@@ -67,6 +67,7 @@ private:
 
     std::vector<char> buffer_;
     std::vector<RJ::Time> last_sent_diff_;
+    std::vector<RJ::Time> last_log;
 
     bool blue_team_;
 
