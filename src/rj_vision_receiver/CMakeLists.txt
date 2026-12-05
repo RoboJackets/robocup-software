@@ -29,22 +29,24 @@ set(VISION_RECEIVER_LIBS
   Boost::boost
 )
 
-set(VISION_RECEIVER_SRC
-  src/vision_receiver.cpp
+# Packet parsing and conversion, kept separate from the node so it can be
+# unit tested without a socket.
+add_library(${PROJECT_NAME}_parsing STATIC
+  src/vision_parsing.cpp
 )
-
-add_executable(${PROJECT_NAME}_node
-  ${VISION_RECEIVER_SRC}
-  src/main.cpp
-)
-
-target_link_libraries(${PROJECT_NAME}_node PUBLIC ${VISION_RECEIVER_LIBS})
-
-target_include_directories(${PROJECT_NAME}_node
+target_include_directories(${PROJECT_NAME}_parsing
   PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
+ament_target_dependencies(${PROJECT_NAME}_parsing PUBLIC ${VISION_RECEIVER_DEPS})
+
+add_executable(${PROJECT_NAME}_node
+  src/vision_receiver.cpp
+  src/main.cpp
+)
+
+target_link_libraries(${PROJECT_NAME}_node PUBLIC ${PROJECT_NAME}_parsing ${VISION_RECEIVER_LIBS})
 
 ament_target_dependencies(${PROJECT_NAME}_node PUBLIC ${VISION_RECEIVER_DEPS})
 
@@ -57,5 +59,12 @@ install(
   TARGETS ${PROJECT_NAME}_node
   DESTINATION lib/${PROJECT_NAME}
 )
+
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+
+  ament_add_gtest(vision_parsing_test tests/vision_parsing_test.cpp)
+  target_link_libraries(vision_parsing_test ${PROJECT_NAME}_parsing)
+endif()
 
 ament_package()

@@ -27,7 +27,7 @@ Map package relationships before adding, deleting, or moving code. Dependency di
 
 | Field | Details |
 | --- | --- |
-| **Depends on** | rclcpp, boost, rj_vision_msgs, rj_vision_filter (`FieldDimensions`), rj_protos, rj_config_client, rj_ros_common |
+| **Depends on** | rclcpp, boost, rj_vision_msgs, rj_vision_filter (`FieldDimensions`), rj_protos, rj_config_client, rj_ros_common. The rj_vision_filter dependency points upward: the receiver comes before the filter in the pipeline but depends on it only for the `FieldDimensions` class. Moving `FieldDimensions` to a lower package would remove it (follow-up, not done here) |
 | **Depended on by** | No package links against it. At runtime rj_vision_filter subscribes to `/vision_receiver/detection_frame`, and rj_config_server receives field dimensions through `/config/set_field_dimensions`. Launched by `soccer.launch.py` and `test_motion.launch.py` |
 
 
@@ -45,6 +45,6 @@ Map package relationships before adding, deleting, or moving code. Dependency di
 
 | Field | Details |
 | --- | --- |
-| **Unit testing** | None. Verified manually against the ER-Force simulator (`simulator-cli -g 2020B`): detection frames published at ~130-190 Hz; with both halves enabled each frame carried all 22 robots, and with only our half enabled 11, all at x > 0; field dimensions received from vision matched Division B (9 x 6 m field, 1 x 2 m penalty area); a port already in use stopped the node with "Failed to bind to vision port" |
-| **Coverage gaps** | No unit tests for timestamp syncing (`to_ros_time`, `sync_detection_timestamp`), the half filter, or `parse_field_dimensions`, including its fallback to named penalty lines for older SSL-Vision versions, which the simulator does not exercise. Real-field vision (port 10006) was not tested |
+| **Unit testing** | `tests/vision_parsing_test.cpp` (20 gtests, run with `colcon test --packages-select rj_vision_receiver`) covers the packet logic in `vision_parsing.cpp`: timestamp conversion and syncing, the half filter for every combination of settings, detection frame conversion, and field geometry parsing, including the penalty-line fallback for older SSL-Vision versions and a regression test for the old units bug. The node itself (sockets, threads) was verified manually against the ER-Force simulator (`simulator-cli -g 2020B`): detection frames published at 60+ Hz; with both halves enabled each frame carried all 22 robots, and with only our half enabled 11, all at x > 0; field dimensions from vision matched Division B (9 x 6 m field, 1 x 2 m penalty area); a port already in use stopped the node with "Failed to bind to vision port" |
+| **Coverage gaps** | The networking code in `vision_receiver.cpp` (bind failure, receive errors, sending field dimensions only on change) has no automated tests. Real-field vision (port 10006) was not tested |
 | **Observed outliers** | Config server game settings read from the network thread are not locked (`ConfigClient` getters return references; fix belongs in rj_config_client). The config server starts with both halves disabled, so frames are empty until the UI enables them |
