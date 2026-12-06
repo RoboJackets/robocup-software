@@ -15,6 +15,7 @@
 #include <rj_vision_msgs/msg/detection_frame.hpp>
 #include <rj_vision_msgs/msg/field_dimensions.hpp>
 #include <rj_vision_msgs/msg/raw_protobuf.hpp>
+#include <rj_vision_msgs/srv/set_field_dimensions.hpp>
 
 #include "rj_vision_receiver/concurrent_queue.hpp"
 #include "rj_vision_receiver/stamped_wrapper_packet.hpp"
