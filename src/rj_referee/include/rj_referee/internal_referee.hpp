@@ -5,7 +5,6 @@
 #include <rj_config_client/config_client.hpp>
 #include <rj_constants/topic_names.hpp>
 #include <rj_msgs/srv/quick_commands.hpp>
-#include <rj_msgs/srv/quick_restart.hpp>
 
 #include "rj_referee/referee_base.hpp"
 
@@ -15,9 +14,7 @@ namespace referee {
  * @brief Responsible for handling "quick actions" (UI start/stop/restart
  * buttons) for fake matches.
  *
- * Exposes quick commands and restarts on @ref
- * referee::topics::kQuickCommandsSrv and @ref
- * referee::topics::kQuickRestartsSrv.
+ * Exposes quick commands on @ref referee::topics::kQuickCommandsSrv.
  */
 class InternalReferee : public RefereeBase {
 public:

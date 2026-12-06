@@ -23,7 +23,8 @@ RefereeBase::RefereeBase(const std::string& name)
     pub_timer_ = create_wall_timer(100ms, [this]() { send(); });
 
     world_state_sub_ = create_subscription<WorldState::Msg>(
-        vision_filter::topics::kWorldStateTopic, 1, [this](WorldState::Msg::SharedPtr msg) {
+        vision_filter::topics::kWorldStateTopic, 1,
+        [this](const WorldState::Msg::ConstSharedPtr& msg) {
             auto ball_state = rj_convert::convert_from_ros(msg->ball);
             if (spin_kick_detector(ball_state.position)) {
                 send();
