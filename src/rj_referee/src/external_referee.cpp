@@ -5,20 +5,7 @@ namespace referee {
 using referee_module_enums::Command;
 using referee_module_enums::Stage;
 
-/// Distance in meters that the ball must travel for a kick to be detected
-static const float kKickThreshold = kBallRadius * 3;
-
-/// How many milliseconds the ball must be more than KickThreshold meters away
-/// from its position when the referee indicated Ready for us to detect the ball
-/// as having been kicked.
-static const int kKickVerifyTimeMs = 250;
-
-// Whether we cancel ball placement on a halt.
-// If we want ball placement to continue after
-// the ref halts/stops, make this false
-static const bool kCancelBallPlaceOnHalt = true;
-
-ExternalReferee::ExternalReferee() : RefereeBase{"external_referee"}, asio_socket_{io_service_} {
+ExternalReferee::ExternalReferee() : RefereeBase{"external_referee"}, asio_socket_{io_context_} {
     this->get_parameter("team_name", param_team_name_);
     SPDLOG_INFO("ExternalReferee team_name: {}", param_team_name_);
     set_team_name(param_team_name_);
@@ -44,7 +31,7 @@ void ExternalReferee::start_receive() {
 
 void ExternalReferee::receive_packet(const boost::system::error_code& error, size_t num_bytes) {
     if (error != boost::system::errc::success) {
-        SPDLOG_ERROR("Error receiving: ", error);
+        SPDLOG_ERROR("Error receiving: {}", error.message());
         return;
     }
 
@@ -55,7 +42,7 @@ void ExternalReferee::receive_packet(const boost::system::error_code& error, siz
     Referee ref_packet;
     if (!ref_packet.ParseFromArray(recv_buffer_.data(), static_cast<int>(num_bytes))) {
         SPDLOG_ERROR("Got BAD packet of {} bytes from {}", num_bytes, sender_endpoint_);
-        SPDLOG_ERROR("Address: {}", fmt::ptr(&kRefereeSourceAddress));
+        SPDLOG_ERROR("Address: {}", kRefereeSourceAddress);
         return;
     }
 
@@ -103,11 +90,11 @@ void ExternalReferee::setup_referee_multicast() {
     // them
     SPDLOG_INFO("ExternalReferee joining kRefereeSourceAddress: {}", kRefereeSourceAddress);
     const boost::asio::ip::address_v4 multicast_address =
-        boost::asio::ip::address::from_string(kRefereeSourceAddress).to_v4();
+        boost::asio::ip::make_address_v4(kRefereeSourceAddress);
     asio_socket_.set_option(boost::asio::ip::multicast::join_group(multicast_address));
 }
 
-void ExternalReferee::update() { io_service_.poll(); }
+void ExternalReferee::update() { io_context_.poll(); }
 
 void ExternalReferee::handle_command(const ExternalReferee::Command& command) {
     const auto& [command_enum, maybe_placement_point] = command;
@@ -120,7 +107,9 @@ void ExternalReferee::handle_command(const ExternalReferee::Command& command) {
     constexpr auto kYellow = true;
     constexpr auto kBlue = false;
 
-    if (!maybe_placement_point.has_value()) {
+    const bool is_placement = command_enum == Referee::BALL_PLACEMENT_YELLOW ||
+                              command_enum == Referee::BALL_PLACEMENT_BLUE;
+    if (is_placement && !maybe_placement_point.has_value()) {
         SPDLOG_WARN("Placement point not set but placement command given!");
     }
 
