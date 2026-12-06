@@ -29,7 +29,6 @@ find_package(rj_ui_msgs REQUIRED)
 find_package(rj_vision_msgs REQUIRED)
 find_package(rj_strategy REQUIRED)
 find_package(rj_referee REQUIRED)
-find_package(rj_config_client REQUIRED)
 
 # Enable Qt's automatic processing
 set(CMAKE_AUTOMOC ON)   # Handle Q_OBJECT in headers automatically
@@ -97,7 +96,6 @@ set(RJ_UI_DEPS
   rj_vision_msgs
   rj_strategy
   rj_referee
-  rj_config_client
 )
 
 add_library(${PROJECT_NAME} SHARED
