@@ -4,10 +4,10 @@ Reusable assessment, refactor, and verification template.
 
 | Package Details | Entry |
 | --- | --- |
-| **Package name** |  |
-| **Assigned owner(s)** |  |
+| **Package name** | rj_benchmarking |
+| **Assigned owner(s)** | Quinton McDonnell |
 | **Reviewer(s)** |  |
-| **Date started revision** |  |
+| **Date started revision** | 11/1/2026 |
 
 ## 1. Package Identity and Tier
 
@@ -15,9 +15,9 @@ Define the package's purpose and fixed architectural classification before work 
 
 | Field | Details |
 | --- | --- |
-| **Plain-language purpose** | _Explain what the package does so a new contributor can understand it._ |
-| **Current responsibilities** | _List the responsibilities currently owned by this package._ |
-| **Out of scope** | _State what this package must not own or attempt to solve._ |
+| **Plain-language purpose** | Allows the placement of a Timer object at the top of any scope which will record the elasped time once the scope ends. Every time is recorded in a Registry node which saves the data global data and per-robot data to seperate CSV files on program end.   |
+| **Current responsibilities** | Measure scope duration with an  RAII Timer. Publishes each measurment as a Latency message (label, robot ID, duration in ns) on the /registry topic. Collects published measurements, grouping them by robot ID and label.  A robot ID of -1 indicates a global measurement which has its own grouping. On shutdown, writes one CSV for each robot plus one global CSV. |
+| **Out of scope** | Not meant for use in contexts where code won't exit cleanly as CSV is only saved on clean shutdown. |
 
 ## 2. Dependency Rules
 
@@ -27,17 +27,17 @@ Map package relationships before adding, deleting, or moving code. Dependency di
 
 | Field | Details |
 | --- | --- |
-| **Depends on** | _Enter the explicit dependency list from `package.xml`._ |
-| **Depended on by** | _List packages, executables, or systems that consume this package._ |
+| **Depends on** | rj_msgs, rj_common |
+| **Depended on by** | None  |
 
 
 ## 3. Operational Expectations
 
 | Field | Details |
 | --- | --- |
-| **Failure behavior** | _Describe behavior when an upstream input, sensor, network link, radio, or other dependency fails._ |
-| **Recovery behavior** | _Describe automatic recovery, retry, fallback, and operator intervention requirements._ |
-| **Configuration** | _List required parameters, defaults, validation rules, and configuration files._ |
+| **Failure behavior** | If the Registry node is not stopped cleanly, the CSV files will never be written. |
+| **Recovery behavior** | No automatic recovery behavior; if the Registry node is restarted it will not recover previous measurments. |
+| **Configuration** | Global measurements are saved using robot ID -1 for the latency message. |
 
 ## 4. Testing
 
@@ -45,6 +45,6 @@ Map package relationships before adding, deleting, or moving code. Dependency di
 
 | Field | Details |
 | --- | --- |
-| **Unit testing** | _Describe what unit tests were used on this package and how._ |
-| **Coverage gaps** | _List untested algorithms, branches, failure paths, and outlier cases._ |
-| **Observed outliers** | _Record flaky behavior, nondeterminism, timing spikes, or unexpected results._ |
+| **Unit testing** | None |
+| **Coverage gaps** | None |
+| **Observed outliers** | None |
