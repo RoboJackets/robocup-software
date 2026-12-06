@@ -15,7 +15,7 @@ Define the package's purpose and fixed architectural classification before work 
 
 | Field | Details |
 | --- | --- |
-| **Plain-language purpose** | Allows the placement of a Timer object at the top of any scope which will record the elasped time once the scope ends. Every time is recorded in a Registry node which saves the data global data and per-robot data to seperate CSV files on program end.   |
+| **Plain-language purpose** | Allows the placement of a Timer object at the top of any scope which will record the elasped time once the scope ends. Every time is recorded in a Registry node which saves the global data and per-robot data to seperate CSV files on program end.   |
 | **Current responsibilities** | Measure scope duration with an  RAII Timer. Publishes each measurment as a Latency message (label, robot ID, duration in ns) on the /registry topic. Collects published measurements, grouping them by robot ID and label.  A robot ID of -1 indicates a global measurement which has its own grouping. On shutdown, writes one CSV for each robot plus one global CSV. |
 | **Out of scope** | Not meant for use in contexts where code won't exit cleanly as CSV is only saved on clean shutdown. |
 
