@@ -15,7 +15,6 @@
 #include <rj_vision_msgs/msg/detection_frame.hpp>
 #include <rj_vision_msgs/msg/field_dimensions.hpp>
 #include <rj_vision_msgs/msg/raw_protobuf.hpp>
-#include <rj_vision_msgs/srv/set_field_dimensions.hpp>
 
 #include "rj_vision_receiver/concurrent_queue.hpp"
 #include "rj_vision_receiver/stamped_wrapper_packet.hpp"
@@ -26,8 +25,6 @@ using RawProtobufMsg = rj_vision_msgs::msg::RawProtobuf;
 using DetectionFrameMsg = rj_vision_msgs::msg::DetectionFrame;
 using DetectionBallMsg = rj_vision_msgs::msg::DetectionBall;
 using DetectionRobotMsg = rj_vision_msgs::msg::DetectionRobot;
-using SetFieldDimensionsSrv = rj_vision_msgs::srv::SetFieldDimensions;
-using SetFieldDimensionsReq = SetFieldDimensionsSrv::Request;
 
 /**
  * @brief Receives vision packets over UDP and places them in a buffer until
@@ -135,15 +132,13 @@ private:
 
     rclcpp::Publisher<SSL_WrapperPacket>::SharedPtr raw_packet_pub_;
     rclcpp::Publisher<DetectionFrameMsg>::SharedPtr detection_frame_pub_;
+    rclcpp::Publisher<FieldDimensions::Msg>::SharedPtr field_dimensions_pub_;
 
     GameSettings::Msg game_settings_{};
     bool has_game_settings_ = false;
     rclcpp::Subscription<GameSettings::Msg>::SharedPtr game_settings_sub_;
 
     FieldDimensions::Msg field_dimensions_{};
-    bool has_field_dimensions_ = false;
-    rclcpp::Subscription<FieldDimensions::Msg>::SharedPtr field_dimensions_sub_;
-    rclcpp::Client<SetFieldDimensionsSrv>::SharedPtr field_dimensions_client_;
 
     int param_port_;
     std::string param_vision_interface_;

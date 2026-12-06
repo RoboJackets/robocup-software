@@ -43,22 +43,19 @@ VisionReceiver::VisionReceiver() : Node{"vision_receiver"}, port_{-1}, socket_{i
     raw_packet_pub_ = create_publisher<SSL_WrapperPacket>(topics::kRawProtobufTopic, 10);
     detection_frame_pub_ = create_publisher<DetectionFrameMsg>(topics::kDetectionFrameTopic, 10);
 
+    field_dimensions_pub_ = create_publisher<FieldDimensions::Msg>(
+        vision_filter::topics::kFieldDimensionsTopic, rclcpp::QoS(1).transient_local());
+
+    rclcpp::TypeAdapter<FieldDimensions, FieldDimensions::Msg>::convert_to_ros_message(
+        FieldDimensions::kDefaultDimensions, field_dimensions_);
+    field_dimensions_pub_->publish(field_dimensions_);
+
     game_settings_sub_ = create_subscription<GameSettings::Msg>(
         referee::topics::kGameSettingsTopic, rclcpp::QoS(1).transient_local(),
         [this](GameSettings::Msg::ConstSharedPtr msg) {
             game_settings_ = *msg;
             has_game_settings_ = true;
         });
-
-    field_dimensions_sub_ = create_subscription<FieldDimensions::Msg>(
-        vision_filter::topics::kFieldDimensionsTopic, rclcpp::QoS(1).transient_local(),
-        [this](FieldDimensions::Msg::ConstSharedPtr msg) {
-            field_dimensions_ = *msg;
-            has_field_dimensions_ = true;
-        });
-
-    field_dimensions_client_ =
-        create_client<SetFieldDimensionsSrv>(vision_filter::topics::kFieldDimensionsSrv);
 
     // Spin off threads for the networking part and the publishing part.
     network_thread_ = std::thread{&VisionReceiver::receive_thread, this};
@@ -356,7 +353,7 @@ void VisionReceiver::update_geometry_packet(const SSL_GeometryFieldSize& field_s
 bool VisionReceiver::wait_until_connected() {
     constexpr std::chrono::milliseconds kSleepDuration{100};
     while (rclcpp::ok()) {
-        if (has_game_settings_ && has_field_dimensions_) {
+        if (has_game_settings_) {
             return true;
         }
         rclcpp::sleep_for(kSleepDuration);
@@ -365,10 +362,14 @@ bool VisionReceiver::wait_until_connected() {
 }
 
 void VisionReceiver::update_field_dimensions(const FieldDimensions& msg) {
-    SetFieldDimensionsReq::SharedPtr request = std::make_shared<SetFieldDimensionsReq>();
-    rclcpp::TypeAdapter<FieldDimensions, FieldDimensions::Msg>::convert_to_ros_message(
-        msg, request->field_dimensions);
-    field_dimensions_client_->async_send_request(request);
+    FieldDimensions::Msg new_msg;
+    rclcpp::TypeAdapter<FieldDimensions, FieldDimensions::Msg>::convert_to_ros_message(msg,
+                                                                                       new_msg);
+
+    if (field_dimensions_ != new_msg) {
+        field_dimensions_ = new_msg;
+        field_dimensions_pub_->publish(field_dimensions_);
+    }
 }
 
 }  // namespace vision_receiver
