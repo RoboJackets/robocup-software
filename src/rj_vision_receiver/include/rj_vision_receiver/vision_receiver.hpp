@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstdint>
-#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -70,8 +69,7 @@ private:
     void receive_thread();
 
     /**
-     * @brief Sends the field geometry to the config server if it differs from
-     * the last geometry sent.
+     * @brief Sends the field geometry to the config server.
      * @param field_size The geometry from SSL-Vision.
      */
     void update_field_dimensions(const SSL_GeometryFieldSize& field_size);
@@ -86,9 +84,5 @@ private:
     std::thread network_thread_;
 
     rclcpp::Publisher<DetectionFrameMsg>::SharedPtr detection_frame_pub_;
-
-    // The last field dimensions sent to the config server, so unchanged
-    // geometry is not re-sent on every packet.
-    std::optional<FieldDimensions::Msg> last_field_dimensions_;
 };
 }  // namespace vision_receiver

@@ -123,14 +123,11 @@ void VisionReceiver::update_field_dimensions(const SSL_GeometryFieldSize& field_
         return;
     }
 
+    // Sent on every geometry packet so vision's geometry always wins; the
+    // config server ignores sizes it already has.
     FieldDimensions::Msg msg;
     rclcpp::TypeAdapter<FieldDimensions, FieldDimensions::Msg>::convert_to_ros_message(
         *field_dimensions, msg);
-    if (msg == last_field_dimensions_) {
-        return;
-    }
-
     config_.update_field_dimensions(msg);
-    last_field_dimensions_ = msg;
 }
 }  // namespace vision_receiver
