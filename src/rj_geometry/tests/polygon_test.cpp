@@ -1,9 +1,10 @@
+#include "rj_geometry/polygon.hpp"
+
 #include <vector>
 
 #include <gtest/gtest.h>
 
 #include "rj_geometry/point.hpp"
-#include "rj_geometry/polygon.hpp"
 #include "rj_geometry/segment.hpp"
 
 using namespace rj_geometry;
@@ -57,7 +58,7 @@ TEST(Polygon, ContainsPointOnBoundary) {
 }
 
 TEST(Polygon, NearPoint) {
-    EXPECT_TRUE(kSquare.near_point({0.5, 0.5}, 0));     // Inside
+    EXPECT_TRUE(kSquare.near_point({0.5, 0.5}, 0));      // Inside
     EXPECT_TRUE(kSquare.near_point({0.5, -0.2}, 0.25));  // Near an edge
     EXPECT_TRUE(kSquare.near_point({-0.2, 0.5}, 0.25));  // Near the closing edge
     EXPECT_TRUE(kSquare.near_point({1.1, 1.1}, 0.25));   // Near a vertex

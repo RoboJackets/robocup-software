@@ -1,9 +1,10 @@
+#include "rj_geometry/segment.hpp"
+
 #include <vector>
 
 #include <gtest/gtest.h>
 
 #include "rj_geometry/circle.hpp"
-#include "rj_geometry/segment.hpp"
 #include "rj_geometry/util.hpp"
 
 using namespace rj_geometry;

@@ -1,3 +1,5 @@
+#include "rj_geometry/stadium_shape.hpp"
+
 #include <cmath>
 #include <vector>
 
@@ -5,7 +7,6 @@
 
 #include "rj_geometry/point.hpp"
 #include "rj_geometry/segment.hpp"
-#include "rj_geometry/stadium_shape.hpp"
 
 using namespace rj_geometry;
 
@@ -99,7 +100,7 @@ TEST(StadiumShape, Diagonal) {
     const Point normal(0.8, -0.6);
 
     EXPECT_TRUE(s.contains_point(center));
-    EXPECT_TRUE(s.contains_point(Point(3, 4) + dir * 0.6));  // In the far endcap
+    EXPECT_TRUE(s.contains_point(Point(3, 4) + dir * 0.6));                  // In the far endcap
     EXPECT_FALSE(s.contains_point(Point(3, 4) + dir * 0.9 + normal * 0.9));  // Rounded corner
     EXPECT_FALSE(s.contains_point(center + normal * 1.1));
 

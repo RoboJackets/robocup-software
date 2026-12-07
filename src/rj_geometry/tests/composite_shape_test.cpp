@@ -1,10 +1,11 @@
+#include "rj_geometry/composite_shape.hpp"
+
 #include <memory>
 #include <vector>
 
 #include <gtest/gtest.h>
 
 #include "rj_geometry/circle.hpp"
-#include "rj_geometry/composite_shape.hpp"
 #include "rj_geometry/polygon.hpp"
 #include "rj_geometry/rect.hpp"
 #include "rj_geometry/segment.hpp"
@@ -58,7 +59,7 @@ TEST_F(CompositeShapeTest, NearPoint) {
 }
 
 TEST_F(CompositeShapeTest, IntersectsSegment) {
-    EXPECT_TRUE(cs.intersects_segment(Segment({-1, 0}, {1, 0})));    // Circle
+    EXPECT_TRUE(cs.intersects_segment(Segment({-1, 0}, {1, 0})));     // Circle
     EXPECT_TRUE(cs.intersects_segment(Segment({5, -5}, {6, -6})));    // Polygon
     EXPECT_TRUE(cs.intersects_segment(Segment({-4, -4}, {-5, -5})));  // Rect
 
