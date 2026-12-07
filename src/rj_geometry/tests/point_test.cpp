@@ -176,12 +176,16 @@ TEST(Point, near_point) {
     }
 }
 
-// TODO(ashaw596) Add tests for the changed normalized
 TEST(Point, normalized) {
     Point expected(5 / sqrt(5 * 5 + 2 * 2), 2 / sqrt(5 * 5 + 2 * 2));
     EXPECT_PRED2(point_equal, expected, Point(5 * 1.4, 2 * 1.4).normalized());
     EXPECT_PRED2(point_equal, expected, Point(5 / 1.4, 2 / 1.4).normalized());
     EXPECT_PRED2(point_equal, Point(0, 0), Point(0, 0).normalized());
+
+    // With a magnitude. A negative magnitude flips the direction.
+    EXPECT_PRED2(point_equal, Point(6, 8), Point(3, 4).normalized(10));
+    EXPECT_PRED2(point_equal, Point(-3, -4), Point(3, 4).normalized(-5));
+    EXPECT_PRED2(point_equal, Point(0, 0), Point(0, 0).normalized(5));
 }
 
 TEST(Point, nearly_equals) {
@@ -197,5 +201,18 @@ TEST(Point, nearly_equals) {
     EXPECT_FALSE(Point::nearly_equals(
         Point(0, 5), Point(0 + test_tolerance * 1.1, 5 - test_tolerance * 1.1), test_tolerance));
 }
-// TODO(ashaw596) Add tests for angle_to and angle_between once those changes are
-// merged
+
+TEST(Point, angle_to) {
+    EXPECT_NEAR(Point(1, 1).angle_to(Point(1, 3)), M_PI / 2, 1e-9);
+    EXPECT_NEAR(Point(0, 0).angle_to(Point(-1, 0)), M_PI, 1e-9);
+    EXPECT_NEAR(Point(2, 1).angle_to(Point(1, 0)), -3 * M_PI / 4, 1e-9);
+}
+
+TEST(Point, angle_between) {
+    EXPECT_NEAR(Point(1, 0).angle_between(Point(0, 2)), M_PI / 2, 1e-9);
+    EXPECT_NEAR(Point(1, 0).angle_between(Point(-3, 0)), M_PI, 1e-9);
+    EXPECT_NEAR(Point(2, 2).angle_between(Point(1, 1)), 0, 1e-6);
+    // Unsigned, and independent of order and length.
+    EXPECT_NEAR(Point(0, 2).angle_between(Point(1, 0)), M_PI / 2, 1e-9);
+    EXPECT_NEAR(Point(5, 0).angle_between(Point(0, -0.1)), M_PI / 2, 1e-9);
+}

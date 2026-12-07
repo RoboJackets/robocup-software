@@ -29,7 +29,6 @@ add_library(${PROJECT_NAME} SHARED
   src/circle.cpp
   src/composite_shape.cpp
   src/line.cpp
-  src/point.cpp
   src/polygon.cpp
   src/ray.cpp
   src/rect.cpp
