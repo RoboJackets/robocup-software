@@ -56,7 +56,7 @@ bool Rect::near_point(const Point& p, float clearance) const {
 
     double distance_to_point = std::sqrt(dx * dx + dy * dy);
 
-    return distance_to_point < clearance;
+    return distance_to_point <= clearance;
 }
 
 bool Rect::near_segment(const Segment& seg, float clearance) const {

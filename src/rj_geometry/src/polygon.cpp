@@ -1,5 +1,6 @@
 #include "rj_geometry/polygon.hpp"
 
+#include <algorithm>
 #include <memory>
 #include <vector>
 
@@ -8,7 +9,32 @@
 
 namespace rj_geometry {
 
+namespace {
+
+// Points this close to an edge count as on it.
+constexpr double kOnEdge = 1e-8;
+
+// Distance from p to the segment a-b, computed in double. (Segment::dist_to rounds to float.)
+double dist_to_edge(const Point& a, const Point& b, const Point& p) {
+    const Point d = b - a;
+    const double length_sq = d.magsq();
+    if (length_sq == 0.0) {
+        return (p - a).mag();
+    }
+    const double t = std::clamp(d.dot(p - a) / length_sq, 0.0, 1.0);
+    return (p - (a + d * t)).mag();
+}
+
+}  // namespace
+
 bool Polygon::contains_point(const Point& p) const {
+    // Winding count is nice, but inconsistent for edges.
+    for (unsigned int k = 0; k < vertices_.size(); ++k) {
+        if (dist_to_edge(vertices_[k], vertices_[(k + 1) % vertices_.size()], p) <= kOnEdge) {
+            return true;
+        }
+    }
+
     int count = 0;
     unsigned int i = vertices_.size() - 1;
     for (unsigned int j = 0; j < vertices_.size(); j++) {

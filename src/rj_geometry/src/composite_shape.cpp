@@ -59,11 +59,36 @@ bool CompositeShape::near_segment(const Segment& seg, float clearance) const {
 }
 
 std::vector<Point> CompositeShape::get_segment_intersections(const Segment& seg) const {
-    std::vector<Point> points;
+    // A helper to aid in rejecting internal seams.
+    // Most CompositeShape's will have overlap, which inflates intersection counts.
+    constexpr double kMargin = 1e-6;
+    const auto strictly_inside = [&](const Shape& shape, const Point& p) {
+        return shape.contains_point(p + Point(kMargin, 0)) &&
+               shape.contains_point(p - Point(kMargin, 0)) &&
+               shape.contains_point(p + Point(0, kMargin)) &&
+               shape.contains_point(p - Point(0, kMargin));
+    };
 
-    for (const auto& subshape : subshapes_) {
-        const std::vector<Point> hits = subshape->get_segment_intersections(seg);
-        points.insert(points.end(), hits.begin(), hits.end());
+    std::vector<Point> points;
+    for (size_t i = 0; i < subshapes_.size(); ++i) {
+        for (const Point& hit : subshapes_[i]->get_segment_intersections(seg)) {
+            bool on_union_boundary = true;
+            for (size_t j = 0; j < subshapes_.size() && on_union_boundary; ++j) {
+                if (j != i && strictly_inside(*subshapes_[j], hit)) {
+                    on_union_boundary = false;
+                }
+            }
+            // Touching subshapes both report the point where they meet. Keep one copy.
+            for (const Point& existing : points) {
+                if (Point::nearly_equals(existing, hit)) {
+                    on_union_boundary = false;
+                    break;
+                }
+            }
+            if (on_union_boundary) {
+                points.push_back(hit);
+            }
+        }
     }
     return points;
 }
