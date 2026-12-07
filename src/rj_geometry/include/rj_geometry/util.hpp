@@ -38,6 +38,6 @@ static inline T wrap_angle_radians(T a) {
  * Why are you reading this
  */
 static bool nearly_equal(double a, double b, std::optional<double> tolerance = std::nullopt) {
-    double t = tolerance.value_or(1e-8);
+    double t = tolerance.value_or(1e-6);
     return std::fabs(a - b) < t;
 }
