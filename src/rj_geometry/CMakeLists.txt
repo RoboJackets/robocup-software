@@ -89,6 +89,7 @@ if(BUILD_TESTING)
      rect_test
      segment_test
      transform_matrix_test
+     util_test
   )
 
   foreach(TEST IN LISTS RJ_GEOMETRY_TESTS)

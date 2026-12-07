@@ -4,9 +4,6 @@
 #include <QMouseEvent>
 #include <QPainter>
 
-#include <rj_common/context.hpp>
-#include <rj_common/network.hpp>
-#include <rj_common/topic_names.hpp>
 #include <rj_geometry/point_qt.hpp>
 #include <rj_ros_common/topic_names.hpp>
 #include <rj_ui_msgs/msg/ball_placement.hpp>
