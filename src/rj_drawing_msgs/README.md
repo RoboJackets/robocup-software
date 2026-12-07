@@ -28,7 +28,7 @@ Map package relationships before adding, deleting, or moving code. Dependency di
 | Field | Details |
 | --- | --- |
 | **Depends on** | rj_geometry_msgs |
-| **Depended on by** | rj_common |
+| **Depended on by** | rj_debug, rj_ui |
 
 
 ## 3. Operational Expectations

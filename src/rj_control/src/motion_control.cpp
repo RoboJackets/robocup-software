@@ -1,6 +1,7 @@
 #include "rj_control/motion_control.hpp"
 
-#include <rj_common/ros_params.hpp>
+#include <rj_geometry/util.hpp>
+#include <rj_ros_common/ros_params.hpp>
 
 namespace control {
 
@@ -138,7 +139,7 @@ void MotionControl::run(const RobotState& state, const planning::Trajectory& tra
 
     if (maybe_pose_target) {
         Pose error = maybe_pose_target.value() - state.pose;
-        error.heading() = fix_angle_radians(error.heading());
+        error.heading() = wrap_angle_radians(error.heading());
 
         if (error_x_pub_->get_subscription_count() > 0) {
             std_msgs::msg::Float64 error_x_msg;

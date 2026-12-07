@@ -5,7 +5,7 @@
 #include <sstream>
 #include <vector>
 
-#include <rj_common/ros_debug_drawer.hpp>
+#include <rj_debug/ros_debug_drawer.hpp>
 #include <rj_geometry/composite_shape.hpp>
 #include <rj_geometry/shape_set.hpp>
 

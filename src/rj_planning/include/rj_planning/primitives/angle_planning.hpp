@@ -2,11 +2,11 @@
 
 #include <spdlog/spdlog.h>
 
-#include <rj_common/planning/instant.hpp>
-#include <rj_common/planning/trajectory.hpp>
-#include <rj_common/utils.hpp>
 #include <rj_geometry/point_eigen.hpp>
 #include <rj_geometry/ssl_robot_constants.hpp>
+#include <rj_geometry/util.hpp>
+#include <rj_motion_primitives/planning/instant.hpp>
+#include <rj_motion_primitives/planning/trajectory.hpp>
 #include <rj_planning/primitives/rotation_constraints.hpp>
 
 #include "rj_planning/primitives/trapezoidal_motion.hpp"
@@ -43,8 +43,8 @@ inline double tangent(const LinearMotionInstant& instant, double previous_angle,
         return previous_angle;
     }
 
-    double delta_forward = fix_angle_radians(vel.angle() - previous_angle);
-    double delta_reverse = fix_angle_radians(M_PI + vel.angle() - previous_angle);
+    double delta_forward = wrap_angle_radians(vel.angle() - previous_angle);
+    double delta_reverse = wrap_angle_radians(M_PI + vel.angle() - previous_angle);
 
     if (jacobian != nullptr) {
         *jacobian = Eigen::Vector2d::Zero();
