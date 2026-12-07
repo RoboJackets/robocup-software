@@ -5,8 +5,8 @@ namespace planning {
 void fill_obstacles(const PlanRequest& in, ObstacleSet& out_obstacles, bool avoid_ball) {
     out_obstacles.clear();
 
-    // Convert field_obstacles (ShapeSet) to Obstacle objects
-    for (const auto& shape : in.field_obstacles.shapes()) {
+    // Convert each field obstacle shape to an Obstacle
+    for (const auto& shape : in.field_obstacles) {
         out_obstacles.add(std::make_shared<Obstacle>(shape, shape));
     }
 

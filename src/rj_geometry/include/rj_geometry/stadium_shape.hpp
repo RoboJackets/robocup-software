@@ -6,7 +6,6 @@
 
 #include "composite_shape.hpp"
 #include "point.hpp"
-#include "shape_set.hpp"
 
 namespace rj_geometry {
 
@@ -65,8 +64,6 @@ public:
     // --- Custom utilities ---
 
     // ... none for now ...
-    // DEPRECATE!!! CompositeShape has a getter "subshapes"
-    const rj_geometry::ShapeSet drawshapes() const { return ShapeSet(subshapes_); }
 
 protected:
     // --- Shape virtuals ---

@@ -7,7 +7,7 @@
 
 #include <rj_debug/ros_debug_drawer.hpp>
 #include <rj_geometry/composite_shape.hpp>
-#include <rj_geometry/shape_set.hpp>
+#include <rj_geometry/shape.hpp>
 
 #include "obstacle.hpp"
 
@@ -107,48 +107,48 @@ public:
     }
 
     /**
-     * Convert to a ShapeSet containing all padding shapes.
-     * Useful for interfacing with code that expects ShapeSet.
+     * Collect the padding shapes of all obstacles.
+     * Useful for interfacing with code that expects a list of shapes.
      *
      * CompositeShapes (like StadiumShape) are automatically decomposed into
      * their subshapes to ensure compatibility with ROS message conversion.
      *
-     * @return A ShapeSet containing the padding shape from each obstacle
+     * @return A list containing the padding shape from each obstacle
      */
-    rj_geometry::ShapeSet to_padding_shape_set() const {
-        rj_geometry::ShapeSet shape_set;
+    std::vector<std::shared_ptr<rj_geometry::Shape>> to_padding_shape_set() const {
+        std::vector<std::shared_ptr<rj_geometry::Shape>> shape_set;
         for (const auto& obstacle : obstacles_) {
             if (auto* composite =
                     dynamic_cast<rj_geometry::CompositeShape*>(obstacle->get_padding().get())) {
                 for (const auto& subshape : composite->subshapes()) {
-                    shape_set.add(subshape);
+                    shape_set.push_back(subshape);
                 }
             } else {
-                shape_set.add(obstacle->get_padding());
+                shape_set.push_back(obstacle->get_padding());
             }
         }
         return shape_set;
     }
 
     /**
-     * Convert to a ShapeSet containing all obstacle cores.
+     * Collect the core shapes of all obstacles.
      * Useful for debugging or visualization.
      *
      * CompositeShapes (like StadiumShape) are automatically decomposed into
      * their subshapes to ensure compatibility with ROS message conversion.
      *
-     * @return A ShapeSet containing the core obstacle shape from each obstacle
+     * @return A list containing the core obstacle shape from each obstacle
      */
-    rj_geometry::ShapeSet to_obstacle_shape_set() const {
-        rj_geometry::ShapeSet shape_set;
+    std::vector<std::shared_ptr<rj_geometry::Shape>> to_obstacle_shape_set() const {
+        std::vector<std::shared_ptr<rj_geometry::Shape>> shape_set;
         for (const auto& obstacle : obstacles_) {
             if (auto* composite =
                     dynamic_cast<rj_geometry::CompositeShape*>(obstacle->get_obstacle().get())) {
                 for (const auto& subshape : composite->subshapes()) {
-                    shape_set.add(subshape);
+                    shape_set.push_back(subshape);
                 }
             } else {
-                shape_set.add(obstacle->get_obstacle());
+                shape_set.push_back(obstacle->get_obstacle());
             }
         }
         return shape_set;

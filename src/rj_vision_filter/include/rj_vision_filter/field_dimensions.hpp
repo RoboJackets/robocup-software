@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cfloat>
 #include <cmath>
 #include <memory>
@@ -14,7 +15,7 @@
 #include <rj_geometry/polygon.hpp>
 #include <rj_geometry/rect.hpp>
 #include <rj_geometry/segment.hpp>
-#include <rj_geometry/shape_set.hpp>
+#include <rj_geometry/shape.hpp>
 #include <rj_geometry/stadium_shape.hpp>
 #include <rj_vision_msgs/msg/field_dimensions.hpp>
 
@@ -134,8 +135,8 @@ struct FieldDimensions {
     [[nodiscard]] rj_geometry::Rect their_half() const { return their_half_; }
     [[nodiscard]] rj_geometry::Rect field_rect() const { return field_rect_; }
 
-    [[nodiscard]] rj_geometry::ShapeSet our_goal_walls() { return our_goal_walls_; }
-    [[nodiscard]] [[nodiscard]] rj_geometry::ShapeSet their_goal_walls() {
+    [[nodiscard]] std::array<std::shared_ptr<rj_geometry::Shape>, 3> our_goal_walls() { return our_goal_walls_; }
+    [[nodiscard]] [[nodiscard]] std::array<std::shared_ptr<rj_geometry::Shape>, 3> their_goal_walls() {
         return their_goal_walls_;
     }
 
@@ -281,28 +282,28 @@ struct FieldDimensions {
                                                rj_geometry::Point(-width_ / 2.0, 0))};
 
         float physical_goal_board_width = 0.1f;
-        our_goal_walls_ = rj_geometry::ShapeSet{};
-        our_goal_walls_.add(std::make_shared<rj_geometry::Rect>(
-            rj_geometry::Point{goal_width_ / 2, -goal_depth_},
-            rj_geometry::Point{-goal_width_ / 2, -goal_depth_ - physical_goal_board_width}));
-        our_goal_walls_.add(std::make_shared<rj_geometry::Rect>(
-            rj_geometry::Point{goal_width_ / 2, -goal_depth_},
-            rj_geometry::Point{goal_width_ / 2 + physical_goal_board_width, 0.0}));
-        our_goal_walls_.add(std::make_shared<rj_geometry::Rect>(
-            rj_geometry::Point{-goal_width_ / 2, -goal_depth_},
-            rj_geometry::Point{-goal_width_ / 2 - physical_goal_board_width, 0.0}));
+        our_goal_walls_ = {
+            std::make_shared<rj_geometry::Rect>(
+                rj_geometry::Point{goal_width_ / 2, -goal_depth_},
+                rj_geometry::Point{-goal_width_ / 2, -goal_depth_ - physical_goal_board_width}),
+            std::make_shared<rj_geometry::Rect>(
+                rj_geometry::Point{goal_width_ / 2, -goal_depth_},
+                rj_geometry::Point{goal_width_ / 2 + physical_goal_board_width, 0.0}),
+            std::make_shared<rj_geometry::Rect>(
+                rj_geometry::Point{-goal_width_ / 2, -goal_depth_},
+                rj_geometry::Point{-goal_width_ / 2 - physical_goal_board_width, 0.0})};
 
-        their_goal_walls_ = rj_geometry::ShapeSet{};
-        their_goal_walls_.add(std::make_shared<rj_geometry::Rect>(
-            rj_geometry::Point{goal_width_ / 2, length_ + goal_depth_},
-            rj_geometry::Point{-goal_width_ / 2,
-                               length_ + goal_depth_ + physical_goal_board_width}));
-        their_goal_walls_.add(std::make_shared<rj_geometry::Rect>(
-            rj_geometry::Point{goal_width_ / 2, length_ + goal_depth_},
-            rj_geometry::Point{goal_width_ / 2 + physical_goal_board_width, length_}));
-        their_goal_walls_.add(std::make_shared<rj_geometry::Rect>(
-            rj_geometry::Point{-goal_width_ / 2, length_ + goal_depth_},
-            rj_geometry::Point{-goal_width_ / 2 - physical_goal_board_width, length_}));
+        their_goal_walls_ = {
+            std::make_shared<rj_geometry::Rect>(
+                rj_geometry::Point{goal_width_ / 2, length_ + goal_depth_},
+                rj_geometry::Point{-goal_width_ / 2,
+                                   length_ + goal_depth_ + physical_goal_board_width}),
+            std::make_shared<rj_geometry::Rect>(
+                rj_geometry::Point{goal_width_ / 2, length_ + goal_depth_},
+                rj_geometry::Point{goal_width_ / 2 + physical_goal_board_width, length_}),
+            std::make_shared<rj_geometry::Rect>(
+                rj_geometry::Point{-goal_width_ / 2, length_ + goal_depth_},
+                rj_geometry::Point{-goal_width_ / 2 - physical_goal_board_width, length_})};
     }
 
 private:
@@ -355,8 +356,8 @@ private:
     rj_geometry::Rect our_half_;
     rj_geometry::Rect their_half_;
     rj_geometry::Rect field_rect_;
-    rj_geometry::ShapeSet our_goal_walls_;
-    rj_geometry::ShapeSet their_goal_walls_;
+    std::array<std::shared_ptr<rj_geometry::Shape>, 3> our_goal_walls_;
+    std::array<std::shared_ptr<rj_geometry::Shape>, 3> their_goal_walls_;
 
     std::vector<rj_geometry::Segment> field_borders_;
 };

@@ -23,8 +23,8 @@ void DebugDrawInterface::run() {
 
     for (const auto& [layer, debug_draw] : latest_) {
         for (const auto& shapes : debug_draw->shapes) {
-            rj_geometry::ShapeSet shape_set;
-            rclcpp::TypeAdapter<rj_geometry::ShapeSet,
+            std::vector<std::shared_ptr<rj_geometry::Shape>> shape_set;
+            rclcpp::TypeAdapter<std::vector<std::shared_ptr<rj_geometry::Shape>>,
                                 rj_geometry_msgs::msg::ShapeSet>::convert_to_custom(shapes.shapes,
                                                                                     shape_set);
             context_->debug_drawer.draw_shape_set(shape_set, color_to_qt(shapes.color),
