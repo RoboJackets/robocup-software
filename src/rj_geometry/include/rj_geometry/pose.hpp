@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <ostream>
 #include <rj_geometry_msgs/msg/pose.hpp>
 #include <rj_geometry_msgs/msg/twist.hpp>
@@ -151,16 +152,14 @@ public:
     }
 
     /**
-     * Check whether two poses are "nearly equal", with RSSE
-     * less than some tolerance (default: 1e-6).
+     * Check whether two poses are "nearly equal", with some tolerance.
+     * Both position and heading must be within tolerance
      */
-    static bool nearly_equals(const Pose& a, const Pose& b,
-                              double tolerance = 1e-6) {
-        double dx = a.position().x() - b.position().x();
-        double dy = a.position().y() - b.position().y();
-        double dh = a.heading() - b.heading();
-        return dx * dx + dy * dy + dh * dh < tolerance * tolerance;
+    static bool nearly_equals(const Pose& a, const Pose& b, std::optional<double> tolerance = std::nullopt) {
+        return rj_geometry::Point::nearly_equals(a.position(), b.position(), tolerance) &&
+               nearly_equal(a.heading(), b.heading(), tolerance);
     }
+
 
 private:
     Point position_;
@@ -337,15 +336,12 @@ public:
     }
 
     /**
-     * Check whether two twists are "nearly equal", with RSSE
-     * less than some tolerance (default: 1e-6).
+     * Check whether two twists are "nearly equal", with some tolerance.
+     * Both linear and angular must be within tolerance
      */
-    static bool nearly_equals(const Twist& a, const Twist& b,
-                              double tolerance = 1e-6) {
-        double dx = a.linear().x() - b.linear().x();
-        double dy = a.linear().y() - b.linear().y();
-        double dh = a.angular() - b.angular();
-        return dx * dx + dy * dy + dh * dh < tolerance * tolerance;
+    static bool nearly_equals(const Twist& a, const Twist& b, std::optional<double> tolerance = std::nullopt) {
+        return rj_geometry::Point::nearly_equals(a.linear(), b.linear(), tolerance) &&
+               nearly_equal(a.angular(), b.angular(), tolerance);
     }
 
 private:

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <rj_geometry/geometry_conversions.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_geometry/pose.hpp>
@@ -32,8 +33,12 @@ struct LinearMotionInstant {
      * @return True if a and b are within position_tolerance of each other AND velocity_tolerance of
      * each other
      */
-    static bool nearly_equals(const LinearMotionInstant& a, const LinearMotionInstant& b,
-                              double position_tolerance = 1e-4, double velocity_tolerance = 1e-4) {
+    static bool nearly_equals(
+        const LinearMotionInstant& a,
+        const LinearMotionInstant& b,
+        std::optional<double> position_tolerance = std::nullopt,
+        std::optional<double> velocity_tolerance = std::nullopt
+    ) {
         return rj_geometry::Point::nearly_equals(a.position, b.position, position_tolerance) &&
                rj_geometry::Point::nearly_equals(a.velocity, b.velocity, velocity_tolerance);
     }
@@ -57,8 +62,11 @@ struct RobotInstant {
         : pose(linear_motion.position, heading),
           velocity(linear_motion.velocity, angular_velocity) {}
 
-    static bool nearly_equals(const RobotInstant& a, const RobotInstant& b,
-                              double tolerance = 1e-6) {
+    static bool nearly_equals(
+        const RobotInstant& a,
+        const RobotInstant& b,
+        std::optional<double> tolerance = std::nullopt
+    ) {
         return rj_geometry::Pose::nearly_equals(a.pose, b.pose, tolerance) &&
                rj_geometry::Twist::nearly_equals(a.velocity, b.velocity, tolerance) &&
                a.stamp == b.stamp;

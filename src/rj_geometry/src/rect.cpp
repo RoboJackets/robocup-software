@@ -104,7 +104,7 @@ namespace {
 
 void append_unique(std::vector<Point>& points, const Point& point) {
     for (const Point& existing : points) {
-        if (existing.nearly_equals(point)) {
+        if (Point::nearly_equals(existing, point)) {
             return;
         }
     }

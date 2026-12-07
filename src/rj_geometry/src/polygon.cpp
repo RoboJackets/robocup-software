@@ -98,7 +98,7 @@ std::vector<Point> Polygon::get_segment_intersections(const Segment& seg) const 
     // Adjacent edges both report a hit at a shared vertex. Keep one copy.
     auto add_point = [&points](const Point& point) {
         for (const Point& existing : points) {
-            if (existing.nearly_equals(point)) {
+            if (Point::nearly_equals(existing, point)) {
                 return;
             }
         }

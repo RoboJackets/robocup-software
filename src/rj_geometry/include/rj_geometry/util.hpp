@@ -33,6 +33,11 @@ static inline T wrap_angle_radians(T a) {
     return std::remainder(a, static_cast<T>(2 * M_PI));
 }
 
-static bool nearly_equal(double a, double b, double tolerance = 1e-4) {
-    return std::fabs(a - b) < tolerance;
+/**
+ * @brief Determines whether two values are nearly equal
+ * Why are you reading this
+ */
+static bool nearly_equal(double a, double b, std::optional<double> tolerance = std::nullopt) {
+    double t = tolerance.value_or(1e-8);
+    return std::fabs(a - b) < t;
 }

@@ -13,7 +13,7 @@ bool operator==([[maybe_unused]] const FaceTarget& a, [[maybe_unused]] const Fac
 bool operator==(const FaceAngle& a, const FaceAngle& b) { return a.target == b.target; }
 bool operator==(const FacePoint& a, const FacePoint& b) {
     double tolerance = 0.1;
-    return a.face_point.nearly_equals(b.face_point, tolerance);
+    return rj_geometry::Point::nearly_equals(a.face_point, b.face_point, tolerance);
 }
 bool operator==([[maybe_unused]] const FaceBall& a, [[maybe_unused]] const FaceBall& b) {
     return true;
