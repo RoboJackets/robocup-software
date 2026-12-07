@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "point.hpp"
+#include "ssl_robot_constants.hpp"
 
 namespace rj_geometry {
 
@@ -68,12 +69,12 @@ public:
     /**
      * Returns True if a robot at point would collide with this Shape.
      */
-    [[nodiscard]] bool hit(const Point& point) const { return contains_point(point); }
+    [[nodiscard]] bool hit(const Point& point) const { return near_point(point, kRobotRadius); }
 
     /**
      * Returns True if a robot moving along segment would ever collide with this Shape.
      */
-    [[nodiscard]] bool hit(const Segment& segment) const { return intersects_segment(segment); }
+    [[nodiscard]] bool hit(const Segment& segment) const { return near_segment(segment, kRobotRadius); }
 
     /**
      * Converts to a printable string.
