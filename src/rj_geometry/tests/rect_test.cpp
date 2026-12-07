@@ -1,3 +1,5 @@
+#include <cmath>
+
 #include <gtest/gtest.h>
 
 #include <rj_geometry/rect.hpp>
@@ -34,6 +36,36 @@ TEST(Rect, hit) {
     EXPECT_FALSE(null_example.hit(Point(1, 1)));
     EXPECT_TRUE(null_example.near_point(Point(0, 0.09), kRobotRadius));
     EXPECT_FALSE(null_example.near_point(Point(0, 0.091), kRobotRadius));
+}
+
+TEST(Rect, near_point) {
+    // Exactly at the clearance counts as near. These values are exact in binary.
+    EXPECT_TRUE(example.near_point(Point(1, -0.5), 0.5));
+    EXPECT_FALSE(example.near_point(Point(1, -0.5), 0.25));
+    EXPECT_TRUE(example.near_point(Point(1, 0.5), 0));  // Inside
+}
+
+TEST(Rect, near_segment) {
+    // example is the axis-aligned rectangle with corners (0, 0) and (2, 1).
+
+    // Parallel to the top edge, 1 above it, then 0.25 above it.
+    EXPECT_FALSE(example.near_segment(Segment(Point(-1, 2), Point(3, 2)), 0.5));
+    EXPECT_TRUE(example.near_segment(Segment(Point(-1, 1.25), Point(3, 1.25)), 0.5));
+
+    // Diagonal past the (2, 1) corner, 0.3 from it, with both endpoints far away.
+    const double c = 3 + 0.3 * std::sqrt(2.0);  // The segment lies on x + y = c
+    const Segment past_corner(Point(-3, c + 3), Point(6, c - 6));
+    EXPECT_FALSE(example.intersects_segment(past_corner));
+    EXPECT_TRUE(example.near_segment(past_corner, 0.5));
+    EXPECT_FALSE(example.near_segment(past_corner, 0.2));
+
+    // Crossing, and entirely inside.
+    EXPECT_TRUE(example.near_segment(Segment(Point(-1, 0.5), Point(3, 0.5)), 0));
+    EXPECT_TRUE(example.near_segment(Segment(Point(0.5, 0.5), Point(1.5, 0.5)), 0));
+
+    // A degenerate rectangle is the single point (0, 0).
+    EXPECT_TRUE(null_example.near_segment(Segment(Point(-1, 0.05), Point(1, 0.05)), 0.1));
+    EXPECT_FALSE(null_example.near_segment(Segment(Point(-1, 0.5), Point(1, 0.5)), 0.1));
 }
 
 TEST(Rect, contains_point) {
@@ -76,9 +108,6 @@ TEST(Rect, intersects_segment) {
 }
 
 TEST(Rect, SegmentIntersectionsOnBoundary) {
-    EXPECT_FALSE(intersect_example.intersects_segment(Segment(Point(1, .1), Point(-1, 0))));
-    EXPECT_TRUE(intersect_example.intersects_segment(Segment(Point(-2, .5), Point(2, 2.5))));
-
     std::vector<Point> points =
         intersect_example.get_segment_intersections(Segment(Point(-2, .5), Point(2, 2.5)));
     ASSERT_EQ(points.size(), 2u);

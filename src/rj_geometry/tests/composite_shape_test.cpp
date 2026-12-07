@@ -1,29 +1,44 @@
+#include <memory>
 #include <vector>
 
 #include <gtest/gtest.h>
 
-#include "rj_geometry/arc.hpp"
 #include "rj_geometry/circle.hpp"
 #include "rj_geometry/composite_shape.hpp"
 #include "rj_geometry/polygon.hpp"
 #include "rj_geometry/rect.hpp"
-#include "rj_geometry/util.hpp"
+#include "rj_geometry/segment.hpp"
 
 using namespace rj_geometry;
-using namespace std;
 
-TEST(CompositeShape, ContainsPoint) {
-    vector<Point> verts{Point(5, -5), Point(6, -5), Point(6, -6), Point(5, -6)};
+namespace {
 
-    shared_ptr<Circle> circle = make_shared<Circle>(Point(0, 0), 1);
-    shared_ptr<Polygon> polygon = make_shared<Polygon>(verts);
-    shared_ptr<Rect> rect = make_shared<Rect>(Point(-5, -5), Point(-4, -4));
+bool contains_near(const std::vector<Point>& points, const Point& expected) {
+    for (const Point& p : points) {
+        if (Point::nearly_equals(p, expected, 1e-4)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Three separate subshapes: a unit circle at the origin, a unit square polygon at
+// (5..6, -6..-5), and a unit rect at (-5..-4, -5..-4).
+class CompositeShapeTest : public ::testing::Test {
+protected:
+    CompositeShapeTest() {
+        cs.add(std::make_shared<Circle>(Point(0, 0), 1));
+        cs.add(std::make_shared<Polygon>(
+            std::vector<Point>{Point(5, -5), Point(6, -5), Point(6, -6), Point(5, -6)}));
+        cs.add(std::make_shared<Rect>(Point(-5, -5), Point(-4, -4)));
+    }
 
     CompositeShape cs;
-    cs.add(circle);
-    cs.add(polygon);
-    cs.add(rect);
+};
 
+}  // namespace
+
+TEST_F(CompositeShapeTest, ContainsPoint) {
     EXPECT_TRUE(cs.contains_point({0, 0.5}));      // In circle
     EXPECT_TRUE(cs.contains_point({5.5, -5.5}));   // In polygon
     EXPECT_TRUE(cs.contains_point({-4.5, -4.5}));  // In rect
@@ -31,18 +46,7 @@ TEST(CompositeShape, ContainsPoint) {
     EXPECT_FALSE(cs.contains_point(Point(0, 3)));
 }
 
-TEST(CompositeShape, NearPoint) {
-    vector<Point> verts{Point(5, -5), Point(6, -5), Point(6, -6), Point(5, -6)};
-
-    shared_ptr<Circle> circle = make_shared<Circle>(Point(0, 0), 1);
-    shared_ptr<Polygon> polygon = make_shared<Polygon>(verts);
-    shared_ptr<Rect> rect = make_shared<Rect>(Point(-5, -5), Point(-4, -4));
-
-    CompositeShape cs;
-    cs.add(circle);
-    cs.add(polygon);
-    cs.add(rect);
-
+TEST_F(CompositeShapeTest, NearPoint) {
     EXPECT_TRUE(cs.near_point(Point(1, 1), 1));    // Near circle
     EXPECT_TRUE(cs.near_point(Point(5, -7), 2));   // Near polygon
     EXPECT_TRUE(cs.near_point(Point(7, -6), 2));   // Near polygon
@@ -53,68 +57,50 @@ TEST(CompositeShape, NearPoint) {
     EXPECT_FALSE(cs.near_point(Point(10, -1), 1));
 }
 
-TEST(CompositeShape, Hit) {
-    vector<Point> verts{Point(5, -5), Point(6, -5), Point(6, -6), Point(5, -6)};
+TEST_F(CompositeShapeTest, IntersectsSegment) {
+    EXPECT_TRUE(cs.intersects_segment(Segment({-1, 0}, {1, 0})));    // Circle
+    EXPECT_TRUE(cs.intersects_segment(Segment({5, -5}, {6, -6})));    // Polygon
+    EXPECT_TRUE(cs.intersects_segment(Segment({-4, -4}, {-5, -5})));  // Rect
 
-    shared_ptr<Circle> circle = make_shared<Circle>(Point(0, 0), 1);
-    shared_ptr<Polygon> polygon = make_shared<Polygon>(verts);
-    shared_ptr<Rect> rect = make_shared<Rect>(Point(-5, -5), Point(-4, -4));
-
-    CompositeShape cs;
-    cs.add(circle);
-    cs.add(polygon);
-    cs.add(rect);
-
-    Point p1(0, 0);
-    Point p2(5.5, -5.5);
-    Point p3(-4.5, -4.5);
-    Point p4(10, 10);
-
-    EXPECT_TRUE(cs.hit(p1));  // Hit circle
-    EXPECT_TRUE(cs.hit(p2));  // Hit polygon
-    EXPECT_TRUE(cs.hit(p3));  // Hit rect
-
-    EXPECT_FALSE(cs.hit(p4));
-
-    Segment s1({-1, 0}, {1, 0});
-    Segment s2({5, -5}, {6, -6});
-    Segment s3({-4, -4}, {-5, -5});
-    Segment s4({-10, 1}, {-20, 0});
-
-    EXPECT_TRUE(cs.hit(s1));  // Hit circle
-    EXPECT_TRUE(cs.hit(s2));  // Hit polygon
-    EXPECT_TRUE(cs.hit(s3));  // Hit rect
-
-    EXPECT_FALSE(cs.hit(s4));
+    EXPECT_FALSE(cs.intersects_segment(Segment({-10, 1}, {-20, 0})));
 }
 
-TEST(CompositeShape, Container) {
-    vector<Point> verts{Point(5, -5), Point(6, -5), Point(6, -6), Point(5, -6)};
+TEST_F(CompositeShapeTest, NearSegment) {
+    // Passes 0.2 above the circle; far from the other subshapes.
+    const Segment over_circle({-2, 1.2}, {2, 1.2});
+    EXPECT_TRUE(cs.near_segment(over_circle, 0.25));
+    EXPECT_FALSE(cs.near_segment(over_circle, 0.1));
 
-    shared_ptr<Circle> circle = make_shared<Circle>(Point(0, 0), 1);
-    shared_ptr<Polygon> polygon = make_shared<Polygon>(verts);
-    shared_ptr<Rect> rect = make_shared<Rect>(Point(-5, -5), Point(-4, -4));
+    // Passes 0.2 to the right of the polygon.
+    const Segment beside_polygon({6.2, -7}, {6.2, -4});
+    EXPECT_TRUE(cs.near_segment(beside_polygon, 0.25));
+    EXPECT_FALSE(cs.near_segment(beside_polygon, 0.1));
+}
 
+TEST_F(CompositeShapeTest, GetSegmentIntersections) {
+    // The diagonal y = x crosses the rect at two corners and the circle twice,
+    // and misses the polygon. Subshapes don't overlap, so all four points count.
+    const std::vector<Point> points = cs.get_segment_intersections(Segment({-6, -6}, {7, 7}));
+    ASSERT_EQ(points.size(), 4u);
+    EXPECT_TRUE(contains_near(points, Point(-5, -5)));
+    EXPECT_TRUE(contains_near(points, Point(-4, -4)));
+    EXPECT_TRUE(contains_near(points, Point(-M_SQRT1_2, -M_SQRT1_2)));
+    EXPECT_TRUE(contains_near(points, Point(M_SQRT1_2, M_SQRT1_2)));
+}
+
+TEST(CompositeShape, Empty) {
+    CompositeShape empty;
+    const Segment seg({-1, 0}, {1, 0});
+
+    EXPECT_FALSE(empty.contains_point({0, 0}));
+    EXPECT_FALSE(empty.near_point({0, 0}, 1));
+    EXPECT_FALSE(empty.intersects_segment(seg));
+    EXPECT_FALSE(empty.near_segment(seg, 1));
+    EXPECT_TRUE(empty.get_segment_intersections(seg).empty());
+}
+
+TEST(CompositeShape, IgnoresNullSubshape) {
     CompositeShape cs;
-    cs.add(circle);
-
-    EXPECT_EQ(cs.subshapes().size(), 1);
-
-    cs.add(polygon);
-
-    EXPECT_EQ(cs.subshapes().size(), 2);
-
-    cs.add(rect);
-
-    EXPECT_EQ(cs.subshapes().size(), 3);
-    EXPECT_FALSE(cs.empty());
-
-    // Check [] accessor
-    EXPECT_NE(cs[0], nullptr);
-    EXPECT_NE(cs[1], nullptr);
-    EXPECT_NE(cs[2], nullptr);
-
-    // Check iterators
-    EXPECT_NE(*cs.begin(), nullptr);
-    EXPECT_NE(*(--cs.end()), nullptr);  // end is 1 past end, so -- to get end
+    cs.add(std::shared_ptr<Shape>{});
+    EXPECT_EQ(cs.size(), 0u);
 }

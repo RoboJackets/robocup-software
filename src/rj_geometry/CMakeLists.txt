@@ -79,15 +79,16 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
 
   set(RJ_GEOMETRY_TESTS
-     arc_test
      circle_test
      composite_shape_test
      line_test
      point_test
+     polygon_test
      pose_test
      ray_test
      rect_test
      segment_test
+     stadium_shape_test
      transform_matrix_test
      util_test
   )

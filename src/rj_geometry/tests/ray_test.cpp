@@ -6,7 +6,7 @@
 
 namespace rj_geometry::Testing {
 
-TEST(Ray, GetterSetter) {
+TEST(Ray, NormalizesDirection) {
     Ray r(Point(1, 2), Point(0, 5));
     EXPECT_EQ(r.origin(), Point(1, 2));
     EXPECT_NEAR(r.direction().x(), 0, 1e-6);

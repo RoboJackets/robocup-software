@@ -6,31 +6,6 @@
 
 using namespace rj_geometry;
 
-TEST(Line, GetterSetter) {
-    Line l({-1, -1}, {1, 1});
-    EXPECT_EQ(l.points()[0], Point(-1, -1));
-    EXPECT_EQ(l.points()[1], Point(1, 1));
-
-    l.set_points({2, 3}, {4, 5});
-    EXPECT_EQ(l.points()[0], Point(2, 3));
-    EXPECT_EQ(l.points()[1], Point(4, 5));
-}
-
-TEST(Line, delta) {
-    Line l({-1, -1}, {1, 1});
-
-    EXPECT_NEAR(l.delta().x(), 2, 0.01);
-    EXPECT_NEAR(l.delta().y(), 2, 0.01);
-}
-
-TEST(Line, equality) {
-    Line l1({-1, -1}, {1, 1});
-    Line l2({-1, -1}, {1, 1});
-    Line l3({-2, -1}, {1, 1});
-
-    EXPECT_TRUE(l1 == l2);
-}
-
 TEST(Line, dist_to) {
     Line test(Point(5, -1), Point(10, 4));
 

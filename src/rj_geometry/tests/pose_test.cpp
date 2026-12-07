@@ -4,28 +4,17 @@
 
 using namespace rj_geometry;
 
-TEST(Pose, Constructors) {
-    // Default constructor
-    {
-        Pose pose;
-        EXPECT_EQ(pose.position().x(), 0);
-        EXPECT_EQ(pose.position().y(), 0);
-        EXPECT_EQ(pose.heading(), 0);
-    }
+TEST(Pose, EigenRoundTrip) {
+    Eigen::Vector3d eigen(0, 1, 2);
+    Pose pose(eigen);
+    EXPECT_EQ(pose.position().x(), 0);
+    EXPECT_EQ(pose.position().y(), 1);
+    EXPECT_EQ(pose.heading(), 2);
 
-    // Eigen matrix constructor (and conversion)
-    {
-        Eigen::Vector3d eigen(0, 1, 2);
-        Pose pose(eigen);
-        EXPECT_EQ(pose.position().x(), 0);
-        EXPECT_EQ(pose.position().y(), 1);
-        EXPECT_EQ(pose.heading(), 2);
-
-        Eigen::Vector3d original = pose;
-        EXPECT_EQ(original(0), eigen(0));
-        EXPECT_EQ(original(1), eigen(1));
-        EXPECT_EQ(original(2), eigen(2));
-    }
+    Eigen::Vector3d original = pose;
+    EXPECT_EQ(original(0), eigen(0));
+    EXPECT_EQ(original(1), eigen(1));
+    EXPECT_EQ(original(2), eigen(2));
 }
 
 TEST(Pose, Operators) {

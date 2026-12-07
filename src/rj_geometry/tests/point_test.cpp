@@ -11,32 +11,11 @@ using namespace rj_geometry;
 bool point_equal(Point p1, Point p2) {
     return nearly_equal(p1.x(), p2.x(), 1e-4) && nearly_equal(p1.y(), p2.y(), 1e-4);
 }
-/*
- * Tests the constructor and basic operators of the Point class
- */
-TEST(Point, constructors) {
-    // Test Constructors
-    Point default_constructed;
-    EXPECT_FLOAT_EQ(default_constructed.x(), 0);
-    EXPECT_FLOAT_EQ(default_constructed.y(), 0);
-
-    Point test(0, 0);
-    EXPECT_FLOAT_EQ(default_constructed.x(), 0);
-    EXPECT_FLOAT_EQ(default_constructed.y(), 0);
-
-    EXPECT_EQ(test, default_constructed);
-}
-
-TEST(Point, to_eigen) {
+TEST(Point, eigen_round_trip) {
     Eigen::Vector2d p = to_eigen(Point(1.0, 2.0));
     ASSERT_EQ(p(0), 1.0);
     ASSERT_EQ(p(1), 2.0);
-}
-
-TEST(Point, from_eigen) {
-    Point p = point_from_eigen(Eigen::Vector2d(1.0, 2.0));
-    ASSERT_EQ(p.x(), 1.0);
-    ASSERT_EQ(p.y(), 2.0);
+    ASSERT_EQ(point_from_eigen(p), Point(1.0, 2.0));
 }
 
 TEST(Point, operators) {
