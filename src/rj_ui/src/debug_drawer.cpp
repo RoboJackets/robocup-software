@@ -90,8 +90,8 @@ void DebugDrawer::draw_shape(const std::shared_ptr<rj_geometry::Shape>& obs, con
     }
 }
 
-void DebugDrawer::draw_shape_set(const std::vector<std::shared_ptr<rj_geometry::Shape>>& shapes, const QColor& color,
-                                 const QString& layer) {
+void DebugDrawer::draw_shape_set(const std::vector<std::shared_ptr<rj_geometry::Shape>>& shapes,
+                                 const QColor& color, const QString& layer) {
     for (const auto& shape : shapes) {
         draw_shape(shape, color, layer);
     }

@@ -35,7 +35,8 @@ inline constexpr double kAvoidBallDistance = 0.01;
  */
 struct PlanRequest {
     PlanRequest(RobotInstant start, MotionCommand command,  // NOLINT
-                RobotConstraints constraints, std::vector<std::shared_ptr<rj_geometry::Shape>> field_obstacles,
+                RobotConstraints constraints,
+                std::vector<std::shared_ptr<rj_geometry::Shape>> field_obstacles,
                 std::shared_ptr<TrajectoryCollection> planned_trajectories, unsigned shell_id,
                 const WorldState* world_state, PlayState play_state,
                 FieldDimensions field_dimensions, std::shared_ptr<const PlanningParams> params,

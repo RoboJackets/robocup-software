@@ -181,7 +181,8 @@ Trajectory::Cursor Trajectory::cursor(RJ::Time start_time) const {
 
 Trajectory::Cursor Trajectory::cursor_begin() const { return Cursor{*this, instants_begin()}; }
 
-bool Trajectory::nearly_equals(const Trajectory& a, const Trajectory& b, std::optional<double> tolerance) {
+bool Trajectory::nearly_equals(const Trajectory& a, const Trajectory& b,
+                               std::optional<double> tolerance) {
     auto a_it = a.instants_begin();
     auto b_it = b.instants_begin();
     for (; a_it != a.instants_end() && b_it != b.instants_end(); ++a_it, ++b_it) {

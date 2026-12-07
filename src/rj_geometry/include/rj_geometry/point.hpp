@@ -341,7 +341,8 @@ public:
      * @tolerance maximum allowed difference in x/y coord to be considered equal
      * @return true if x/y of Point a are both less than tolerance away from Point b
      */
-    static bool nearly_equals(const Point& a, const Point& b, std::optional<double> tolerance = std::nullopt) {
+    static bool nearly_equals(const Point& a, const Point& b,
+                              std::optional<double> tolerance = std::nullopt) {
         return nearly_equal(a.x(), b.x(), tolerance) && nearly_equal(a.y(), b.y(), tolerance);
     }
 

@@ -54,8 +54,10 @@ struct TypeAdapter<RobotIntent, rj_planning_msgs::msg::RobotIntent> {
         destination.robot_id = static_cast<uint8_t>(source.robot_id);
         rclcpp::TypeAdapter<planning::MotionCommand, rj_planning_msgs::msg::MotionCommand>::
             convert_to_ros_message(source.motion_command, destination.motion_command);
-        rclcpp::TypeAdapter<std::vector<std::shared_ptr<rj_geometry::Shape>>, rj_geometry_msgs::msg::ShapeSet>::
-            convert_to_ros_message(source.local_obstacles, destination.local_obstacles);
+        rclcpp::TypeAdapter<
+            std::vector<std::shared_ptr<rj_geometry::Shape>>,
+            rj_geometry_msgs::msg::ShapeSet>::convert_to_ros_message(source.local_obstacles,
+                                                                     destination.local_obstacles);
         destination.shoot_mode = static_cast<uint8_t>(source.shoot_mode);
         destination.trigger_mode = static_cast<uint8_t>(source.trigger_mode);
         destination.dribbler_mode = static_cast<uint8_t>(source.dribbler_mode);
@@ -68,8 +70,10 @@ struct TypeAdapter<RobotIntent, rj_planning_msgs::msg::RobotIntent> {
         destination.robot_id = static_cast<uint8_t>(source.robot_id);
         rclcpp::TypeAdapter<planning::MotionCommand, rj_planning_msgs::msg::MotionCommand>::
             convert_to_custom(source.motion_command, destination.motion_command);
-        rclcpp::TypeAdapter<std::vector<std::shared_ptr<rj_geometry::Shape>>, rj_geometry_msgs::msg::ShapeSet>::
-            convert_to_custom(source.local_obstacles, destination.local_obstacles);
+        rclcpp::TypeAdapter<
+            std::vector<std::shared_ptr<rj_geometry::Shape>>,
+            rj_geometry_msgs::msg::ShapeSet>::convert_to_custom(source.local_obstacles,
+                                                                destination.local_obstacles);
         destination.shoot_mode = static_cast<RobotIntent::ShootMode>(source.shoot_mode);
         destination.trigger_mode = static_cast<RobotIntent::TriggerMode>(source.trigger_mode);
         destination.dribbler_mode = static_cast<RobotIntent::DribblerMode>(source.dribbler_mode);

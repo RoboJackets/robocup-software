@@ -67,7 +67,8 @@ GlobalState::GlobalState(rclcpp::Node* node) {
     auto lock = std::lock_guard(last_goalie_id_mutex_);
     return last_goalie_id_;
 }
-[[nodiscard]] std::vector<std::shared_ptr<rj_geometry::Shape>> GlobalState::def_area_obstacles() const {
+[[nodiscard]] std::vector<std::shared_ptr<rj_geometry::Shape>> GlobalState::def_area_obstacles()
+    const {
     auto lock = std::lock_guard(last_def_area_obstacles_mutex_);
     return last_def_area_obstacles_;
 }

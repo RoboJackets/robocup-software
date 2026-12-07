@@ -52,8 +52,8 @@ public:
                     const QString& layer = QString());
 
     /** @ingroup drawing_functions */
-    void draw_shape_set(const std::vector<std::shared_ptr<rj_geometry::Shape>>& shapes, const QColor& qw = Qt::black,
-                        const QString& layer = QString());
+    void draw_shape_set(const std::vector<std::shared_ptr<rj_geometry::Shape>>& shapes,
+                        const QColor& qw = Qt::black, const QString& layer = QString());
 
     /** @ingroup drawing_functions */
     void draw_line(const rj_geometry::Segment& line, const QColor& qw = Qt::black,

@@ -135,8 +135,11 @@ struct FieldDimensions {
     [[nodiscard]] rj_geometry::Rect their_half() const { return their_half_; }
     [[nodiscard]] rj_geometry::Rect field_rect() const { return field_rect_; }
 
-    [[nodiscard]] std::array<std::shared_ptr<rj_geometry::Shape>, 3> our_goal_walls() { return our_goal_walls_; }
-    [[nodiscard]] [[nodiscard]] std::array<std::shared_ptr<rj_geometry::Shape>, 3> their_goal_walls() {
+    [[nodiscard]] std::array<std::shared_ptr<rj_geometry::Shape>, 3> our_goal_walls() {
+        return our_goal_walls_;
+    }
+    [[nodiscard]] [[nodiscard]] std::array<std::shared_ptr<rj_geometry::Shape>, 3>
+    their_goal_walls() {
         return their_goal_walls_;
     }
 

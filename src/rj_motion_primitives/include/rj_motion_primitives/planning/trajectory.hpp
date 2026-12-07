@@ -232,7 +232,8 @@ public:
     /**
      * @brief Check whether all poses in two trajectories are nearly equal.
      */
-    static bool nearly_equals(const Trajectory& a, const Trajectory& b, std::optional<double> tolerance = std::nullopt);
+    static bool nearly_equals(const Trajectory& a, const Trajectory& b,
+                              std::optional<double> tolerance = std::nullopt);
 
     /**
      * @brief Get the first instant in the past, or crash if the path is empty.
