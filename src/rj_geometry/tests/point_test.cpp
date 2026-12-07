@@ -9,7 +9,7 @@ using namespace std;
 using namespace rj_geometry;
 
 bool point_equal(Point p1, Point p2) {
-    return nearly_equal(p1.x(), p2.x()) && nearly_equal(p1.y(), p2.y());
+    return nearly_equal(p1.x(), p2.x(), 1e-4) && nearly_equal(p1.y(), p2.y(), 1e-4);
 }
 /*
  * Tests the constructor and basic operators of the Point class
@@ -207,15 +207,15 @@ TEST(Point, normalized) {
 
 TEST(Point, nearly_equals) {
     double test_tolerance = 1e-4;
-    EXPECT_TRUE(Point(0, 5).nearly_equals(Point(0, 5), test_tolerance));
-    EXPECT_TRUE(Point(0, 5).nearly_equals(Point(0 - test_tolerance / 2, 5 + test_tolerance / 2),
+    EXPECT_TRUE(Point::nearly_equals(Point(0, 5), Point(0, 5), test_tolerance));
+    EXPECT_TRUE(Point::nearly_equals(Point(0, 5), Point(0 - test_tolerance / 2, 5 + test_tolerance / 2),
                                           test_tolerance));
-    EXPECT_TRUE(Point(0, 5).nearly_equals(Point(0 + test_tolerance / 2, 5 - test_tolerance / 2),
+    EXPECT_TRUE(Point::nearly_equals(Point(0, 5), Point(0 + test_tolerance / 2, 5 - test_tolerance / 2),
                                           test_tolerance));
 
-    EXPECT_FALSE(Point(0, 5).nearly_equals(
+    EXPECT_FALSE(Point::nearly_equals(Point(0, 5),
         Point(0 - test_tolerance * 1.1, 5 + test_tolerance * 1.1), test_tolerance));
-    EXPECT_FALSE(Point(0, 5).nearly_equals(
+    EXPECT_FALSE(Point::nearly_equals(Point(0, 5),
         Point(0 + test_tolerance * 1.1, 5 - test_tolerance * 1.1), test_tolerance));
 }
 // TODO(ashaw596) Add tests for angle_to and angle_between once those changes are

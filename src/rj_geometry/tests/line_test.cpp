@@ -42,8 +42,8 @@ TEST(Line, dist_to) {
 
 TEST(Line, nearest_point) {
     Line test(Point(-2.5, 4.5), Point(-4.5, 6.5));
-    ASSERT_TRUE(Point(1, 1).nearly_equals(test.nearest_point(Point(1, 1))));
-    ASSERT_TRUE(Point(1, 1).nearly_equals(test.nearest_point(Point(0, 0))));
+    ASSERT_TRUE(Point::nearly_equals(Point(1, 1), test.nearest_point(Point(1, 1))));
+    ASSERT_TRUE(Point::nearly_equals(Point(1, 1), test.nearest_point(Point(0, 0))));
 }
 
 TEST(Line, point_side) {

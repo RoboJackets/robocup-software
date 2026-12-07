@@ -62,12 +62,12 @@ TEST(Circle, SegmentIntersection) {
 
     const std::vector<Point> hits = c.get_segment_intersections(Segment({-2, 0}, {2, 0}));
     ASSERT_EQ(hits.size(), 2u);
-    EXPECT_TRUE(hits[0].nearly_equals(Point(-1, 0)));
-    EXPECT_TRUE(hits[1].nearly_equals(Point(1, 0)));
+    EXPECT_TRUE(Point::nearly_equals(hits[0], Point(-1, 0)));
+    EXPECT_TRUE(Point::nearly_equals(hits[1], Point(1, 0)));
 
     const std::vector<Point> tangent = c.get_segment_intersections(Segment({1, -2}, {1, 2}));
     ASSERT_EQ(tangent.size(), 1u);
-    EXPECT_TRUE(tangent[0].nearly_equals(Point(1, 0)));
+    EXPECT_TRUE(Point::nearly_equals(tangent[0], Point(1, 0)));
 }
 
 }  // namespace rj_geometry::Testing

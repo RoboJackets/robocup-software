@@ -30,4 +30,26 @@ TEST(Util, wrap_angle_radians) {
     EXPECT_NEAR(f, -M_PI / 2, 1e-5);
 }
 
+TEST(Util, degrees_radians_conversion) {
+    // double in, double out, at full double precision
+    auto r = degrees_to_radians(90.0);
+    static_assert(std::is_same_v<decltype(r), double>);
+    EXPECT_NEAR(r, M_PI / 2, 1e-12);
+    EXPECT_NEAR(radians_to_degrees(M_PI), 180.0, 1e-12);
+
+    // float in, float out
+    auto rf = degrees_to_radians(90.0f);
+    static_assert(std::is_same_v<decltype(rf), float>);
+    EXPECT_NEAR(rf, M_PI / 2, 1e-6);
+    auto df = radians_to_degrees(static_cast<float>(M_PI));
+    static_assert(std::is_same_v<decltype(df), float>);
+    EXPECT_NEAR(df, 180.0, 1e-4);
+
+    // Round trip and negative angles
+    EXPECT_NEAR(radians_to_degrees(degrees_to_radians(-37.5)), -37.5, 1e-12);
+
+    // Usable at compile time
+    static_assert(degrees_to_radians(180.0) > 3.14159 && degrees_to_radians(180.0) < 3.1416);
+}
+
 }  // namespace rj_geometry::Testing
