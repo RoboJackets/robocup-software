@@ -35,7 +35,7 @@ static inline T wrap_angle_radians(T a) {
 
 /**
  * @brief Determines whether two values are nearly equal
- * Why are you reading this
+ * The default value to which tolerance is resolved is 1e-6.
  */
 static bool nearly_equal(double a, double b, std::optional<double> tolerance = std::nullopt) {
     double t = tolerance.value_or(1e-6);
