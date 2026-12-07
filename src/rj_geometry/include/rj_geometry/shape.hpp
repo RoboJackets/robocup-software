@@ -74,7 +74,9 @@ public:
     /**
      * Returns True if a robot moving along segment would ever collide with this Shape.
      */
-    [[nodiscard]] bool hit(const Segment& segment) const { return near_segment(segment, kRobotRadius); }
+    [[nodiscard]] bool hit(const Segment& segment) const {
+        return near_segment(segment, kRobotRadius);
+    }
 
     /**
      * Converts to a printable string.
