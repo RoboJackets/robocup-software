@@ -1,21 +1,27 @@
 #pragma once
 
 #include <cmath>
+#include <optional>
+#include <type_traits>
 
 #include <math.h>
 
 /**
  * @brief Interprets the given value as degrees and converts to radians.
  */
-constexpr float degrees_to_radians(float x) {
-    return (x) * static_cast<float>(M_PI) / 180.f;
+template <typename T>
+constexpr T degrees_to_radians(T x) {
+    static_assert(std::is_floating_point_v<T>, "degrees_to_radians requires a floating-point type");
+    return x * static_cast<T>(M_PI) / T(180);
 }
 
 /**
  * @brief Interprets the given value as radians and converts to degrees.
  */
-constexpr float radians_to_degrees(float x) {
-    return (x)*180.f / static_cast<float>(M_PI);
+template <typename T>
+constexpr T radians_to_degrees(T x) {
+    static_assert(std::is_floating_point_v<T>, "radians_to_degrees requires a floating-point type");
+    return x * T(180) / static_cast<T>(M_PI);
 }
 
 /**
@@ -23,7 +29,8 @@ constexpr float radians_to_degrees(float x) {
  */
 template <typename T>
 static inline T wrap_angle_radians(T a) {
-    return remainder(a, 2 * M_PI);
+    static_assert(std::is_floating_point_v<T>, "wrap_angle_radians requires a floating-point type");
+    return std::remainder(a, static_cast<T>(2 * M_PI));
 }
 
 static bool nearly_equal(double a, double b, double tolerance = 1e-4) {
