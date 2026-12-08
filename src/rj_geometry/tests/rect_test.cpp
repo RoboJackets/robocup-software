@@ -13,25 +13,25 @@ static Rect intersect_example(Point(-1, 1), Point(1, 2));
 static Rect null_example(Point(0, 0), Point(0, 0));
 
 TEST(Rect, hit) {
-    // hit() is the rectangle itself, including the boundary.
+    // hit() is the rectangle grown by one robot radius, including the boundary.
     EXPECT_FALSE(example.hit(Point(10, 10)));
     EXPECT_TRUE(example.hit(Point(0, 0.5)));
     EXPECT_TRUE(example.hit(Point(0, 0)));
     EXPECT_TRUE(example.hit(Point(2, 1)));
     EXPECT_TRUE(example.hit(Point(0, 1)));
     EXPECT_TRUE(example.hit(Point(2, 0)));
-    EXPECT_FALSE(example.hit(Point(0.5, example.maxy() + kRobotRadius - 0.01)));
-    EXPECT_FALSE(example.hit(Point(1, -0.09)));
+    EXPECT_TRUE(example.hit(Point(0.5, example.maxy() + kRobotRadius - 0.01)));
+    EXPECT_TRUE(example.hit(Point(1, -0.09)));
     EXPECT_FALSE(example.hit(Point(1, -0.091)));
 
-    // One robot of clearance is near_point, not hit().
+    // hit() is near_point with one robot radius of clearance.
     EXPECT_TRUE(example.near_point(Point(0.5, example.maxy() + kRobotRadius - 0.01), kRobotRadius));
     EXPECT_TRUE(example.near_point(Point(1, -0.09), kRobotRadius));
     EXPECT_FALSE(example.near_point(Point(1, -0.091), kRobotRadius));
 
     // degenerate case
     EXPECT_TRUE(null_example.hit(Point(0, 0)));
-    EXPECT_FALSE(null_example.hit(Point(0, 0.09)));
+    EXPECT_TRUE(null_example.hit(Point(0, 0.09)));
     EXPECT_FALSE(null_example.hit(Point(0, 0.091)));
     EXPECT_FALSE(null_example.hit(Point(1, 1)));
     EXPECT_TRUE(null_example.near_point(Point(0, 0.09), kRobotRadius));
