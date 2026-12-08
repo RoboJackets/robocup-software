@@ -13,7 +13,6 @@
 #include "shape.hpp"
 
 namespace rj_geometry {
-class Segment;
 
 /**
  * A rectangle :D
