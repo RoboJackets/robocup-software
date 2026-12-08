@@ -121,7 +121,7 @@ public:
             if (auto* composite =
                     dynamic_cast<rj_geometry::CompositeShape*>(obstacle->get_padding().get())) {
                 for (const auto& subshape : composite->subshapes()) {
-                    shape_set.push_back(subshape);
+                    shape_set.push_back(subshape->clone());
                 }
             } else {
                 shape_set.push_back(obstacle->get_padding());
@@ -145,7 +145,7 @@ public:
             if (auto* composite =
                     dynamic_cast<rj_geometry::CompositeShape*>(obstacle->get_obstacle().get())) {
                 for (const auto& subshape : composite->subshapes()) {
-                    shape_set.push_back(subshape);
+                    shape_set.push_back(subshape->clone());
                 }
             } else {
                 shape_set.push_back(obstacle->get_obstacle());

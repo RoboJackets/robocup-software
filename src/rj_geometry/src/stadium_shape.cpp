@@ -22,14 +22,16 @@ std::vector<Point> _body_vertices(Point c1, Point c2, float r) {
 
 }  // namespace
 
-StadiumShape::StadiumShape(Point c1, Point c2, float r)
-    : CompositeShape({std::make_shared<Circle>(c1, r), std::make_shared<Circle>(c2, r),
-                      std::make_shared<Polygon>(_body_vertices(c1, c2, r))}) {}
+StadiumShape::StadiumShape(Point c1, Point c2, float r) {
+    add(std::make_unique<Circle>(c1, r));
+    add(std::make_unique<Circle>(c2, r));
+    add(std::make_unique<Polygon>(_body_vertices(c1, c2, r)));
+}
 
 void StadiumShape::pad(float padding) {
-    std::shared_ptr<Circle> endcap1 = std::dynamic_pointer_cast<Circle>(subshapes_.at(0));
-    std::shared_ptr<Circle> endcap2 = std::dynamic_pointer_cast<Circle>(subshapes_.at(1));
-    std::shared_ptr<Polygon> body = std::dynamic_pointer_cast<Polygon>(subshapes_.at(2));
+    auto* endcap1 = dynamic_cast<Circle*>(subshapes_.at(0).get());
+    auto* endcap2 = dynamic_cast<Circle*>(subshapes_.at(1).get());
+    auto* body = dynamic_cast<Polygon*>(subshapes_.at(2).get());
     assert(endcap1 != nullptr && endcap2 != nullptr && body != nullptr);
 
     // Use the setters to widen the radii.

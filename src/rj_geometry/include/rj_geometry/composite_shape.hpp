@@ -3,6 +3,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "point.hpp"
@@ -24,53 +25,34 @@ public:
      */
     CompositeShape() = default;
     /**
-     * Initialize a composite shape from a list of subshapes.
-     *
-     * @param shapes: the subshapes to store
-     *
-     * @note null subshapes are ignored; an empty list gives an empty composite shape
-     */
-    CompositeShape(const std::vector<std::shared_ptr<Shape>>& shapes) {
-        for (const auto& shape : shapes) {
-            add(shape);
-        }
-    }
-    /**
      * Initialize a composite shape containing a single subshape.
      *
-     * @param shape: the subshape to store
+     * @param shape: the subshape to take ownership of
+     *
+     * @note if shape is null, it is ignored
      */
-    CompositeShape(const std::shared_ptr<Shape>& shape) {
-        subshapes_.push_back(shape);
-    }
-
-    /**
-     * Destroy this composite shape and clear its subshapes.
-     */
-    ~CompositeShape() override { clear(); }
+    CompositeShape(std::unique_ptr<Shape> shape) { add(std::move(shape)); }
 
     // --- Getters ---
 
-    const std::vector<std::shared_ptr<Shape>>& subshapes() const { return subshapes_; }
+    const std::vector<std::unique_ptr<Shape>>& subshapes() const { return subshapes_; }
     bool empty() { return subshapes_.empty(); }
     unsigned int size() const { return subshapes_.size(); }
 
     // --- Setters ---
 
     /**
-     * Add a subshape.
+     * Add a subshape, taking ownership of it.
      *
-     * @param shape: the subshape to store
+     * @param shape: the subshape to take ownership of
      *
      * @note if shape is null, it is ignored
      */
-    void add(const std::shared_ptr<Shape>& shape);
+    void add(std::unique_ptr<Shape> shape);
     /**
-     * Add comp_shape's subshapes to this composite shape.
+     * Add copies of comp_shape's subshapes to this composite shape.
      *
-     * @param comp_shape: the composite shape whose subshapes are added
-     *
-     * @note subshape pointers are shared, not cloned; null subshapes are ignored
+     * @param comp_shape: the composite shape whose subshapes are copied in
      */
     void add(const CompositeShape& comp_shape);
     /**
@@ -80,8 +62,8 @@ public:
 
     // --- Operators ---
 
-    std::shared_ptr<Shape> operator[](unsigned int index) { return subshapes_[index]; }
-    std::shared_ptr<const Shape> operator[](unsigned int index) const { return subshapes_[index]; }
+    Shape& operator[](unsigned int index) { return *subshapes_[index]; }
+    const Shape& operator[](unsigned int index) const { return *subshapes_[index]; }
 
     // --- Shape virtuals ---
 
@@ -108,9 +90,9 @@ public:
     // --- Custom utilities ---
 
     // artificially implementing the STL interface
-    using const_iterator = std::vector<std::shared_ptr<Shape>>::const_iterator;
-    using iterator = std::vector<std::shared_ptr<Shape>>::iterator;
-    using value_type = std::shared_ptr<Shape>;
+    using const_iterator = std::vector<std::unique_ptr<Shape>>::const_iterator;
+    using iterator = std::vector<std::unique_ptr<Shape>>::iterator;
+    using value_type = std::unique_ptr<Shape>;
 
     [[nodiscard]] const_iterator begin() const { return subshapes_.begin(); }
     [[nodiscard]] const_iterator end() const { return subshapes_.end(); }
@@ -121,7 +103,7 @@ public:
 protected:
     // --- Hidden parameters ---
 
-    std::vector<std::shared_ptr<Shape>> subshapes_;
+    std::vector<std::unique_ptr<Shape>> subshapes_;
 
     // --- Shape virtuals
 

@@ -10,7 +10,7 @@ CompositeShape* CompositeShape::clone_impl() const { return new CompositeShape(*
 
 CompositeShape::CompositeShape(const CompositeShape& other) : Shape(other) {
     for (const auto& subshape : other.subshapes_) {
-        subshapes_.push_back(std::shared_ptr<Shape>(subshape->clone()));
+        subshapes_.push_back(subshape->clone());
     }
 }
 
@@ -93,15 +93,15 @@ std::vector<Point> CompositeShape::get_segment_intersections(const Segment& seg)
     return points;
 }
 
-void CompositeShape::add(const std::shared_ptr<Shape>& shape) {
+void CompositeShape::add(std::unique_ptr<Shape> shape) {
     if (shape != nullptr) {
-        subshapes_.push_back(shape);
+        subshapes_.push_back(std::move(shape));
     }
 }
 
 void CompositeShape::add(const CompositeShape& comp_shape) {
     for (const auto& shape : comp_shape.subshapes()) {
-        add(shape);
+        add(shape->clone());
     }
 }
 

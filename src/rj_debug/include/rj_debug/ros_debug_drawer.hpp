@@ -76,7 +76,11 @@ public:
 
     void draw_stadium(const rj_geometry::StadiumShape& stadium,
                       const QColor& color = QColor::fromRgb(0, 0, 0, 0)) {
-        this->draw_shapes(stadium.subshapes(), color);
+        std::vector<std::shared_ptr<rj_geometry::Shape>> parts;
+        for (const auto& subshape : stadium.subshapes()) {
+            parts.push_back(subshape->clone());
+        }
+        this->draw_shapes(parts, color);
     }
 
     void draw_segment(const rj_geometry::Segment& segment,

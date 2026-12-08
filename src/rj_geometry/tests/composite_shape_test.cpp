@@ -27,12 +27,14 @@ bool contains_near(const std::vector<Point>& points, const Point& expected) {
 // (5..6, -6..-5), and a unit rect at (-5..-4, -5..-4).
 class CompositeShapeTest : public ::testing::Test {
 protected:
-    CompositeShape cs{{
-        std::make_shared<Circle>(Point(0, 0), 1),
-        std::make_shared<Polygon>(
-            std::vector<Point>{Point(5, -5), Point(6, -5), Point(6, -6), Point(5, -6)}),
-        std::make_shared<Rect>(Point(-5, -5), Point(-4, -4)),
-    }};
+    CompositeShapeTest() {
+        cs.add(std::make_unique<Circle>(Point(0, 0), 1));
+        cs.add(std::make_unique<Polygon>(
+            std::vector<Point>{Point(5, -5), Point(6, -5), Point(6, -6), Point(5, -6)}));
+        cs.add(std::make_unique<Rect>(Point(-5, -5), Point(-4, -4)));
+    }
+
+    CompositeShape cs;
 };
 
 }  // namespace
@@ -99,8 +101,8 @@ TEST(CompositeShape, Empty) {
 }
 
 TEST(CompositeShape, IgnoresNullSubshape) {
-    CompositeShape cs(std::vector<std::shared_ptr<Shape>>{nullptr});
+    CompositeShape cs(std::unique_ptr<Shape>{});
     EXPECT_EQ(cs.size(), 0u);
-    cs.add(std::shared_ptr<Shape>{});
+    cs.add(std::unique_ptr<Shape>{});
     EXPECT_EQ(cs.size(), 0u);
 }

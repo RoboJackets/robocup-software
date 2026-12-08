@@ -48,7 +48,7 @@ public:
                   const QString& layer = QString());
 
     /** @ingroup drawing_functions */
-    void draw_shape(const std::shared_ptr<rj_geometry::Shape>& obs, const QColor& qw = Qt::black,
+    void draw_shape(const rj_geometry::Shape& obs, const QColor& qw = Qt::black,
                     const QString& layer = QString());
 
     /** @ingroup drawing_functions */
