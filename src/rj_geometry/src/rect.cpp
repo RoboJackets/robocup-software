@@ -122,8 +122,7 @@ std::vector<Point> Rect::get_segment_intersections(const Segment& seg) const {
     // tested with Segment::intersection_points, which returns one point for a
     // crossing and both endpoints of a collinear overlap. A corner belongs to
     // two edges, so append_unique keeps a single copy when both edges report it.
-    const Point corners[4] = {Point(minx(), miny()), Point(minx(), maxy()), Point(maxx(), maxy()),
-                              Point(maxx(), miny())};
+    const std::array<Point, 4> corners = vertices();
 
     std::vector<Point> points;
     for (int i = 0; i < 4; ++i) {

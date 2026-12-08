@@ -74,12 +74,7 @@ void DebugDrawer::draw_shape(const rj_geometry::Shape& obs, const QColor& color,
     } else if (poly_obs) {
         draw_polygon(poly_obs->vertices(), color, layer);
     } else if (rect_obs) {
-        std::vector<rj_geometry::Point> points = {
-            rj_geometry::Point{rect_obs->minx(), rect_obs->miny()},
-            rj_geometry::Point{rect_obs->maxx(), rect_obs->miny()},
-            rj_geometry::Point{rect_obs->maxx(), rect_obs->maxy()},
-            rj_geometry::Point{rect_obs->minx(), rect_obs->maxy()}};
-        draw_polygon(points.data(), static_cast<int>(points.size()), color, layer);
+        draw_polygon(rj_geometry::Polygon(*rect_obs), color, layer);
     } else if (comp_obs) {
         for (const auto& subshape : comp_obs->subshapes()) {
             draw_shape(*subshape, color, layer);

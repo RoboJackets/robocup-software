@@ -10,6 +10,7 @@
 #include <rj_geometry_msgs/msg/polygon.hpp>
 
 #include "point.hpp"
+#include "rect.hpp"
 #include "shape.hpp"
 
 namespace rj_geometry {
@@ -35,6 +36,15 @@ public:
      * NOTE: no assertions will be raised for degenerate polygons
      */
     Polygon(std::vector<Point> vertices) : vertices_(std::move(vertices)) {}
+    /**
+     * Initialize a polygon with the same four corners as a rectangle.
+     *
+     * @param rect: the rectangle to convert
+     */
+    explicit Polygon(const Rect& rect) {
+        const auto corners = rect.vertices();
+        vertices_.assign(corners.begin(), corners.end());
+    }
 
     // --- Getters ---
 

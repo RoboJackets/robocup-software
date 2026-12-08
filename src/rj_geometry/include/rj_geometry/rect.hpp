@@ -38,6 +38,10 @@ public:
     // --- Getters ---
 
     std::array<Point, 2> corners() const { return corners_; }
+    std::array<Point, 4> vertices() const {
+        return {Point(minx(), miny()), Point(maxx(), miny()), Point(maxx(), maxy()),
+                Point(minx(), maxy())};
+    }
     float minx() const { return std::min(corners_[0].x(), corners_[1].x()); }
     float miny() const { return std::min(corners_[0].y(), corners_[1].y()); }
     float maxx() const { return std::max(corners_[0].x(), corners_[1].x()); }
