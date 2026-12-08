@@ -18,7 +18,6 @@ class Ray {
 public:
     // --- Constructors ---
 
-    Ray() = default;
     /**
      * Initialize a ray with a given origin and direction.
      *

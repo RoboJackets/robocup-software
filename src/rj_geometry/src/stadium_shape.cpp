@@ -22,14 +22,9 @@ std::vector<Point> _body_vertices(Point c1, Point c2, float r) {
 
 }  // namespace
 
-StadiumShape::StadiumShape(Point c1, Point c2, float r) {
-    std::shared_ptr<Circle> endcap1 = std::make_shared<Circle>(c1, r);
-    std::shared_ptr<Circle> endcap2 = std::make_shared<Circle>(c2, r);
-    std::shared_ptr<Polygon> body = std::make_shared<Polygon>(_body_vertices(c1, c2, r));
-    add(endcap1);
-    add(endcap2);
-    add(body);
-}
+StadiumShape::StadiumShape(Point c1, Point c2, float r)
+    : CompositeShape({std::make_shared<Circle>(c1, r), std::make_shared<Circle>(c2, r),
+                      std::make_shared<Polygon>(_body_vertices(c1, c2, r))}) {}
 
 void StadiumShape::pad(float padding) {
     std::shared_ptr<Circle> endcap1 = std::dynamic_pointer_cast<Circle>(subshapes_.at(0));

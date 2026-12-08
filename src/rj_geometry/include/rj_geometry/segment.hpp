@@ -23,8 +23,6 @@ public:
     /** the Segement consists of two points */
     std::array<Point, 2> pt;
 
-    Segment() {}
-
     Segment(Point p1, Point p2) : pt{p1, p2} {}
 
     Segment& operator+=(const Point& delta) {

@@ -19,8 +19,6 @@ class StadiumShape : public CompositeShape {
 public:
     // --- Constructors ---
 
-    StadiumShape() = default;
-
     StadiumShape(Point c1, Point c2, float r);
 
     // --- Getters ---

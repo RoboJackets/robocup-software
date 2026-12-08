@@ -26,8 +26,6 @@ public:
 
     // --- Constructors ---
 
-    /** Degenerate (single point rect at the origin) constructor */
-    Rect() = default;
     /**
      * Initialize a rectangle given diagonally opposite corners.
      *

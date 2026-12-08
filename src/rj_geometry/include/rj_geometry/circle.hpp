@@ -23,7 +23,6 @@ public:
 
     // --- Constructors ---
 
-    Circle() = default;
     /**
      * Initialize a circle with a given center and radius.
      *
