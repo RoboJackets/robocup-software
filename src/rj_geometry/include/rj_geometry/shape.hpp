@@ -67,15 +67,19 @@ public:
         const Segment& seg) const = 0;
 
     /**
-     * Returns True if a robot at point would collide with this Shape.
+     * Returns True if a robot centered at robot_position would collide with this Shape,
+     * i.e. robot_position is within one kRobotRadius of it.
      */
-    [[nodiscard]] bool hit(const Point& point) const { return near_point(point, kRobotRadius); }
+    [[nodiscard]] bool hit_by_robot(const Point& robot_position) const {
+        return near_point(robot_position, kRobotRadius);
+    }
 
     /**
-     * Returns True if a robot moving along segment would ever collide with this Shape.
+     * Returns True if a robot whose center moves along robot_path would ever collide with
+     * this Shape, i.e. robot_path comes within one kRobotRadius of it.
      */
-    [[nodiscard]] bool hit(const Segment& segment) const {
-        return near_segment(segment, kRobotRadius);
+    [[nodiscard]] bool hit_by_robot_path(const Segment& robot_path) const {
+        return near_segment(robot_path, kRobotRadius);
     }
 
     /**

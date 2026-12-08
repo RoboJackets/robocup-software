@@ -74,7 +74,7 @@ TEST(Planning, path_target_random) {
         // If we start in an obstacle planning will trivially fail. We don't
         // care about this case.
         if (std::any_of(obstacles.begin(), obstacles.end(),
-                        [&](const auto& obstacle) { return obstacle->hit(start.position()); })) {
+                        [&](const auto& obstacle) { return obstacle->hit_by_robot(start.position()); })) {
             continue;
         }
 

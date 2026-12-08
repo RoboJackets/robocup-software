@@ -183,7 +183,7 @@ void Marking::update_danger_scores() {
         double angle_between = 0.0;  // Default to 0 (not dangerous)
         // Check if beyond midfield
 
-        if (field_dimensions_.our_half().near_point(robot.pose.position(), kRobotRadius)) {
+        if (field_dimensions_.our_half().hit_by_robot(robot.pose.position())) {
             const auto& vec_goal_to_center = field_center - goal_loc;
             const auto& vec_goal_to_robot = robot.pose.position() - goal_loc;
 

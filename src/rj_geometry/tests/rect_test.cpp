@@ -12,30 +12,39 @@ static Rect example(Point(0, 0), Point(2, 1));
 static Rect intersect_example(Point(-1, 1), Point(1, 2));
 static Rect null_example(Point(0, 0), Point(0, 0));
 
-TEST(Rect, hit) {
-    // hit() is the rectangle grown by one robot radius, including the boundary.
-    EXPECT_FALSE(example.hit(Point(10, 10)));
-    EXPECT_TRUE(example.hit(Point(0, 0.5)));
-    EXPECT_TRUE(example.hit(Point(0, 0)));
-    EXPECT_TRUE(example.hit(Point(2, 1)));
-    EXPECT_TRUE(example.hit(Point(0, 1)));
-    EXPECT_TRUE(example.hit(Point(2, 0)));
-    EXPECT_TRUE(example.hit(Point(0.5, example.maxy() + kRobotRadius - 0.01)));
-    EXPECT_TRUE(example.hit(Point(1, -0.09)));
-    EXPECT_FALSE(example.hit(Point(1, -0.091)));
+TEST(Rect, hit_by_robot) {
+    // hit_by_robot() is the rectangle grown by one robot radius, including the boundary.
+    EXPECT_FALSE(example.hit_by_robot(Point(10, 10)));
+    EXPECT_TRUE(example.hit_by_robot(Point(0, 0.5)));
+    EXPECT_TRUE(example.hit_by_robot(Point(0, 0)));
+    EXPECT_TRUE(example.hit_by_robot(Point(2, 1)));
+    EXPECT_TRUE(example.hit_by_robot(Point(0, 1)));
+    EXPECT_TRUE(example.hit_by_robot(Point(2, 0)));
+    EXPECT_TRUE(example.hit_by_robot(Point(0.5, example.maxy() + kRobotRadius - 0.01)));
+    EXPECT_TRUE(example.hit_by_robot(Point(1, -0.09)));
+    EXPECT_FALSE(example.hit_by_robot(Point(1, -0.091)));
 
-    // hit() is near_point with one robot radius of clearance.
+    // hit_by_robot() is near_point with one robot radius of clearance.
     EXPECT_TRUE(example.near_point(Point(0.5, example.maxy() + kRobotRadius - 0.01), kRobotRadius));
     EXPECT_TRUE(example.near_point(Point(1, -0.09), kRobotRadius));
     EXPECT_FALSE(example.near_point(Point(1, -0.091), kRobotRadius));
 
     // degenerate case
-    EXPECT_TRUE(null_example.hit(Point(0, 0)));
-    EXPECT_TRUE(null_example.hit(Point(0, 0.09)));
-    EXPECT_FALSE(null_example.hit(Point(0, 0.091)));
-    EXPECT_FALSE(null_example.hit(Point(1, 1)));
+    EXPECT_TRUE(null_example.hit_by_robot(Point(0, 0)));
+    EXPECT_TRUE(null_example.hit_by_robot(Point(0, 0.09)));
+    EXPECT_FALSE(null_example.hit_by_robot(Point(0, 0.091)));
+    EXPECT_FALSE(null_example.hit_by_robot(Point(1, 1)));
     EXPECT_TRUE(null_example.near_point(Point(0, 0.09), kRobotRadius));
     EXPECT_FALSE(null_example.near_point(Point(0, 0.091), kRobotRadius));
+}
+
+TEST(Rect, hit_by_robot_path) {
+    // A path running parallel to the bottom edge, one robot radius away, grazes it.
+    EXPECT_TRUE(example.hit_by_robot_path(Segment(Point(-1, -0.09), Point(3, -0.09))));
+    EXPECT_FALSE(example.hit_by_robot_path(Segment(Point(-1, -0.091), Point(3, -0.091))));
+    // Crossing the rect is a hit; a path well clear of it is not.
+    EXPECT_TRUE(example.hit_by_robot_path(Segment(Point(-1, 0.5), Point(3, 0.5))));
+    EXPECT_FALSE(example.hit_by_robot_path(Segment(Point(-1, 5), Point(3, 5))));
 }
 
 TEST(Rect, near_point) {
