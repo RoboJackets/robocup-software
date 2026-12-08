@@ -16,7 +16,7 @@ Define the package's purpose and fixed architectural classification before work 
 | Field | Details |
 | --- | --- |
 | **Plain-language purpose** | The stack's eyes: receives the robot and ball positions that SSL-Vision (or the ER-Force simulator) broadcasts over the network and turns them into ROS messages for the rest of the stack |
-| **Current responsibilities** | Joining the SSL-Vision multicast group; parsing `SSL_WrapperPacket`s; dropping detections outside the enabled field halves (`use_our_half` / `use_their_half`); converting vision timestamps to our clock; publishing `DetectionFrame`s on `/vision_receiver/detection_frame`; sending field geometry from vision to the config server when it changes |
+| **Current responsibilities** | Joining the SSL-Vision multicast group; parsing `SSL_WrapperPacket`s; dropping detections outside the enabled field halves (`use_our_half` / `use_their_half`); converting vision timestamps to our clock; publishing `DetectionFrame`s on `/vision_receiver/detection_frame`; sending field geometry from vision to the config server on every geometry packet |
 | **Out of scope** | Filtering, tracking or predicting robots and the ball (rj_vision_filter); storing or serving field dimensions and game settings (rj_config_server); receiving referee packets (rj_referee) |
 
 ## 2. Dependency Rules
