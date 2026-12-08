@@ -24,6 +24,18 @@ public:
      */
     CompositeShape() = default;
     /**
+     * Initialize a composite shape from a list of subshapes.
+     *
+     * @param shapes: the subshapes to store
+     *
+     * @note null subshapes are ignored; an empty list gives an empty composite shape
+     */
+    CompositeShape(const std::vector<std::shared_ptr<Shape>>& shapes) {
+        for (const auto& shape : shapes) {
+            add(shape);
+        }
+    }
+    /**
      * Initialize a composite shape containing a single subshape.
      *
      * @param shape: the subshape to store

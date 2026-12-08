@@ -256,7 +256,7 @@ struct TypeAdapter<std::vector<std::shared_ptr<rj_geometry::Shape>>,
         std::transform(
             source.rectangles.begin(), source.rectangles.end(), std::back_inserter(destination),
             [](const auto& rect) {
-                rj_geometry::Rect converted;
+                rj_geometry::Rect converted({}, {});
                 rclcpp::TypeAdapter<rj_geometry::Rect,
                                     rj_geometry_msgs::msg::Rect>::convert_to_custom(rect,
                                                                                     converted);

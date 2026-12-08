@@ -179,9 +179,7 @@ struct FieldDimensions {
           field_x_right_coord_(width / 2),
           field_x_left_coord_(-width / 2),
           floor_border_width_(width + 2 * border),
-          floor_border_length_(length + 2 * border) {
-        update_geometry();
-    }
+          floor_border_length_(length + 2 * border) {}
 
     /**
      * Returns a FieldDimensions struct but with the field size changed by a scalar factor.
@@ -217,98 +215,6 @@ struct FieldDimensions {
 
     bool operator!=(const FieldDimensions& a) const { return !(*this == a); }
 
-    /**
-     * Updates the basic geometric values and structs in this struct.
-     */
-    void update_geometry() {
-        our_penalty_area_coordinates_ =
-            rj_geometry::Rect(rj_geometry::Point(penalty_x_left_coord_, penalty_short_dist_),
-                              rj_geometry::Point(penalty_x_right_coord_, 0.0));
-        their_penalty_area_coordinates_ = rj_geometry::Rect(
-            rj_geometry::Point(penalty_x_left_coord_, length_),
-            rj_geometry::Point(penalty_x_right_coord_, (length_ - penalty_short_dist_)));
-        field_coords_ = rj_geometry::Rect(rj_geometry::Point(field_x_left_coord_, length_),
-                                          rj_geometry::Point(field_x_right_coord_, 0.0));
-
-        our_goal_loc_ = rj_geometry::Point(0.0, 0.0);
-        center_field_loc_ = rj_geometry::Point(0.0, length_ / 2);
-        their_goal_loc_ = rj_geometry::Point(0.0, length_);
-
-        our_left_goal_post_coordinate_ = rj_geometry::Point(-goal_width_ / 2, 0.0);
-        our_right_goal_post_coordinate_ = rj_geometry::Point(goal_width_ / 2, 0.0);
-        their_left_goal_post_coordinate_ = rj_geometry::Point(-goal_width_ / 2, length_);
-        their_right_goal_post_coordinate_ = rj_geometry::Point(goal_width_ / 2, length_);
-
-        our_goal_area_ =
-            rj_geometry::Rect(our_left_goal_post_coordinate_,
-                              our_right_goal_post_coordinate_ - rj_geometry::Point(0, goal_depth_));
-        their_goal_area_ = rj_geometry::Rect(
-            their_left_goal_post_coordinate_,
-            their_right_goal_post_coordinate_ + rj_geometry::Point(0, goal_depth_));
-
-        our_left_corner_ = rj_geometry::Point(field_x_left_coord_, 0.0);
-        our_right_corner_ = rj_geometry::Point(field_x_right_coord_, 0.0);
-        their_left_corner_ = rj_geometry::Point(field_x_left_coord_, length_);
-        their_right_corner_ = rj_geometry::Point(field_x_right_coord_, length_);
-
-        center_point_ = rj_geometry::Point(0.0, length_ / 2.0);
-
-        our_defense_area_ = rj_geometry::Rect(
-            rj_geometry::Point(penalty_long_dist_ / 2 + line_width_ + 0.25, penalty_short_dist_),
-            rj_geometry::Point(-penalty_long_dist_ / 2 - line_width_ - 0.25, -border_));
-
-        their_defense_area_ = rj_geometry::Rect(
-            rj_geometry::Point(-penalty_long_dist_ / 2 - line_width_ - 0.25, length_ + border_),
-            rj_geometry::Point(penalty_long_dist_ / 2 + line_width_ + 0.25,
-                               length_ - penalty_short_dist_));
-
-        their_goal_segment_ = rj_geometry::Segment(rj_geometry::Point(goal_width_ / 2.0, length_),
-                                                   rj_geometry::Point(-goal_width_ / 2.0, length_));
-        our_goal_segment_ = rj_geometry::Segment(rj_geometry::Point(goal_width_ / 2.0, 0),
-                                                 rj_geometry::Point(-goal_width_ / 2.0, 0));
-
-        their_half_ = rj_geometry::Rect(rj_geometry::Point(-width_ / 2, length_),
-                                        rj_geometry::Point(width_ / 2, length_ / 2));
-        our_half_ = rj_geometry::Rect(rj_geometry::Point(-width_ / 2, 0),
-                                      rj_geometry::Point(width_ / 2, length_ / 2));
-
-        field_rect_ = rj_geometry::Rect(rj_geometry::Point(-width_ / 2.0, 0),
-                                        rj_geometry::Point(width_ / 2.0, length_));
-
-        field_borders_ = {rj_geometry::Segment(rj_geometry::Point(-width_ / 2.0, 0),
-                                               rj_geometry::Point(-width_ / 2.0, length_)),
-                          rj_geometry::Segment(rj_geometry::Point(-width_ / 2.0, length_),
-                                               rj_geometry::Point(width_ / 2.0, length_)),
-                          rj_geometry::Segment(rj_geometry::Point(width_ / 2.0, length_),
-                                               rj_geometry::Point(width_ / 2.0, 0)),
-                          rj_geometry::Segment(rj_geometry::Point(width_ / 2.0, 0),
-                                               rj_geometry::Point(-width_ / 2.0, 0))};
-
-        float physical_goal_board_width = 0.1f;
-        our_goal_walls_ = {
-            std::make_shared<rj_geometry::Rect>(
-                rj_geometry::Point{goal_width_ / 2, -goal_depth_},
-                rj_geometry::Point{-goal_width_ / 2, -goal_depth_ - physical_goal_board_width}),
-            std::make_shared<rj_geometry::Rect>(
-                rj_geometry::Point{goal_width_ / 2, -goal_depth_},
-                rj_geometry::Point{goal_width_ / 2 + physical_goal_board_width, 0.0}),
-            std::make_shared<rj_geometry::Rect>(
-                rj_geometry::Point{-goal_width_ / 2, -goal_depth_},
-                rj_geometry::Point{-goal_width_ / 2 - physical_goal_board_width, 0.0})};
-
-        their_goal_walls_ = {
-            std::make_shared<rj_geometry::Rect>(
-                rj_geometry::Point{goal_width_ / 2, length_ + goal_depth_},
-                rj_geometry::Point{-goal_width_ / 2,
-                                   length_ + goal_depth_ + physical_goal_board_width}),
-            std::make_shared<rj_geometry::Rect>(
-                rj_geometry::Point{goal_width_ / 2, length_ + goal_depth_},
-                rj_geometry::Point{goal_width_ / 2 + physical_goal_board_width, length_}),
-            std::make_shared<rj_geometry::Rect>(
-                rj_geometry::Point{-goal_width_ / 2, length_ + goal_depth_},
-                rj_geometry::Point{-goal_width_ / 2 - physical_goal_board_width, length_})};
-    }
-
 private:
     float length_;
     float width_;
@@ -332,37 +238,84 @@ private:
     float floor_border_width_;
     float floor_border_length_;
 
-    rj_geometry::Point our_goal_loc_;
-    rj_geometry::Point center_field_loc_;
-    rj_geometry::Point their_goal_loc_;
+    // The geometry below is derived from the dimensions above. Each member may
+    // only use members declared before it.
+    static constexpr float kPhysicalGoalBoardWidth = 0.1f;
 
-    rj_geometry::Rect our_penalty_area_coordinates_;
-    rj_geometry::Rect their_penalty_area_coordinates_;
-    rj_geometry::Rect our_goal_area_;
-    rj_geometry::Rect their_goal_area_;
-    rj_geometry::Point our_left_goal_post_coordinate_;
-    rj_geometry::Point our_right_goal_post_coordinate_;
-    rj_geometry::Point their_left_goal_post_coordinate_;
-    rj_geometry::Point their_right_goal_post_coordinate_;
+    rj_geometry::Point our_goal_loc_{0.0, 0.0};
+    rj_geometry::Point center_field_loc_{0.0, length_ / 2};
+    rj_geometry::Point their_goal_loc_{0.0, length_};
 
-    rj_geometry::Point our_left_corner_;
-    rj_geometry::Point our_right_corner_;
-    rj_geometry::Point their_left_corner_;
-    rj_geometry::Point their_right_corner_;
-    rj_geometry::Rect field_coords_;
+    rj_geometry::Rect our_penalty_area_coordinates_{
+        rj_geometry::Point(penalty_x_left_coord_, penalty_short_dist_),
+        rj_geometry::Point(penalty_x_right_coord_, 0.0)};
+    rj_geometry::Rect their_penalty_area_coordinates_{
+        rj_geometry::Point(penalty_x_left_coord_, length_),
+        rj_geometry::Point(penalty_x_right_coord_, (length_ - penalty_short_dist_))};
+    rj_geometry::Rect our_goal_area_{rj_geometry::Point(-goal_width_ / 2, 0.0),
+                                     rj_geometry::Point(goal_width_ / 2, -goal_depth_)};
+    rj_geometry::Rect their_goal_area_{rj_geometry::Point(-goal_width_ / 2, length_),
+                                       rj_geometry::Point(goal_width_ / 2, length_ + goal_depth_)};
+    rj_geometry::Point our_left_goal_post_coordinate_{-goal_width_ / 2, 0.0};
+    rj_geometry::Point our_right_goal_post_coordinate_{goal_width_ / 2, 0.0};
+    rj_geometry::Point their_left_goal_post_coordinate_{-goal_width_ / 2, length_};
+    rj_geometry::Point their_right_goal_post_coordinate_{goal_width_ / 2, length_};
 
-    rj_geometry::Point center_point_;
-    rj_geometry::Rect our_defense_area_;
-    rj_geometry::Rect their_defense_area_;
-    rj_geometry::Segment our_goal_segment_;
-    rj_geometry::Segment their_goal_segment_;
-    rj_geometry::Rect our_half_;
-    rj_geometry::Rect their_half_;
-    rj_geometry::Rect field_rect_;
-    std::array<std::shared_ptr<rj_geometry::Shape>, 3> our_goal_walls_;
-    std::array<std::shared_ptr<rj_geometry::Shape>, 3> their_goal_walls_;
+    rj_geometry::Point our_left_corner_{field_x_left_coord_, 0.0};
+    rj_geometry::Point our_right_corner_{field_x_right_coord_, 0.0};
+    rj_geometry::Point their_left_corner_{field_x_left_coord_, length_};
+    rj_geometry::Point their_right_corner_{field_x_right_coord_, length_};
+    rj_geometry::Rect field_coords_{rj_geometry::Point(field_x_left_coord_, length_),
+                                    rj_geometry::Point(field_x_right_coord_, 0.0)};
 
-    std::vector<rj_geometry::Segment> field_borders_;
+    rj_geometry::Point center_point_{0.0, length_ / 2.0};
+    rj_geometry::Rect our_defense_area_{
+        rj_geometry::Point(penalty_long_dist_ / 2 + line_width_ + 0.25, penalty_short_dist_),
+        rj_geometry::Point(-penalty_long_dist_ / 2 - line_width_ - 0.25, -border_)};
+    rj_geometry::Rect their_defense_area_{
+        rj_geometry::Point(-penalty_long_dist_ / 2 - line_width_ - 0.25, length_ + border_),
+        rj_geometry::Point(penalty_long_dist_ / 2 + line_width_ + 0.25,
+                           length_ - penalty_short_dist_)};
+    rj_geometry::Segment our_goal_segment_{rj_geometry::Point(goal_width_ / 2.0, 0),
+                                           rj_geometry::Point(-goal_width_ / 2.0, 0)};
+    rj_geometry::Segment their_goal_segment_{rj_geometry::Point(goal_width_ / 2.0, length_),
+                                             rj_geometry::Point(-goal_width_ / 2.0, length_)};
+    rj_geometry::Rect our_half_{rj_geometry::Point(-width_ / 2, 0),
+                                rj_geometry::Point(width_ / 2, length_ / 2)};
+    rj_geometry::Rect their_half_{rj_geometry::Point(-width_ / 2, length_),
+                                  rj_geometry::Point(width_ / 2, length_ / 2)};
+    rj_geometry::Rect field_rect_{rj_geometry::Point(-width_ / 2.0, 0),
+                                  rj_geometry::Point(width_ / 2.0, length_)};
+    std::array<std::shared_ptr<rj_geometry::Shape>, 3> our_goal_walls_{
+        std::make_shared<rj_geometry::Rect>(
+            rj_geometry::Point{goal_width_ / 2, -goal_depth_},
+            rj_geometry::Point{-goal_width_ / 2, -goal_depth_ - kPhysicalGoalBoardWidth}),
+        std::make_shared<rj_geometry::Rect>(
+            rj_geometry::Point{goal_width_ / 2, -goal_depth_},
+            rj_geometry::Point{goal_width_ / 2 + kPhysicalGoalBoardWidth, 0.0}),
+        std::make_shared<rj_geometry::Rect>(
+            rj_geometry::Point{-goal_width_ / 2, -goal_depth_},
+            rj_geometry::Point{-goal_width_ / 2 - kPhysicalGoalBoardWidth, 0.0})};
+    std::array<std::shared_ptr<rj_geometry::Shape>, 3> their_goal_walls_{
+        std::make_shared<rj_geometry::Rect>(
+            rj_geometry::Point{goal_width_ / 2, length_ + goal_depth_},
+            rj_geometry::Point{-goal_width_ / 2, length_ + goal_depth_ + kPhysicalGoalBoardWidth}),
+        std::make_shared<rj_geometry::Rect>(
+            rj_geometry::Point{goal_width_ / 2, length_ + goal_depth_},
+            rj_geometry::Point{goal_width_ / 2 + kPhysicalGoalBoardWidth, length_}),
+        std::make_shared<rj_geometry::Rect>(
+            rj_geometry::Point{-goal_width_ / 2, length_ + goal_depth_},
+            rj_geometry::Point{-goal_width_ / 2 - kPhysicalGoalBoardWidth, length_})};
+
+    std::vector<rj_geometry::Segment> field_borders_{
+        rj_geometry::Segment(rj_geometry::Point(-width_ / 2.0, 0),
+                             rj_geometry::Point(-width_ / 2.0, length_)),
+        rj_geometry::Segment(rj_geometry::Point(-width_ / 2.0, length_),
+                             rj_geometry::Point(width_ / 2.0, length_)),
+        rj_geometry::Segment(rj_geometry::Point(width_ / 2.0, length_),
+                             rj_geometry::Point(width_ / 2.0, 0)),
+        rj_geometry::Segment(rj_geometry::Point(width_ / 2.0, 0),
+                             rj_geometry::Point(-width_ / 2.0, 0))};
 };
 
 namespace rclcpp {

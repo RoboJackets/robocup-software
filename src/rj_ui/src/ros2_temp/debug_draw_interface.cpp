@@ -31,7 +31,7 @@ void DebugDrawInterface::run() {
                                                   QString::fromStdString(layer));
         }
         for (const auto& segment : debug_draw->segments) {
-            rj_geometry::Segment segment_shape;
+            rj_geometry::Segment segment_shape({}, {});
             rclcpp::TypeAdapter<rj_geometry::Segment,
                                 rj_geometry_msgs::msg::Segment>::convert_to_custom(segment.segment,
                                                                                    segment_shape);
