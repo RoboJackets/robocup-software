@@ -167,8 +167,8 @@ MainWindow::MainWindow(Processor* processor, bool has_external_ref, QWidget* par
 
     _quick_commands_srv = _node->create_client<rj_referee_msgs::srv::QuickCommands>(
         referee::topics::kQuickCommandsSrv);
-    _set_game_settings = _node->create_client<rj_referee_msgs::srv::SetGameSettings>(
-        referee::topics::kGameSettingsSrv);
+    game_settings_pub_ = _node->create_publisher<GameSettings::Msg>(
+        referee::topics::kGameSettingsTopic, rclcpp::QoS(1).transient_local());
 
     // Publishers to signal when a manual position override is occurring
     for (int i = 0; i < 16; ++i) {
@@ -221,7 +221,6 @@ void MainWindow::initialize() {
         on_actionDefendMinusX_triggered();
         _ui.actionDefendMinusX->setChecked(true);
     }
-
 }
 
 void MainWindow::addLayer(int i, const QString& name, bool checked) {
@@ -466,20 +465,8 @@ void MainWindow::updateViews() {
     }
 
     if (!_game_settings_valid) {
-        auto game_settings_request =
-            std::make_shared<rj_referee_msgs::srv::SetGameSettings::Request>();
-        game_settings_request->game_settings = _game_settings;
+        game_settings_pub_->publish(_game_settings);
         _game_settings_valid = true;
-
-        // If the request fails, we want to resend it, so mark game settings as invalid.
-        _set_game_settings->async_send_request(
-            game_settings_request,
-            [this](rclcpp::Client<rj_referee_msgs::srv::SetGameSettings>::SharedFuture
-                       result) {  // NOLINT
-                if (!result.get()) {
-                    _game_settings_valid = false;
-                }
-            });
     }
 
     // We restart this timer repeatedly instead of using a single shot timer in

@@ -28,8 +28,8 @@
 #include <rj_common/game_state.hpp>
 #include <rj_common/qt_utils.hpp>
 #include <rj_common/topic_names.hpp>
+#include <rj_referee_msgs/msg/game_settings.hpp>
 #include <rj_referee_msgs/srv/quick_commands.hpp>
-#include <rj_referee_msgs/srv/set_game_settings.hpp>
 #include <rj_strategy/agent/position/overriding_positions.hpp>
 #include <rj_ui_msgs/msg/override_position.hpp>
 #include <std_msgs/msg/string.hpp>
@@ -250,7 +250,7 @@ private:
 
     rclcpp::Node::SharedPtr _node;
     rclcpp::Client<rj_referee_msgs::srv::QuickCommands>::SharedPtr _quick_commands_srv;
-    rclcpp::Client<rj_referee_msgs::srv::SetGameSettings>::SharedPtr _set_game_settings;
+    rclcpp::Publisher<GameSettings::Msg>::SharedPtr game_settings_pub_;
     std::vector<rclcpp::Publisher<rj_ui_msgs::msg::OverridePosition>::SharedPtr>
         override_play_pubs_{};
     rclcpp::executors::SingleThreadedExecutor _executor;
