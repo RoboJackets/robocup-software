@@ -10,8 +10,7 @@
 #include <rj_msgs/msg/manipulator_setpoint.hpp>
 #include <rj_msgs/msg/motion_setpoint.hpp>
 #include <sensor_msgs/msg/joy.hpp>
-
-#include "rj_joystick/manual_control.hpp"
+#include <rj_geometry/point.hpp>
 
 namespace joystick {
 
