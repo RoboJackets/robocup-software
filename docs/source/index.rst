@@ -31,6 +31,7 @@ adblocker to support their free documentation hosting.
    contributing.rst
    faq.rst
    fieldcomp_operation.rst
+   manual_control.rst
    meta_docs.rst
 
 .. note::
