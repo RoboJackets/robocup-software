@@ -14,22 +14,23 @@
 #include <rclcpp_action/rclcpp_action.hpp>
 #include <spdlog/spdlog.h>
 
-#include <rj_common/context.hpp>
-#include <rj_common/debug_drawer.hpp>
-#include <rj_common/node.hpp>
-#include <rj_common/topic_names.hpp>
-#include <rj_common/ui_frame.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_geometry/pose.hpp>
 #include <rj_geometry/transform_matrix.hpp>
 #include <rj_geometry/util.hpp>
-#include <rj_msgs/msg/world_state.hpp>
 #include <rj_referee/external_referee.hpp>
+#include <rj_ros_common/topic_names.hpp>
+#include <rj_vision_filter/world_state.hpp>
+#include <rj_vision_msgs/msg/world_state.hpp>
 
+#include "rj_ui/context.hpp"
+#include "rj_ui/debug_drawer.hpp"
+#include "rj_ui/node.hpp"
 #include "rj_ui/ros2_temp/autonomy_interface.hpp"
 #include "rj_ui/ros2_temp/debug_draw_interface.hpp"
 #include "rj_ui/ros2_temp/referee_sub.hpp"
 #include "rj_ui/ros2_temp/soccer_config_client.hpp"
+#include "rj_ui/ui_frame.hpp"
 
 class Joystick;
 struct JoystickControlValues;
@@ -91,8 +92,6 @@ public:
      */
     void stop_robots();
 
-    void set_field_dimensions(const FieldDimensions& dims);
-
     bool is_initialized() const;
 
     Context* context() { return &context_; }
@@ -135,10 +134,10 @@ private:
     std::shared_ptr<rclcpp::executors::SingleThreadedExecutor> ros_executor_;
 
     // ROS2 temporary modules
-    using WorldStateMsg = rj_msgs::msg::WorldState;
+    using WorldStateMsg = rj_vision_msgs::msg::WorldState;
 
     rclcpp::Node::SharedPtr world_state_node_;
-    rclcpp::Subscription<rj_msgs::msg::WorldState>::SharedPtr world_state_sub_;
+    rclcpp::Subscription<rj_vision_msgs::msg::WorldState>::SharedPtr world_state_sub_;
     RJ::Time last_vision_time_;
 
     std::unique_ptr<ros2_temp::SoccerConfigClient> config_client_;

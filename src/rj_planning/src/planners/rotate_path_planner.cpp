@@ -1,5 +1,7 @@
 #include "rj_planning/planners/rotate_path_planner.hpp"
 
+#include <rj_geometry/util.hpp>
+
 namespace planning {
 using namespace rj_geometry;
 
@@ -47,7 +49,7 @@ Trajectory RotatePathPlanner::pivot(const PlanRequest& request) {
         request.world_state->get_robot(true, static_cast<int>(request.shell_id)).pose.heading();
 
     double target_angle = pivot_point.angle_to(pivot_target);
-    double angle_change = fix_angle_radians(target_angle - start_angle);
+    double angle_change = wrap_angle_radians(target_angle - start_angle);
 
     cached_angle_change_ = angle_change;
 

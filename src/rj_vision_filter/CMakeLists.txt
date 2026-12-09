@@ -11,8 +11,9 @@ find_package(ament_cmake REQUIRED)
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
 find_package(rj_geometry REQUIRED)
-find_package(rj_common REQUIRED)
-find_package(rj_msgs REQUIRED)
+find_package(rj_referee_msgs REQUIRED)
+find_package(rj_vision_msgs REQUIRED)
+find_package(rj_motion_primitives REQUIRED)
 find_package(Boost REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(eigen3_cmake_module REQUIRED)
@@ -20,11 +21,14 @@ find_package(rclcpp REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(rj_config_client REQUIRED)
+find_package(rj_ros_common REQUIRED)
+find_package(rj_time REQUIRED)
 
 set(RJ_VISION_FILTER_DEPS
   rj_geometry
-  rj_common
-  rj_msgs
+  rj_referee_msgs
+  rj_vision_msgs
+  rj_motion_primitives
   Boost
   Eigen3
   eigen3_cmake_module
@@ -32,6 +36,8 @@ set(RJ_VISION_FILTER_DEPS
   spdlog
   rclcpp_components
   rj_config_client
+  rj_ros_common
+  rj_time
 )
 
 add_executable(${PROJECT_NAME}_node
@@ -57,6 +63,7 @@ add_library(${PROJECT_NAME} SHARED
   src/robot/kalman_robot.cpp
   src/robot/world_robot.cpp
   src/vision_filter.cpp
+  src/world_state.cpp
 )
 set_target_properties(${PROJECT_NAME} PROPERTIES UNITY_BUILD ON)
 
@@ -115,6 +122,7 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
 
   set(RJ_VISION_FILTER_TESTS
+    ball_test
     ball_bounce_test
     camera_ball_test
     camera_robot_test
@@ -132,5 +140,6 @@ if(BUILD_TESTING)
   endforeach()
 endif()
 
+ament_export_dependencies(${RJ_VISION_FILTER_DEPS})
 ament_export_targets(${PROJECT_NAME})
 ament_package()

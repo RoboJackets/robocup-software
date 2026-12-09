@@ -16,27 +16,34 @@ find_package(spdlog REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(Boost REQUIRED)
-find_package(rj_common REQUIRED)
-find_package(rj_msgs REQUIRED)
+find_package(rj_control_msgs REQUIRED)
+find_package(rj_radio_msgs REQUIRED)
+find_package(rj_referee_msgs REQUIRED)
+find_package(rj_ui_msgs REQUIRED)
+find_package(rj_motion_primitives REQUIRED)
 find_package(rj_protos REQUIRED)
-find_package(rj_strategy REQUIRED)
+find_package(rj_ros_common REQUIRED)
 find_package(rj_geometry REQUIRED)
-find_package(rj_planning REQUIRED)
+find_package(rj_time REQUIRED)
 
 set(RJ_RADIO_DEPS
   spdlog
   rclcpp
   rclcpp_components
   Boost
-  rj_common
-  rj_msgs
+  rj_control_msgs
+  rj_radio_msgs
+  rj_referee_msgs
+  rj_ui_msgs
+  rj_motion_primitives
   rj_protos
-  rj_strategy
+  rj_ros_common
   rj_geometry
-  rj_planning
+  rj_time
 )
 
 add_library(${PROJECT_NAME} SHARED
+  src/packet_convert.cpp
   src/radio.cpp
 )
 set_target_properties(${PROJECT_NAME} PROPERTIES UNITY_BUILD ON)
@@ -71,9 +78,11 @@ install(
 
 install(
   TARGETS ${PROJECT_NAME}
-  LIBRARY DESTINATION lib
+  EXPORT ${PROJECT_NAME}
   ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
+  INCLUDES DESTINATION include
 )
 
 install(
@@ -81,4 +90,6 @@ install(
   DESTINATION lib/${PROJECT_NAME}
 )
 
+ament_export_dependencies(${RJ_RADIO_DEPS})
+ament_export_targets(${PROJECT_NAME})
 ament_package()

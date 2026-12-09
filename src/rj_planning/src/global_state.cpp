@@ -24,9 +24,9 @@ GlobalState::GlobalState(rclcpp::Node* node) {
             auto lock = std::lock_guard(last_game_settings_mutex_);
             last_game_settings_ = game_settings;
         });
-    goalie_sub_ = node->create_subscription<rj_msgs::msg::Goalie>(
+    goalie_sub_ = node->create_subscription<rj_referee_msgs::msg::GoalieID>(
         referee::topics::kGoalieTopic, rclcpp::QoS(1).transient_local(),
-        [this](rj_msgs::msg::Goalie::SharedPtr goalie) {  // NOLINT
+        [this](rj_referee_msgs::msg::GoalieID::SharedPtr goalie) {  // NOLINT
             auto lock = std::lock_guard(last_goalie_id_mutex_);
             last_goalie_id_ = goalie->goalie_id;
         });
@@ -75,9 +75,9 @@ GlobalState::GlobalState(rclcpp::Node* node) {
     auto lock = std::lock_guard(last_world_state_mutex_);
     return &last_world_state_;
 }
-[[nodiscard]] const FieldDimensions* GlobalState::field_dimensions() const {
+[[nodiscard]] FieldDimensions GlobalState::field_dimensions() const {
     auto lock = std::lock_guard(last_field_dimensions_mutex_);
-    return &last_field_dimensions_;
+    return last_field_dimensions_;
 }
 
 rj_geometry::ShapeSet GlobalState::create_defense_area_obstacles() {

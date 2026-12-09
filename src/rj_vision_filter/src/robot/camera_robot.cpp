@@ -1,7 +1,7 @@
 
 #include <spdlog/spdlog.h>
 
-#include <rj_common/utils.hpp>
+#include <rj_geometry/util.hpp>
 #include <rj_vision_filter/robot/camera_robot.hpp>
 
 namespace vision_filter {
@@ -9,7 +9,7 @@ CameraRobot::CameraRobot(const RJ::Time& time_captured, const DetectionRobotMsg&
                          const rj_geometry::TransformMatrix& world_to_team, double team_angle)
     : time_captured_{time_captured},
       pose_{world_to_team * rj_geometry::Point{msg.x / 1000, msg.y / 1000},
-            fix_angle_radians(msg.orientation + team_angle)},
+            wrap_angle_radians(msg.orientation + team_angle)},
       robot_id_{static_cast<int>(msg.robot_id)} {}
 
 RJ::Time CameraRobot::get_time_captured() const { return time_captured_; }

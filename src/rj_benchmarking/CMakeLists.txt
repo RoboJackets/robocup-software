@@ -15,15 +15,15 @@ find_package(spdlog REQUIRED)
 find_package(fmt REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 find_package(std_msgs REQUIRED)
-find_package(rj_msgs REQUIRED)
-find_package(rj_common REQUIRED)
+find_package(rj_benchmarking_msgs REQUIRED)
+find_package(rj_geometry REQUIRED)
 
 set(BENCHMARKING_DEPS
     fmt
     rclcpp
     spdlog
-    rj_msgs
-    rj_common
+    rj_benchmarking_msgs
+    rj_geometry
 )
 
 set(BENCHMARKING_LIBS

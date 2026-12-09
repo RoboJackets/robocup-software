@@ -26,14 +26,13 @@
 #include <rclcpp/rclcpp.hpp>
 #include <spdlog/spdlog.h>
 
-#include <rj_common/game_state.hpp>
-#include <rj_common/qt_utils.hpp>
-#include <rj_common/topic_names.hpp>
-#include <rj_msgs/msg/override_position.hpp>
-#include <rj_msgs/srv/quick_commands.hpp>
-#include <rj_msgs/srv/quick_restart.hpp>
-#include <rj_msgs/srv/set_game_settings.hpp>
+#include <rj_referee/match_state.hpp>
+#include <rj_referee/play_state.hpp>
+#include <rj_referee_msgs/srv/quick_commands.hpp>
+#include <rj_referee_msgs/srv/set_game_settings.hpp>
+#include <rj_ros_common/topic_names.hpp>
 #include <rj_strategy/agent/position/overriding_positions.hpp>
+#include <rj_ui_msgs/msg/override_position.hpp>
 #include <std_msgs/msg/string.hpp>
 
 #include "rj_ui/battery_profile.hpp"
@@ -42,6 +41,16 @@
 #include "rj_ui/robot_status_widget.hpp"
 #include "rj_ui/style_sheet_manager.hpp"
 #include "ui_MainWindow.h"
+
+namespace {
+template <typename T, typename S>
+void update_cache(T& value, const S& expected, bool* valid) {
+    if (value != expected) {
+        value = expected;
+        *valid = false;
+    }
+}
+}  // namespace
 
 using namespace std;
 using namespace boost;
@@ -166,14 +175,14 @@ MainWindow::MainWindow(Processor* processor, bool has_external_ref, QWidget* par
     //_ui.actionResetField->setEnabled(false);
     _ui.actionStopRobots->setEnabled(false);
 
-    _quick_commands_srv =
-        _node->create_client<rj_msgs::srv::QuickCommands>(referee::topics::kQuickCommandsSrv);
-    _set_game_settings = _node->create_client<rj_msgs::srv::SetGameSettings>(
+    _quick_commands_srv = _node->create_client<rj_referee_msgs::srv::QuickCommands>(
+        referee::topics::kQuickCommandsSrv);
+    _set_game_settings = _node->create_client<rj_referee_msgs::srv::SetGameSettings>(
         config_server::topics::kGameSettingsSrv);
 
     // Publishers to signal when a manual position override is occurring
     for (int i = 0; i < 16; ++i) {
-        override_play_pubs_.push_back(_node->create_publisher<rj_msgs::msg::OverridePosition>(
+        override_play_pubs_.push_back(_node->create_publisher<rj_ui_msgs::msg::OverridePosition>(
             "override_position/robot_" + std::to_string(i), 1));
     }
 
@@ -318,10 +327,10 @@ void MainWindow::updateViews() {
         _procFPS->setText(QString("Proc: %1 fps").arg(_processor->framerate(), 0, 'f', 1));
     }
 
-    std::shared_ptr<rj_common::UIFrame> ui_frame;
+    std::shared_ptr<rj_ui::UIFrame> ui_frame;
 
     // Grab frames
-    std::vector<std::shared_ptr<rj_common::UIFrame>> history;
+    std::vector<std::shared_ptr<rj_ui::UIFrame>> history;
     {
         std::lock_guard<std::mutex> lock(*context__mutex);
         if (context_->frames.empty()) {
@@ -404,7 +413,7 @@ void MainWindow::updateViews() {
                 return std::nullopt;
             }();
             auto maybe_robot =
-                [&]() -> std::optional<std::reference_wrapper<const rj_common::UIRobot>> {
+                [&]() -> std::optional<std::reference_wrapper<const rj_ui::UIRobot>> {
                 for (int i = 0; i < ui_frame->self.size(); i++) {
                     if (ui_frame->self.at(i).shell_id == shell) {
                         return ui_frame->self.at(i);
@@ -467,14 +476,16 @@ void MainWindow::updateViews() {
     }
 
     if (!_game_settings_valid) {
-        auto game_settings_request = std::make_shared<rj_msgs::srv::SetGameSettings::Request>();
+        auto game_settings_request =
+            std::make_shared<rj_referee_msgs::srv::SetGameSettings::Request>();
         game_settings_request->game_settings = _game_settings;
         _game_settings_valid = true;
 
         // If the request fails, we want to resend it, so mark game settings as invalid.
         _set_game_settings->async_send_request(
             game_settings_request,
-            [this](rclcpp::Client<rj_msgs::srv::SetGameSettings>::SharedFuture result) {  // NOLINT
+            [this](rclcpp::Client<rj_referee_msgs::srv::SetGameSettings>::SharedFuture
+                       result) {  // NOLINT
                 if (!result.get()) {
                     _game_settings_valid = false;
                 }
@@ -642,17 +653,6 @@ void MainWindow::updateRadioBaseStatus(bool usbRadio) {
         _ui.radioBaseStatus->setText(label);
         _ui.radioBaseStatus->setStyleSheet(usbRadio ? QString("background-color: #00ff00")
                                                     : QString("background-color: #ff4040"));
-    }
-}
-
-void MainWindow::on_fieldView_robotSelected(int shell) {
-    if (context_->joystick_valid) {
-        _ui.manualID->setCurrentIndex(shell + 1);
-
-#if MANUAL
-        std::lock_guard<std::mutex> lock(*context__mutex);
-        _game_settings.joystick_config.manualID = shell;
-#endif
     }
 }
 
@@ -901,7 +901,7 @@ void MainWindow::on_debugLayers_itemChanged(QListWidgetItem* item) {
     _ui.fieldView->update();
 }
 
-void MainWindow::updateDebugLayers(const rj_common::UIFrame& frame) {
+void MainWindow::updateDebugLayers(const rj_ui::UIFrame& frame) {
     if (frame.debug_draw_frame.debug_layers.size() > _ui.debugLayers->count()) {
         for (int i = _ui.debugLayers->count(); i < frame.debug_draw_frame.debug_layers.size();
              ++i) {
@@ -921,7 +921,7 @@ void MainWindow::setUseRefChecked(bool /* use_ref */) {
 }
 
 void MainWindow::send_quick_command(const PlayState& state) {
-    auto request = std::make_shared<rj_msgs::srv::QuickCommands::Request>();
+    auto request = std::make_shared<rj_referee_msgs::srv::QuickCommands::Request>();
     rclcpp::TypeAdapter<PlayState, PlayState::Msg>::convert_to_ros_message(state, request->command);
     _quick_commands_srv->async_send_request(request);
     queued_command_ = std::nullopt;
@@ -1076,7 +1076,7 @@ void MainWindow::on_robotPosition_15_currentIndexChanged(int value) {
 }
 
 void MainWindow::onResetButtonClicked(int robot) {
-    rj_msgs::msg::OverridePosition message;
+    rj_ui_msgs::msg::OverridePosition message;
     message.overriding_position = 0;
 
     override_play_pubs_.at(robot)->publish(message);
@@ -1086,7 +1086,7 @@ void MainWindow::onResetButtonClicked(int robot) {
 
 void MainWindow::onPositionDropdownChanged(int robot, int position_number) {
     if (current_goalie_num_ != robot) {
-        rj_msgs::msg::OverridePosition message;
+        rj_ui_msgs::msg::OverridePosition message;
         message.overriding_position = position_number;
 
         override_play_pubs_.at(robot)->publish(message);

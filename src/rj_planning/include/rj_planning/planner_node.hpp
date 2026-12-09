@@ -9,15 +9,14 @@
 #include <rclcpp_action/rclcpp_action.hpp>
 #include <spdlog/spdlog.h>
 
-#include <rj_common/context.hpp>
-#include <rj_common/planning/instant.hpp>
-#include <rj_common/planning/trajectory.hpp>
-#include <rj_common/robot_intent.hpp>
-#include <rj_common/ros_debug_drawer.hpp>
-#include <rj_common/time.hpp>
-#include <rj_common/topic_names.hpp>
-#include <rj_common/world_state.hpp>
-#include <rj_msgs/action/robot_move.hpp>
+#include <rj_debug/ros_debug_drawer.hpp>
+#include <rj_motion_primitives/planning/instant.hpp>
+#include <rj_motion_primitives/planning/trajectory.hpp>
+#include <rj_motion_primitives/robot_intent.hpp>
+#include <rj_planning_msgs/action/robot_move.hpp>
+#include <rj_ros_common/topic_names.hpp>
+#include <rj_time/time.hpp>
+#include <rj_vision_filter/world_state.hpp>
 
 #include "rj_planning/plan_request.hpp"
 #include "rj_planning/planner_for_robot.hpp"
@@ -34,7 +33,7 @@ public:
     PlannerNode();
     void initialize_planners();
 
-    using RobotMove = rj_msgs::action::RobotMove;
+    using RobotMove = rj_planning_msgs::action::RobotMove;
     using GoalHandleRobotMove = rclcpp_action::ServerGoalHandle<RobotMove>;
 
 private:

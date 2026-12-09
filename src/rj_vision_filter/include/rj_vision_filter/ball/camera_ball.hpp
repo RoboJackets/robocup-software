@@ -2,15 +2,15 @@
 
 #include <vector>
 
-#include <rj_common/time.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_geometry/ssl_ball_constants.hpp>
 #include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_geometry/transform_matrix.hpp>
-#include <rj_msgs/msg/detection_ball.hpp>
+#include <rj_time/time.hpp>
+#include <rj_vision_msgs/msg/detection_ball.hpp>
 
 namespace vision_filter {
-using DetectionBallMsg = rj_msgs::msg::DetectionBall;
+using DetectionBallMsg = rj_vision_msgs::msg::DetectionBall;
 
 /**
  * Wrapper for the protobuf observation

@@ -6,19 +6,20 @@
 
 #include <rclcpp/rclcpp.hpp>
 
-#include <rj_common/field_dimensions.hpp>
-#include <rj_common/game_constants.hpp>
-#include <rj_common/topic_names.hpp>
-#include <rj_common/world_state.hpp>
-#include <rj_msgs/msg/marking.hpp>
-#include <rj_msgs/msg/world_state.hpp>
-#include <rj_msgs/srv/marking.hpp>
+#include <rj_geometry/ssl_robot_constants.hpp>
+#include <rj_ros_common/topic_names.hpp>
+#include <rj_strategy_msgs/msg/marking.hpp>
+#include <rj_strategy_msgs/srv/marking.hpp>
+#include <rj_vision_filter/field_dimensions.hpp>
+#include <rj_vision_filter/world_state.hpp>
+#include <rj_vision_msgs/msg/world_state.hpp>
 
 #include "rj_strategy/coordinator.hpp"
 
 namespace strategy {
 
-class Marking : public Coordinator<Marking, rj_msgs::srv::Marking, rj_msgs::msg::Marking> {
+class Marking
+    : public Coordinator<Marking, rj_strategy_msgs::srv::Marking, rj_strategy_msgs::msg::Marking> {
 public:
     static constexpr uint8_t kInvalidRobotId = kNumShells;
 
@@ -53,8 +54,8 @@ private:
     std::array<uint8_t, kNumShells> enemy_to_friends_{};
     std::unordered_set<uint8_t> unassigned_markers_queue_;
     WorldState last_world_state_;
-    FieldDimensions field_dimensions_ = FieldDimensions::kDefaultDimensions;
-    rclcpp::Subscription<WorldState::Msg>::SharedPtr world_state_sub_;
+    FieldDimensions field_dimensions_{};
+    rclcpp::Subscription<rj_vision_msgs::msg::WorldState>::SharedPtr world_state_sub_;
 };
 
 }  // namespace strategy
