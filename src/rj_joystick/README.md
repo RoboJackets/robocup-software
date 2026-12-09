@@ -1,5 +1,5 @@
 # Usage
-This package is intended for manual control of the robot. Manual control, in this case, is performed using the robocup-software stack, and it is intended to test that the software stack, communication of motion and manipulator commands, and message delivery over the radio work as intended, or to debug issues.
+This package is intended for manual control of the robot. Manual control, in this case, is performed using the robocup-software stack, and it is intended to test that the software stack, communication of motion and manipulator commands, and message delivery over the radio work as intended, or to debug issues. It will only work with physical robots under the manual control mode.
 
 This node is invoked by running the command below inside of the terminal:
 
