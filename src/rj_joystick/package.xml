@@ -11,6 +11,9 @@
   <depend>rclcpp</depend>
   <depend>spdlog</depend>
 
+  <depend>sensor_msgs</depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
   <depend>rj_control_msgs</depend>
   <depend>rj_geometry</depend>
   <depend>rj_joystick_msgs</depend>

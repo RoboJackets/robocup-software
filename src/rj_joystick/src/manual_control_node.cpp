@@ -1,27 +1,29 @@
 #include "rj_joystick/manual_control_node.hpp"
 
+#include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_ros_common/ros_params.hpp>
+#include <rj_ros_common/topic_names.hpp>
 
-namespace {
-template <typename T>
-T lerp(const T& a, const T& b, double factor) {
-    return (1 - factor) * a + factor * b;
-}
-}  // namespace
+#include "rj_joystick/input_map.hpp"
 
 namespace joystick {
 
-ManualControlNode::ManualControlNode() : rclcpp::Node("manual_control") {
+constexpr float lerp(float a, float b, float t) { return a + t * (b - a); }
+
+ManualControlNode::ManualControlNode()
+    : rclcpp::Node("manual_control"),
+      kick_power_(kNumShells, 0.5),
+      dribble_power_(kNumShells, 0.0),
+      commands_(kNumShells),
+      previous_power_buttons_(kNumShells),
+      has_command_(kNumShells, false) {
     ManualControlParams p{};
-    p.max_rotation_speed = declare_required_param<double>(*this, "max_rotation_speed",
-                                                          "Maximum rotation speed, rad/s");
-    p.max_damped_rotation_speed = declare_required_param<double>(
-        *this, "max_damped_rotation_speed", "Maximum rotation speed while holding shift, rad/s");
-    p.max_translation_speed = declare_required_param<double>(*this, "max_translation_speed",
-                                                             "Maximum translation speed, m/s");
-    p.max_damped_translation_speed =
-        declare_required_param<double>(*this, "max_damped_translation_speed",
-                                       "Maximum translation speed while holding shift, m/s");
+    p.left_x_multiplier = declare_required_param<double>(*this, "left_x_multiplier",
+                                                         "Left joystick x-axis multiplier");
+    p.left_y_multiplier = declare_required_param<double>(*this, "left_y_multiplier",
+                                                         "Left joystick y-axis multiplier");
+    p.right_x_multiplier = declare_required_param<double>(*this, "right_x_multiplier",
+                                                          "Right joystick x-axis multiplier");
     p.kick_power_increment = declare_required_param<double>(
         *this, "kick_power_increment", "Kick power change per button press, 0-1");
     p.dribble_power_increment = declare_required_param<double>(
@@ -41,14 +43,12 @@ ManualControlNode::ManualControlNode() : rclcpp::Node("manual_control") {
             ManualControlParams updated = *params_;
             for (const auto& param : params) {
                 const auto& name = param.get_name();
-                if (name == "max_rotation_speed") {
-                    updated.max_rotation_speed = param.as_double();
-                } else if (name == "max_damped_rotation_speed") {
-                    updated.max_damped_rotation_speed = param.as_double();
-                } else if (name == "max_translation_speed") {
-                    updated.max_translation_speed = param.as_double();
-                } else if (name == "max_damped_translation_speed") {
-                    updated.max_damped_translation_speed = param.as_double();
+                if (name == "left_x_multiplier") {
+                    updated.left_x_multiplier = param.as_double();
+                } else if (name == "left_y_multiplier") {
+                    updated.left_y_multiplier = param.as_double();
+                } else if (name == "right_x_multiplier") {
+                    updated.right_x_multiplier = param.as_double();
                 } else if (name == "kick_power_increment") {
                     updated.kick_power_increment = param.as_double();
                 } else if (name == "dribble_power_increment") {
@@ -62,9 +62,13 @@ ManualControlNode::ManualControlNode() : rclcpp::Node("manual_control") {
                 }
             }
 
-            if (updated.max_rotation_speed < 0 || updated.max_damped_rotation_speed < 0 ||
-                updated.max_translation_speed < 0 || updated.max_damped_translation_speed < 0 ||
-                updated.min_kick_speed < 0 || updated.max_kick_speed < 0) {
+            if (updated.left_x_multiplier < 0 || updated.left_y_multiplier < 0 ||
+                updated.right_x_multiplier < 0) {
+                result.successful = false;
+                result.reason = "joystick multipliers must be nonnegative";
+                return result;
+            }
+            if (updated.min_kick_speed < 0 || updated.max_kick_speed < 0) {
                 result.successful = false;
                 result.reason = "manual control speeds must be nonnegative";
                 return result;
@@ -80,34 +84,56 @@ ManualControlNode::ManualControlNode() : rclcpp::Node("manual_control") {
             return result;
         });
 
-    auto on_connect = [this](ManualController* controller) {
-        controllers_.insert({controller, std::nullopt});
-    };
-    auto on_disconnect = [this](ManualController* controller) { remove_controller(controller); };
+    for (unsigned int i = 0; i < kNumShells; i++) {
+        last_command_times_.push_back(std::chrono::steady_clock::now());
+    }
 
-    providers_.push_back(
-        std::make_unique<SDLControllerProvider>(true, params_, on_connect, on_disconnect));
+    for (unsigned int i = 0; i < kNumShells; i++) {
+        joy_subs_.push_back(create_subscription<sensor_msgs::msg::Joy>(
+            joystick::topics::joystick_topic(i), 10,
+            [this, i](const sensor_msgs::msg::Joy::SharedPtr msg) {
+                last_command_times_.at(i) = std::chrono::steady_clock::now();
+                ControllerCommand command;
+                command.translation.x() =
+                    -msg->axes.at(joystick::axis::kLeftX) * params_->left_x_multiplier;
+                command.translation.y() =
+                    msg->axes.at(joystick::axis::kLeftY) * params_->left_y_multiplier;
+                command.rotation =
+                    msg->axes.at(joystick::axis::kRightX) * params_->right_x_multiplier;
+                command.kick = (-1 * msg->axes.at(joystick::axis::kTriggerRight)) > kTriggerCutoff;
+                command.chip = msg->buttons.at(joystick::button::kLeftShoulder) != 0;
 
-    using rj_joystick_msgs::srv::ListJoysticks;
-    list_joysticks_ = create_service<ListJoysticks>(
-        "list_joysticks",
-        [this]([[maybe_unused]] const ListJoysticks::Request::SharedPtr request,  // NOLINT
-               ListJoysticks::Response::SharedPtr response) {                     // NOLINT
-            for (const auto& [controller, robot] : controllers_) {
-                response->descriptions.push_back(controller->get_description());
-                response->uuids.push_back(controller->get_uuid());
-                response->robots.push_back(robot.value_or(-1));
-            }
-        });
+                const bool kick_increase = msg->buttons.at(joystick::button::kDpadRight) != 0;
+                const bool kick_decrease = msg->buttons.at(joystick::button::kDpadLeft) != 0;
+                const bool dribble_increase = msg->buttons.at(joystick::button::kDpadUp) != 0;
+                const bool dribble_decrease = msg->buttons.at(joystick::button::kDpadDown) != 0;
+                auto& previous_buttons = previous_power_buttons_.at(i);
 
-    using rj_joystick_msgs::srv::SetManual;
-    set_manual_ = create_service<SetManual>(
-        "select_manual",
-        [this](const SetManual::Request::SharedPtr request,                 // NOLINT
-               [[maybe_unused]] SetManual::Response::SharedPtr response) {  // NOLINT
-            set_manual(request->controller_uuid,
-                       request->connect ? std::make_optional(request->robot_id) : std::nullopt);
-        });
+                if (kick_increase && !previous_buttons[0]) {
+                    kick_power_.at(i) += params_->kick_power_increment;
+                } else if (kick_decrease && !previous_buttons[1]) {
+                    kick_power_.at(i) -= params_->kick_power_increment;
+                }
+                kick_power_.at(i) = std::clamp(kick_power_.at(i), 0.0, 1.0);
+
+                if (dribble_increase && !previous_buttons[2]) {
+                    dribble_power_.at(i) += params_->dribble_power_increment;
+                } else if (dribble_decrease && !previous_buttons[3]) {
+                    dribble_power_.at(i) -= params_->dribble_power_increment;
+                }
+                dribble_power_.at(i) = std::clamp(dribble_power_.at(i), 0.0, 1.0);
+                previous_buttons = {kick_increase, kick_decrease, dribble_increase,
+                                    dribble_decrease};
+
+                if (command.kick || command.chip) {
+                    command.kick_power = kick_power_.at(i);
+                }
+
+                command.dribble_power = dribble_power_.at(i);
+                commands_.at(i) = command;
+                has_command_.at(i) = true;
+            }));
+    }
 
     for (unsigned int i = 0; i < kNumShells; i++) {
         motion_setpoint_pubs_.push_back(create_publisher<rj_control_msgs::msg::MotionSetpoint>(
@@ -117,45 +143,21 @@ ManualControlNode::ManualControlNode() : rclcpp::Node("manual_control") {
                 control::topics::manipulator_setpoint_topic(i), 10));
     }
 
-    timer_ = create_wall_timer(std::chrono::microseconds(1'000'000 / 60), [this]() {
-        for (const auto& provider : providers_) {
-            provider->update();
-        }
-
-        for (const auto& [controller, robot] : controllers_) {
-            if (robot.has_value()) {
-                publish(robot.value(), controller->get_command());
-            }
-        }
-    });
+    tick_timer_ = create_wall_timer(std::chrono::milliseconds(20), [this] { tick(); });
 }
 
-void ManualControlNode::set_manual(const std::string& uuid, std::optional<int> robot_id) {
-    auto it = std::find_if(
-        controllers_.begin(), controllers_.end(),
-        [uuid](const auto& controller_pair) { return controller_pair.first->get_uuid() == uuid; });
-    if (it == controllers_.end()) {
-        SPDLOG_WARN("Requested invalid controller \"{}\"!", uuid);
-        return;
-    }
-
-    auto& [controller, robot] = *it;
-    if (robot.has_value()) {
-        stop_robot(robot.value());
-    }
-
-    robot = robot_id;
-
-    SPDLOG_INFO("Successfully connected controller \"{}\" to robot {}.", controller->get_uuid(),
-                robot_id.value());
-}
-
-void ManualControlNode::remove_controller(ManualController* controller) {
-    auto found = controllers_.find(controller);
-    if (found != controllers_.end()) {
-        controllers_.erase(found);
-    } else {
-        SPDLOG_WARN("Trying to remove non-existent controller!");
+void ManualControlNode::tick() {
+    const auto now = std::chrono::steady_clock::now();
+    for (size_t i = 0; i < kNumShells; ++i) {
+        if (!has_command_.at(i)) {
+            continue;
+        }
+        if (now - last_command_times_.at(i) > std::chrono::milliseconds(1000)) {
+            stop_robot(static_cast<int>(i));
+            has_command_.at(i) = false;
+            continue;
+        }
+        publish(static_cast<int>(i), commands_.at(i));
     }
 }
 
@@ -193,3 +195,10 @@ void ManualControlNode::publish(int robot_id, const ControllerCommand& command) 
 }
 
 }  // namespace joystick
+
+int main(int argc, char** argv) {
+    rclcpp::init(argc, argv);
+    rclcpp::spin(std::make_shared<joystick::ManualControlNode>());
+    rclcpp::shutdown();
+    return 0;
+}
