@@ -1,5 +1,7 @@
 #include "rj_planning/planners/settle_path_planner.hpp"
 
+#include <rj_geometry/ray.hpp>
+
 #include "rj_planning/utils/low_pass_filter.hpp"
 using namespace rj_geometry;
 
@@ -101,12 +103,11 @@ void SettlePathPlanner::check_solution_validity(BallState ball, RobotInstant sta
 
     // Are we too far from the ball line and the ball is still moving
     // or are we too far from a ball not moving towards us
-    Line ball_movement_line(ball.position, ball.position + average_ball_vel_);
+    Ray ball_movement_ray(ball.position, average_ball_vel_);
     Point relative_robot_pos = start_instant.position() - delta_pos;
 
     bool robot_far = (ball.position - relative_robot_pos).mag() > 2 * kRobotRadius + kBallRadius;
-    bool robot_on_ball_line =
-        ball_movement_line.dist_to(relative_robot_pos) < kRobotMouthRadius / 2;
+    bool robot_on_ball_line = ball_movement_ray.dist_to(relative_robot_pos) < kRobotMouthRadius / 2;
     bool ball_moving = average_ball_vel_.mag() > 0.2;
     bool ball_moving_to_us = (ball.position - relative_robot_pos).mag() >
                              (ball.position + 0.01 * average_ball_vel_ - relative_robot_pos).mag();
@@ -128,12 +129,12 @@ void SettlePathPlanner::process_state_transition(BallState ball, RobotInstant* s
     // Dampen -> Complete, PrevPath and almost slowed down to 0?
     if (!previous_.empty() && start_instant->stamp > previous_.begin_time() &&
         start_instant->stamp <= previous_.end_time()) {
-        rj_geometry::Line ball_movement_line(ball.position, ball.position + average_ball_vel_);
+        rj_geometry::Ray ball_movement_ray(ball.position, average_ball_vel_);
 
         Trajectory path_so_far =
             previous_.sub_trajectory(previous_.begin_time(), start_instant->stamp);
-        double bot_dist_to_ball_movement_line =
-            ball_movement_line.dist_to(path_so_far.last().position() - delta_pos);
+        double bot_dist_to_ball_movement_ray =
+            ball_movement_ray.dist_to(path_so_far.last().position() - delta_pos);
 
         // Intercept -> Dampen
         //  Almost intersecting the ball path and
@@ -143,7 +144,7 @@ void SettlePathPlanner::process_state_transition(BallState ball, RobotInstant* s
         // TODO(#1518): Check ball sense?
 
         // Within X seconds of the end of path
-        bool inline_with_ball = bot_dist_to_ball_movement_line < cos(angle) * kRobotMouthRadius / 2;
+        bool inline_with_ball = bot_dist_to_ball_movement_ray < cos(angle) * kRobotMouthRadius / 2;
         bool in_front_of_ball =
             average_ball_vel_.angle_between(start_instant->position() - ball.position) < 3.14 / 2;
 
@@ -241,14 +242,15 @@ Trajectory SettlePathPlanner::intercept(const PlanRequest& plan_request, RobotIn
     // Make sure target_robot_intersection is inside the field
     // If not, project it into the field
     if (!field_rect.contains_point(ball_vel_intercept)) {
-        auto intersect_return = field_rect.intersects(Segment(ball.position, ball_vel_intercept));
-
-        bool valid_intersect = std::get<0>(intersect_return);
-        std::vector<Point> intersect_pts = std::get<1>(intersect_return);
+        const Segment ball_to_target(ball.position, ball_vel_intercept);
+        std::vector<Point> intersect_pts;
+        if (field_rect.intersects_segment(ball_to_target)) {
+            intersect_pts = field_rect.get_segment_intersections(ball_to_target);
+        }
 
         // If the ball intersects the field at some point
         // Just get the intersect point as the new target
-        if (valid_intersect) {
+        if (!intersect_pts.empty()) {
             // Sorts based on distance to intercept target
             // The closest one is the intercept point which the ball moves
             // through leaving the field Not the one on the other side of the
@@ -423,9 +425,13 @@ Trajectory SettlePathPlanner::dampen(const PlanRequest& plan_request, RobotInsta
     // to move down
     // Accounts for weird targets
     Point ball_movement_dir(average_ball_vel_.normalized());
-    Line ball_movement_line(ball.position + delta_pos,
-                            ball.position + ball_movement_dir + delta_pos);
-    Point nearest_point_to_robot = ball_movement_line.nearest_point(start_instant.position());
+    Point ball_movement_origin = ball.position + delta_pos;
+    Ray ball_movement_ray(ball_movement_origin, ball_movement_dir);
+    // The triangle math needs the true perpendicular gap, so project onto the full
+    // ball line here. This point may be behind the ball; it is clamped onto the ray below.
+    Point nearest_point_to_robot =
+        ball_movement_origin +
+        ball_movement_dir * ball_movement_dir.dot(start_instant.position() - ball_movement_origin);
     double dist_to_ball_movement_line = (start_instant.position() - nearest_point_to_robot).mag();
 
     // Default to just moving to the closest point on the line
@@ -452,6 +458,8 @@ Trajectory SettlePathPlanner::dampen(const PlanRequest& plan_request, RobotInsta
                 nearest_point_to_robot + dist_down_ball_movement_line * ball_movement_dir;
         }
     }
+
+    final_stopping_point = ball_movement_ray.nearest_point(final_stopping_point);
 
     // Target stopping point with 0 speed.
     LinearMotionInstant final_stopping_motion{final_stopping_point};

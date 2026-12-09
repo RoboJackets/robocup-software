@@ -1,54 +1,19 @@
-#include <algorithm>
 #include <vector>
 
 #include <gtest/gtest.h>
 
 #include "rj_geometry/circle.hpp"
-#include "rj_geometry/line.hpp"
 #include "rj_geometry/point.hpp"
 #include "rj_geometry/segment.hpp"
 
 namespace rj_geometry::Testing {
 
-TEST(Circle, GetterSetter) {
-    Point center(1, 1);
-    float radius = 1.1;
-
-    Circle c(center, radius);
-
-    EXPECT_NEAR(c.center.x(), center.x(), 0.001);
-    EXPECT_NEAR(c.center.y(), center.y(), 0.001);
-    EXPECT_NEAR(c.radius(), radius, 0.001);
-    EXPECT_NEAR(c.radius_sq(), radius * radius, 0.001);
-
-    radius = 2.2;
-    c.radius_sq(radius * radius);
-
-    EXPECT_NEAR(c.radius(), radius, 0.001);
-    EXPECT_NEAR(c.radius_sq(), radius * radius, 0.001);
-
-    radius = 3.3;
-    c.radius(radius);
-
-    EXPECT_NEAR(c.radius(), radius, 0.001);
-    EXPECT_NEAR(c.radius_sq(), radius * radius, 0.001);
-}
-
 TEST(Circle, ContainsPt) {
     Circle c({0, 0}, 1);
 
     EXPECT_TRUE(c.contains_point({0.4, 0.4}));
+    EXPECT_TRUE(c.contains_point({1, 0}));  // On the boundary
     EXPECT_FALSE(c.contains_point({1.4, 0}));
-}
-
-TEST(Circle, Hit) {
-    Circle c({0, 0}, 1);
-
-    EXPECT_TRUE(c.hit(Point(0.4, 0.4)));
-    EXPECT_FALSE(c.hit(Point(2, 0)));
-
-    EXPECT_TRUE(c.hit(Segment({1, -1}, {1, 1})));
-    EXPECT_FALSE(c.hit(Segment({4, -1}, {4, 1})));
 }
 
 TEST(Circle, NearPoint) {
@@ -56,104 +21,65 @@ TEST(Circle, NearPoint) {
 
     EXPECT_TRUE(c.near_point({0.5, 0}, 1));
     EXPECT_TRUE(c.near_point({1.5, 0}, 1));
+    EXPECT_TRUE(c.near_point({2, 0}, 1));  // Exactly at the clearance
     EXPECT_FALSE(c.near_point({2.5, 0}, 1));
 }
 
-TEST(Circle, Intersects) {
+TEST(Circle, NearSegment) {
     Circle c({0, 0}, 1);
 
-    Point out[2];
+    // Vertical segment 2 away from the center, 1 away from the boundary.
+    const Segment side({2, -1}, {2, 1});
+    EXPECT_TRUE(c.near_segment(side, 1.5));
+    EXPECT_TRUE(c.near_segment(side, 1));  // Exactly at the clearance
+    EXPECT_FALSE(c.near_segment(side, 0.5));
 
-    Circle c1({1, 0}, 1);
-    Circle c2({2, 0}, 1);
-    Circle c3({3, 0}, 1);
-    Circle c4({0, 0}, 1);
+    // Passes over the top of the circle, 0.5 from the boundary.
+    const Segment over({-3, 1.5}, {3, 1.5});
+    EXPECT_TRUE(c.near_segment(over, 0.6));
+    EXPECT_FALSE(c.near_segment(over, 0.4));
 
-    // With nullptr
-    EXPECT_EQ(c.intersects(c1), 2);
-    EXPECT_EQ(c.intersects(c2), 1);
-    EXPECT_EQ(c.intersects(c3), 0);
-    EXPECT_EQ(c.intersects(c4), 0);
-
-    // Will return points
-    EXPECT_EQ(c.intersects(c1, out), 2);
-    EXPECT_NEAR(out[0].x(), 0.5, 0.01);
-    EXPECT_NEAR(out[1].x(), 0.5, 0.01);
-    EXPECT_NEAR(out[0].y(), -0.866, 0.1);
-    EXPECT_NEAR(out[1].y(), 0.866, 0.1);
-    EXPECT_EQ(c.intersects(c2, out), 1);
-    EXPECT_NEAR(out[0].x(), 1, 0.01);
-    EXPECT_NEAR(out[0].y(), 0, 0.01);
-    EXPECT_EQ(c.intersects(c3, out), 0);
-    EXPECT_EQ(c.intersects(c4, out), 0);
-
-    Line l1({0, -1}, {0, 1});
-    Line l2({1, -1}, {1, 1});
-    Line l3({2, -1}, {2, 1});
-
-    // With nullptr
-    EXPECT_EQ(c.intersects(l1), 2);
-    EXPECT_EQ(c.intersects(l2), 1);
-    EXPECT_EQ(c.intersects(l3), 0);
-
-    // Will return points
-    EXPECT_EQ(c.intersects(l1, out), 2);
-    EXPECT_NEAR(out[0].x(), 0, 0.01);
-    EXPECT_NEAR(out[1].x(), 0, 0.01);
-    EXPECT_NEAR(out[0].y(), 1, 0.01);
-    EXPECT_NEAR(out[1].y(), -1, 0.01);
-    EXPECT_EQ(c.intersects(l2, out), 1);
-    EXPECT_NEAR(out[0].x(), 1, 0.01);
-    EXPECT_NEAR(out[0].y(), 0, 0.01);
-    EXPECT_EQ(c.intersects(l3, out), 0);
+    // Crosses the circle.
+    EXPECT_TRUE(c.near_segment(Segment({-2, 0}, {2, 0}), 0));
 }
 
-TEST(Circle, TangentPoints) {
+TEST(Circle, SegmentIntersection) {
     Circle c({0, 0}, 1);
 
-    Point out1;
-    Point out2;
+    EXPECT_TRUE(c.intersects_segment(Segment({-2, 0}, {2, 0})));
+    EXPECT_TRUE(c.intersects_segment(Segment({0, 0}, {0.2, 0})));
+    EXPECT_FALSE(c.intersects_segment(Segment({2, -1}, {2, 1})));
 
-    Point s1(0, 0);
-    Point s2(1000000, 0);
+    // Crosses twice.
+    const std::vector<Point> hits = c.get_segment_intersections(Segment({-2, 0}, {2, 0}));
+    ASSERT_EQ(hits.size(), 2u);
+    EXPECT_TRUE(Point::nearly_equals(hits[0], Point(-1, 0)));
+    EXPECT_TRUE(Point::nearly_equals(hits[1], Point(1, 0)));
 
-    // Nullptrs
-    EXPECT_FALSE(c.tangent_points(s1));
+    // Tangent.
+    const std::vector<Point> tangent = c.get_segment_intersections(Segment({1, -2}, {1, 2}));
+    ASSERT_EQ(tangent.size(), 1u);
+    EXPECT_TRUE(Point::nearly_equals(tangent[0], Point(1, 0)));
 
-    // Inside circle
-    EXPECT_FALSE(c.tangent_points(s1, &out1, &out2));
+    // Entirely inside: the filled circle meets it, but it crosses no boundary.
+    const Segment inside({-0.5, 0}, {0.5, 0});
+    EXPECT_TRUE(c.intersects_segment(inside));
+    EXPECT_TRUE(c.get_segment_intersections(inside).empty());
 
-    // Outside circle very far away
-    // Tangets are basically top and bottom
-    EXPECT_TRUE(c.tangent_points(s2, &out1, &out2));
-    EXPECT_NEAR(out1.x(), 0.01, 0.01);
-    EXPECT_NEAR(out1.y(), -0.99, 0.01);
-    EXPECT_NEAR(out2.x(), 0.01, 0.01);
-    EXPECT_NEAR(out2.y(), 0.99, 0.01);
-}
+    // One endpoint inside: a single crossing.
+    const std::vector<Point> exit = c.get_segment_intersections(Segment({0, 0}, {2, 0}));
+    ASSERT_EQ(exit.size(), 1u);
+    EXPECT_TRUE(Point::nearly_equals(exit[0], Point(1, 0)));
 
-TEST(Circle, NearestPoint) {
-    Circle c({0, 0}, 1);
+    // The line through the segment crosses the circle, but the segment stops short.
+    const Segment short_of({2, 0}, {3, 0});
+    EXPECT_FALSE(c.intersects_segment(short_of));
+    EXPECT_TRUE(c.get_segment_intersections(short_of).empty());
 
-    // No solution so it returns center
-    Point out1 = c.nearest_point({0, 0});
-    EXPECT_NEAR(out1.x(), 0, 0.01);
-    EXPECT_NEAR(out1.y(), 0, 0.01);
-
-    // Inside circle
-    Point out2 = c.nearest_point({0.1, 0});
-    EXPECT_NEAR(out2.x(), 1, 0.01);
-    EXPECT_NEAR(out2.y(), 0, 0.01);
-
-    // On circle
-    Point out3 = c.nearest_point({1, 0});
-    EXPECT_NEAR(out3.x(), 1, 0.01);
-    EXPECT_NEAR(out3.y(), 0, 0.01);
-
-    // Outside circle
-    Point out4 = c.nearest_point({2, 0});
-    EXPECT_NEAR(out4.x(), 1, 0.01);
-    EXPECT_NEAR(out4.y(), 0, 0.01);
+    // Degenerate segment on the boundary.
+    const Segment on_boundary({0, 1}, {0, 1});
+    EXPECT_TRUE(c.intersects_segment(on_boundary));
+    EXPECT_EQ(c.get_segment_intersections(on_boundary).size(), 1u);
 }
 
 }  // namespace rj_geometry::Testing

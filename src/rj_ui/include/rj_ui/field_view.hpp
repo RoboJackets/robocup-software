@@ -119,6 +119,10 @@ protected:
      */
     QPointF qpointf(const rj_geometry::Point& pt) const { return QPointF(pt.x(), pt.y()); }
 
+    rj_geometry::Point point_from_qpoint(const QPoint& point) const {
+        return rj_geometry::Point(static_cast<double>(point.x()), static_cast<double>(point.y()));
+    }
+
     // Returns a pointer to the most recent frame, or null if none is available.
     std::shared_ptr<rj_ui::UIFrame> currentFrame();
 

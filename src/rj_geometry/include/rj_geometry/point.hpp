@@ -1,13 +1,13 @@
 #pragma once
 
 #include <cmath>
+#include <optional>
+#include <ostream>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 
-#include <Eigen/Dense>
-#include <QtCore/QPointF>
 #include <boost/functional/hash.hpp>
-#include <spdlog/spdlog.h>
 
 #include <rj_geometry/util.hpp>
 #include <rj_geometry_msgs/msg/point.hpp>
@@ -33,37 +33,10 @@ public:
     */
     Point(double x = 0, double y = 0) : x_(x), y_(y) {}
 
-
-    /**
-     * Implicit constructor for creating a Point from a QPointF
-     */
-    Point(const QPointF& other) : Point(other.x(), other.y()) {}
-
-    /**
-     * Implicit constructor for creating a Point from a QPoint
-     */
-    Point(const QPoint& other) : Point(other.x(), other.y()) {}
-
     /**
      * Implicit constructor for creating a Point from a double*
      */
     Point(const double* other) : Point(other[0], other[1]) {}
-
-    /**
-     * Implicit conversion from Eigen::Vector2d
-     */
-    Point(const Eigen::Vector2d& other) : Point(other(0), other(1)) {}
-
-    /**
-     * Implicit conversion to Eigen::Vector2d
-     */
-    operator Eigen::Vector2d() const { return Eigen::Vector2d(x(), y()); }
-
-    /**
-     * to draw stuff and interface with QT
-     */
-    [[nodiscard]] QPointF to_q_point_f() const { return QPointF(x(), y()); }
-
 
     /**
      * does vector addition
@@ -161,15 +134,10 @@ public:
         return Point(x() * s, y() * s);
     }
 
-    /**
-     * compares two points to see if both x and y are the same
-     * with the == operator and approx. double equality
-     */
-    [[nodiscard]] bool operator==(const Point& other) const { return this->nearly_equals(other); }
+    [[nodiscard]] bool operator==(const Point& other) const {
+        return x() == other.x() && y() == other.y();
+    }
 
-    /**
-     * this is the negation of operator operator !=
-     */
     [[nodiscard]] bool operator!=(Point other) const {
         return x() != other.x() || y() != other.y();
     }
@@ -366,18 +334,6 @@ public:
     }
 
     /*
-     * @brief Return true if this point is close enough to another Point.
-     *
-     * @param other Point to compare with this point
-     * @tolerance maximum allowed difference in x/y coord to be considered equal
-     * @return true if x/y of this Point are both less than tolerance away from other
-     */
-    [[nodiscard]] bool nearly_equals(const Point& other, double tolerance = 1e-4) const {
-        return nearly_equal(static_cast<float>(x()), static_cast<float>(other.x()), tolerance) &&
-               nearly_equal(static_cast<float>(y()), static_cast<float>(other.y()), tolerance);
-    }
-
-    /*
      * @brief Return true if points a and b are close enough to each other.
      *
      * @param a Point a
@@ -385,8 +341,9 @@ public:
      * @tolerance maximum allowed difference in x/y coord to be considered equal
      * @return true if x/y of Point a are both less than tolerance away from Point b
      */
-    static bool nearly_equals(const Point& a, const Point& b, double tolerance = 1e-4) {
-        return a.nearly_equals(b, tolerance);
+    static bool nearly_equals(const Point& a, const Point& b,
+                              std::optional<double> tolerance = std::nullopt) {
+        return nearly_equal(a.x(), b.x(), tolerance) && nearly_equal(a.y(), b.y(), tolerance);
     }
 
     [[nodiscard]] std::string to_string() const {

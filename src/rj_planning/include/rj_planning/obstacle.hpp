@@ -21,13 +21,23 @@ public:
     Obstacle& operator=(const Obstacle& other) = default;
     Obstacle& operator=(Obstacle&& other) = default;
 
-    virtual bool obstacle_hit(rj_geometry::Point pt) { return obstacle->hit(pt); }
+    // Whether our robot, centered at pt or moving along seg, would touch the
+    // obstacle or its padding. See Shape::hit_by_robot / hit_by_robot_path.
+    virtual bool obstacle_hit(rj_geometry::Point pt) {
+        return obstacle->hit_by_robot(pt);
+    }
 
-    virtual bool obstacle_hit(const rj_geometry::Segment& seg) { return obstacle->hit(seg); }
+    virtual bool obstacle_hit(const rj_geometry::Segment& seg) {
+        return obstacle->hit_by_robot_path(seg);
+    }
 
-    virtual bool padding_hit(rj_geometry::Point pt) { return padding->hit(pt); }
+    virtual bool padding_hit(rj_geometry::Point pt) {
+        return padding->hit_by_robot(pt);
+    }
 
-    virtual bool padding_hit(const rj_geometry::Segment& seg) { return padding->hit(seg); }
+    virtual bool padding_hit(const rj_geometry::Segment& seg) {
+        return padding->hit_by_robot_path(seg);
+    }
 
     virtual bool obstacle_near(rj_geometry::Point pt, float thresh) {
         return obstacle->near_point(pt, thresh);

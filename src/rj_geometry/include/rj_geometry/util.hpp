@@ -1,58 +1,43 @@
-
 #pragma once
 
-#include <algorithm>
 #include <cmath>
+#include <optional>
+#include <type_traits>
 
-#ifndef M_PI
-#define M_PI 3.141592653589793
-#endif
-#ifndef M_PI_2
-#define M_PI_2 1.570796326794897
-#endif
-#ifndef M_E
-#define M_E 2.718281828459045
-#endif
+#include <math.h>
 
-constexpr float degrees_to_radians(float x) {
-    return (x) * static_cast<float>(M_PI) / 180.f;
-}
-
-constexpr float radians_to_degrees(float x) {
-    return (x)*180.f / static_cast<float>(M_PI);
-}
-
+/**
+ * @brief Interprets the given value as degrees and converts to radians.
+ */
 template <typename T>
-static inline T sign(T f) {
-    if (f < T(0)) {
-        return -1;
-    }
-    if (f > T(0)) {
-        return 1;
-    }
-    return 0;
+constexpr T degrees_to_radians(T x) {
+    static_assert(std::is_floating_point_v<T>, "degrees_to_radians requires a floating-point type");
+    return x * static_cast<T>(M_PI) / T(180);
 }
 
 /**
- * @brief Restricts the given angle to be between pi and -pi
- *
- * @param a An angle in radians
- * @return An equivalent angle in radians restricted to [-pi, pi]
+ * @brief Interprets the given value as radians and converts to degrees.
+ */
+template <typename T>
+constexpr T radians_to_degrees(T x) {
+    static_assert(std::is_floating_point_v<T>, "radians_to_degrees requires a floating-point type");
+    return x * T(180) / static_cast<T>(M_PI);
+}
+
+/**
+ * @brief Projects the given value to an equivalent angle in [-pi, pi]
  */
 template <typename T>
 static inline T wrap_angle_radians(T a) {
-    return remainder(a, 2 * M_PI);
+    static_assert(std::is_floating_point_v<T>, "wrap_angle_radians requires a floating-point type");
+    return std::remainder(a, static_cast<T>(2 * M_PI));
 }
 
-// TODO(1485): Make this smaller once we figure out why test are failing in O3.
-/*
- * @brief Return true if doubles a and b are close enough to each other.
- *
- * @param a double a
- * @param b double b
- * @tolerance maximum allowed difference in x/y coord to be considered equal
- * @return true if x/y of double a are both less than tolerance away from double b
+/**
+ * @brief Determines whether two values are nearly equal
+ * The default value to which tolerance is resolved is 1e-6.
  */
-static bool nearly_equal(double a, double b, double tolerance = 1e-4) {
-    return std::fabs(a - b) < tolerance;
+static bool nearly_equal(double a, double b, std::optional<double> tolerance = std::nullopt) {
+    double t = tolerance.value_or(1e-6);
+    return std::fabs(a - b) < t;
 }

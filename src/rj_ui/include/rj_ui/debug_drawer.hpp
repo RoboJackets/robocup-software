@@ -13,7 +13,7 @@
 #include <rj_geometry/point.hpp>
 #include <rj_geometry/polygon.hpp>
 #include <rj_geometry/segment.hpp>
-#include <rj_geometry/shape_set.hpp>
+#include <rj_geometry/shape.hpp>
 #include <rj_motion_primitives/planning/trajectory.hpp>
 
 #include "rj_ui/debug_drawings.hpp"
@@ -48,12 +48,12 @@ public:
                   const QString& layer = QString());
 
     /** @ingroup drawing_functions */
-    void draw_shape(const std::shared_ptr<rj_geometry::Shape>& obs, const QColor& qw = Qt::black,
+    void draw_shape(const rj_geometry::Shape& obs, const QColor& qw = Qt::black,
                     const QString& layer = QString());
 
     /** @ingroup drawing_functions */
-    void draw_shape_set(const rj_geometry::ShapeSet& shapes, const QColor& qw = Qt::black,
-                        const QString& layer = QString());
+    void draw_shape_set(const std::vector<std::shared_ptr<rj_geometry::Shape>>& shapes,
+                        const QColor& qw = Qt::black, const QString& layer = QString());
 
     /** @ingroup drawing_functions */
     void draw_line(const rj_geometry::Segment& line, const QColor& qw = Qt::black,

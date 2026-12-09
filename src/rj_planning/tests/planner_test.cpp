@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <fstream>
 
 #include <gtest/gtest.h>
@@ -61,10 +62,10 @@ TEST(Planning, path_target_random) {
 
     int failure_count = 0;
     for (int i = 0; i < 1000; i++) {
-        ShapeSet obstacles;
+        std::vector<std::shared_ptr<Shape>> obstacles;
         int num_obstacles = TestingUtils::random(&gen, 2, 5);
         for (int j = 0; j < num_obstacles; j++) {
-            obstacles.add(std::make_shared<Circle>(
+            obstacles.push_back(std::make_shared<Circle>(
                 Point{TestingUtils::random(&gen, -2.0, 2.0), TestingUtils::random(&gen, .5, 1.5)},
                 .2));
         }
@@ -72,7 +73,8 @@ TEST(Planning, path_target_random) {
 
         // If we start in an obstacle planning will trivially fail. We don't
         // care about this case.
-        if (obstacles.hit(start.position())) {
+        if (std::any_of(obstacles.begin(), obstacles.end(),
+                        [&](const auto& obstacle) { return obstacle->hit_by_robot(start.position()); })) {
             continue;
         }
 
@@ -125,7 +127,7 @@ TEST(Planning, collect_basic) {
     PlanRequest request{RobotInstant{{}, {}, RJ::now()},
                         MotionCommand{"collect"},
                         RobotConstraints{},
-                        ShapeSet{},
+                        std::vector<std::shared_ptr<Shape>>{},
                         {},
                         0,
                         &world_state,
@@ -145,8 +147,8 @@ TEST(Planning, collect_obstructed) {
     world_state.ball.position = Point{1, 1};
     world_state.ball.velocity = Point{0, 0};
     world_state.ball.timestamp = RJ::now();
-    ShapeSet obstacles;
-    obstacles.add(std::make_shared<Circle>(Point{.5, .5}, .2));
+    std::vector<std::shared_ptr<Shape>> obstacles;
+    obstacles.push_back(std::make_shared<Circle>(Point{.5, .5}, .2));
     PlayState play_state = PlayState::playing();  // Some planners now return no trajectory in halt
     PlanRequest request{RobotInstant{{}, {}, RJ::now()},
                         MotionCommand{"collect"},
@@ -171,11 +173,11 @@ TEST(Planning, collect_pointless_obs) {
     world_state.ball.position = Point{1, 1};
     world_state.ball.velocity = Point{0, 0};
     world_state.ball.timestamp = RJ::now();
-    ShapeSet obstacles;
-    obstacles.add(std::make_shared<Circle>(Point{2, 2}, .2));
-    obstacles.add(std::make_shared<Circle>(Point{3, 3}, .2));
-    obstacles.add(std::make_shared<Circle>(Point{-2, 3}, .2));
-    obstacles.add(std::make_shared<Circle>(Point{0, 5}, .2));
+    std::vector<std::shared_ptr<Shape>> obstacles;
+    obstacles.push_back(std::make_shared<Circle>(Point{2, 2}, .2));
+    obstacles.push_back(std::make_shared<Circle>(Point{3, 3}, .2));
+    obstacles.push_back(std::make_shared<Circle>(Point{-2, 3}, .2));
+    obstacles.push_back(std::make_shared<Circle>(Point{0, 5}, .2));
     PlayState play_state = PlayState::playing();  // Some planners now return no trajectory in halt
     PlanRequest request{RobotInstant{{}, {}, RJ::now()},
                         MotionCommand{"collect"},
@@ -200,8 +202,8 @@ TEST(Planning, collect_moving_ball_quick) {
     world_state.ball.position = Point{-1, 1};
     world_state.ball.velocity = Point{-0.03, 0.3};
     world_state.ball.timestamp = RJ::now();
-    ShapeSet obstacles;
-    obstacles.add(std::make_shared<Circle>(Point{0, .5}, .2));
+    std::vector<std::shared_ptr<Shape>> obstacles;
+    obstacles.push_back(std::make_shared<Circle>(Point{0, .5}, .2));
     PlayState play_state = PlayState::playing();  // Some planners now return no trajectory in halt
     PlanRequest request{RobotInstant{{}, {}, RJ::now()},
                         MotionCommand{"collect"},
@@ -226,8 +228,8 @@ TEST(Planning, collect_moving_ball_slow) {
     world_state.ball.position = Point{-1, 1};
     world_state.ball.velocity = Point{0, 0.1};
     world_state.ball.timestamp = RJ::now();
-    ShapeSet obstacles;
-    obstacles.add(std::make_shared<Circle>(Point{-0.5, .5}, .2));
+    std::vector<std::shared_ptr<Shape>> obstacles;
+    obstacles.push_back(std::make_shared<Circle>(Point{-0.5, .5}, .2));
     PlayState play_state = PlayState::playing();  // Some planners now return no trajectory in halt
     PlanRequest request{RobotInstant{{}, {}, RJ::now()},
                         MotionCommand{"collect"},
@@ -252,8 +254,8 @@ TEST(Planning, collect_moving_ball_slow_2) {
     world_state.ball.position = Point{-1, 1};
     world_state.ball.velocity = Point{0.01, 0.05};
     world_state.ball.timestamp = RJ::now();
-    ShapeSet obstacles;
-    obstacles.add(std::make_shared<Circle>(Point{0, .5}, .2));
+    std::vector<std::shared_ptr<Shape>> obstacles;
+    obstacles.push_back(std::make_shared<Circle>(Point{0, .5}, .2));
     PlayState play_state = PlayState::playing();  // Some planners now return no trajectory in halt
     PlanRequest request{RobotInstant{{}, {}, RJ::now()},
                         MotionCommand{"collect"},
@@ -285,10 +287,10 @@ TEST(Planning, collect_random) {
         world_state.ball.velocity =
             Point{TestingUtils::random(&gen, -.3, .3), TestingUtils::random(&gen, -1.0, 0.1)};
         world_state.ball.timestamp = RJ::now();
-        ShapeSet obstacles;
+        std::vector<std::shared_ptr<Shape>> obstacles;
         int num_obstacles = TestingUtils::random(&gen, 2, 5);
         for (int j = 0; j < num_obstacles; j++) {
-            obstacles.add(std::make_shared<Circle>(
+            obstacles.push_back(std::make_shared<Circle>(
                 Point{TestingUtils::random(&gen, -2.0, 2.0), TestingUtils::random(&gen, 0.5, 1.5)},
                 .2));
         }
@@ -326,8 +328,8 @@ TEST(Planning, settle_basic) {
     world_state.ball.position = Point{1, 1};
     world_state.ball.velocity = Point{-1, -1.5};
     world_state.ball.timestamp = RJ::now();
-    ShapeSet obstacles;
-    obstacles.add(std::make_shared<Circle>(Point{.5, .5}, .2));
+    std::vector<std::shared_ptr<Shape>> obstacles;
+    obstacles.push_back(std::make_shared<Circle>(Point{.5, .5}, .2));
     PlayState play_state = PlayState::playing();  // Some planners now return no trajectory in halt
     PlanRequest request{RobotInstant{{}, {}, RJ::now()},
                         MotionCommand{"settle"},
@@ -354,8 +356,8 @@ TEST(Planning, settle_pointless_obs) {
     world_state.ball.position = Point{1, 3};
     world_state.ball.velocity = Point{-.1, -1};
     world_state.ball.timestamp = RJ::now();
-    ShapeSet obstacles;
-    obstacles.add(std::make_shared<Circle>(Point{-1, 1.0}, .2));
+    std::vector<std::shared_ptr<Shape>> obstacles;
+    obstacles.push_back(std::make_shared<Circle>(Point{-1, 1.0}, .2));
     PlayState play_state = PlayState::playing();  // Some planners now return no trajectory in halt
     PlanRequest request{RobotInstant{{}, {}, RJ::now()},
                         MotionCommand{"settle"},
@@ -388,10 +390,10 @@ TEST(Planning, settle_random) {
         world_state.ball.velocity =
             Point{TestingUtils::random(&gen, -.3, .3), TestingUtils::random(&gen, -2.0, -1.0)};
         world_state.ball.timestamp = RJ::now();
-        ShapeSet obstacles;
+        std::vector<std::shared_ptr<Shape>> obstacles;
         int num_obstacles = TestingUtils::random(&gen, 0, 3);
         for (int j = 0; j < num_obstacles; j++) {
-            obstacles.add(std::make_shared<Circle>(
+            obstacles.push_back(std::make_shared<Circle>(
                 Point{TestingUtils::random(&gen, -2.0, 2.0), TestingUtils::random(&gen, .5, 1.5)},
                 .2));
         }
