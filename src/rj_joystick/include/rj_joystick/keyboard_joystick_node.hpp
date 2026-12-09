@@ -3,8 +3,8 @@
 #include <map>
 
 #include <SDL2/SDL.h>
-
 #include <rclcpp/rclcpp.hpp>
+
 #include <sensor_msgs/msg/joy.hpp>
 
 #include "rj_joystick/input_map.hpp"
@@ -31,7 +31,6 @@ private:
     double left_joy_damped_percent_;
     double right_joy_percent_;
     double right_joy_damped_percent_;
-
 
     static const std::map<SDL_Scancode, AxisBinding> kAxisMap;
     static const std::map<SDL_Scancode, size_t> kButtonMap;

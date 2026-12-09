@@ -8,9 +8,7 @@
 
 namespace joystick {
 
-constexpr float lerp(float a, float b, float t) {
-    return a + t * (b - a);
-}
+constexpr float lerp(float a, float b, float t) { return a + t * (b - a); }
 
 ManualControlNode::ManualControlNode()
     : rclcpp::Node("manual_control"),
@@ -20,12 +18,12 @@ ManualControlNode::ManualControlNode()
       previous_power_buttons_(kNumShells),
       has_command_(kNumShells, false) {
     ManualControlParams p{};
-      p.left_x_multiplier = declare_required_param<double>(
-          *this, "left_x_multiplier", "Left joystick x-axis multiplier");
-      p.left_y_multiplier = declare_required_param<double>(
-          *this, "left_y_multiplier", "Left joystick y-axis multiplier");
-      p.right_x_multiplier = declare_required_param<double>(
-          *this, "right_x_multiplier", "Right joystick x-axis multiplier");
+    p.left_x_multiplier = declare_required_param<double>(*this, "left_x_multiplier",
+                                                         "Left joystick x-axis multiplier");
+    p.left_y_multiplier = declare_required_param<double>(*this, "left_y_multiplier",
+                                                         "Left joystick y-axis multiplier");
+    p.right_x_multiplier = declare_required_param<double>(*this, "right_x_multiplier",
+                                                          "Right joystick x-axis multiplier");
     p.kick_power_increment = declare_required_param<double>(
         *this, "kick_power_increment", "Kick power change per button press, 0-1");
     p.dribble_power_increment = declare_required_param<double>(
@@ -105,14 +103,10 @@ ManualControlNode::ManualControlNode()
                 command.kick = (-1 * msg->axes.at(joystick::axis::kTriggerRight)) > kTriggerCutoff;
                 command.chip = msg->buttons.at(joystick::button::kLeftShoulder) != 0;
 
-                const bool kick_increase =
-                    msg->buttons.at(joystick::button::kDpadRight) != 0;
-                const bool kick_decrease =
-                    msg->buttons.at(joystick::button::kDpadLeft) != 0;
-                const bool dribble_increase =
-                    msg->buttons.at(joystick::button::kDpadUp) != 0;
-                const bool dribble_decrease =
-                    msg->buttons.at(joystick::button::kDpadDown) != 0;
+                const bool kick_increase = msg->buttons.at(joystick::button::kDpadRight) != 0;
+                const bool kick_decrease = msg->buttons.at(joystick::button::kDpadLeft) != 0;
+                const bool dribble_increase = msg->buttons.at(joystick::button::kDpadUp) != 0;
+                const bool dribble_decrease = msg->buttons.at(joystick::button::kDpadDown) != 0;
                 auto& previous_buttons = previous_power_buttons_.at(i);
 
                 if (kick_increase && !previous_buttons[0]) {

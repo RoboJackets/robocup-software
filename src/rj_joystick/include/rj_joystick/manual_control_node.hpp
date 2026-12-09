@@ -9,8 +9,8 @@
 
 #include <rj_control_msgs/msg/manipulator_setpoint.hpp>
 #include <rj_control_msgs/msg/motion_setpoint.hpp>
-#include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_geometry/point.hpp>
+#include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_joystick_msgs/srv/list_joysticks.hpp>
 #include <rj_joystick_msgs/srv/set_manual.hpp>
 #include <rj_ros_common/topic_names.hpp>
@@ -34,8 +34,8 @@ struct ManualControlParams {
     double left_x_multiplier;
     double left_y_multiplier;
     double right_x_multiplier;
-    double kick_power_increment;          // 0-1
-    double dribble_power_increment;       // 0-1
+    double kick_power_increment;     // 0-1
+    double dribble_power_increment;  // 0-1
     bool kick_on_break_beam;
     double min_kick_speed;  // m/s
     double max_kick_speed;  // m/s

@@ -6,26 +6,18 @@
 
 namespace joystick {
 
-const std::map<SDL_Scancode, KeyboardJoystickNode::AxisBinding>
-    KeyboardJoystickNode::kAxisMap = {
-        {SDL_SCANCODE_W, {axis::kLeftY, 1.0f}},
-        {SDL_SCANCODE_S, {axis::kLeftY, -1.0f}},
-        {SDL_SCANCODE_A, {axis::kLeftX, 1.0f}},
-        {SDL_SCANCODE_D, {axis::kLeftX, -1.0f}},
-        {SDL_SCANCODE_Q, {axis::kRightX, 1.0f}},
-        {SDL_SCANCODE_E, {axis::kRightX, -1.0f}},
-        {SDL_SCANCODE_K, {axis::kTriggerRight, -1.0f}},
-    };
+const std::map<SDL_Scancode, KeyboardJoystickNode::AxisBinding> KeyboardJoystickNode::kAxisMap = {
+    {SDL_SCANCODE_W, {axis::kLeftY, 1.0f}},         {SDL_SCANCODE_S, {axis::kLeftY, -1.0f}},
+    {SDL_SCANCODE_A, {axis::kLeftX, 1.0f}},         {SDL_SCANCODE_D, {axis::kLeftX, -1.0f}},
+    {SDL_SCANCODE_Q, {axis::kRightX, 1.0f}},        {SDL_SCANCODE_E, {axis::kRightX, -1.0f}},
+    {SDL_SCANCODE_K, {axis::kTriggerRight, -1.0f}},
+};
 
 const std::map<SDL_Scancode, size_t> KeyboardJoystickNode::kButtonMap = {
-    {SDL_SCANCODE_J, button::kLeftShoulder},
-    {SDL_SCANCODE_LSHIFT, button::kLeftStick},
-    {SDL_SCANCODE_SPACE, button::kRightShoulder},
-    {SDL_SCANCODE_RSHIFT, button::kRightShoulder},
-    {SDL_SCANCODE_UP, button::kDpadUp},
-    {SDL_SCANCODE_DOWN, button::kDpadDown},
-    {SDL_SCANCODE_LEFT, button::kDpadLeft},
-    {SDL_SCANCODE_RIGHT, button::kDpadRight},
+    {SDL_SCANCODE_J, button::kLeftShoulder},      {SDL_SCANCODE_LSHIFT, button::kLeftStick},
+    {SDL_SCANCODE_SPACE, button::kRightShoulder}, {SDL_SCANCODE_RSHIFT, button::kRightShoulder},
+    {SDL_SCANCODE_UP, button::kDpadUp},           {SDL_SCANCODE_DOWN, button::kDpadDown},
+    {SDL_SCANCODE_LEFT, button::kDpadLeft},       {SDL_SCANCODE_RIGHT, button::kDpadRight},
 };
 
 KeyboardJoystickNode::KeyboardJoystickNode() : rclcpp::Node("keyboard_joy") {
@@ -38,10 +30,14 @@ KeyboardJoystickNode::KeyboardJoystickNode() : rclcpp::Node("keyboard_joy") {
     const auto interval =
         declare_required_param<double>(*this, "publish_interval", "Joy publish interval, s");
 
-    left_joy_percent_ = declare_required_param<double>(*this, "left_joy_percent", "Left joystick percent");
-    left_joy_damped_percent_ = declare_required_param<double>(*this, "left_joy_damped_percent", "Left joystick damped percent");
-    right_joy_percent_ = declare_required_param<double>(*this, "right_joy_percent", "Right joystick percent");
-    right_joy_damped_percent_ = declare_required_param<double>(*this, "right_joy_damped_percent", "Right joystick damped percent");
+    left_joy_percent_ =
+        declare_required_param<double>(*this, "left_joy_percent", "Left joystick percent");
+    left_joy_damped_percent_ = declare_required_param<double>(*this, "left_joy_damped_percent",
+                                                              "Left joystick damped percent");
+    right_joy_percent_ =
+        declare_required_param<double>(*this, "right_joy_percent", "Right joystick percent");
+    right_joy_damped_percent_ = declare_required_param<double>(*this, "right_joy_damped_percent",
+                                                               "Right joystick damped percent");
 
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS) != 0) {
         throw std::runtime_error(SDL_GetError());
