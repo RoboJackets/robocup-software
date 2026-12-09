@@ -18,19 +18,6 @@ RefereeBase::RefereeBase(const std::string& name) : Node{name} {
 
     pub_timer_ = create_wall_timer(100ms, [this]() { send(); });
 
-    game_settings_pub_ = create_publisher<GameSettings::Msg>(referee::topics::kGameSettingsTopic,
-                                                             rclcpp::QoS(1).transient_local());
-
-    set_game_settings_srv_ = create_service<SetGameSettingsSrv>(
-        referee::topics::kGameSettingsSrv,
-        [this](SetGameSettingsSrv::Request::SharedPtr request,
-               SetGameSettingsSrv::Response::SharedPtr /*response*/) {
-            game_settings_ = request->game_settings;
-            has_game_settings_ = true;
-            game_settings_pub_->publish(game_settings_);
-            send();
-        });
-
     world_state_sub_ = create_subscription<WorldState::Msg>(
         vision_filter::topics::kWorldStateTopic, rclcpp::QoS(1),
         [this](WorldState::Msg::ConstSharedPtr msg) {
@@ -46,6 +33,14 @@ RefereeBase::RefereeBase(const std::string& name) : Node{name} {
         [this](FieldDimensions::Msg::ConstSharedPtr msg) {
             field_dimensions_ = *msg;
             has_field_dimensions_ = true;
+            send();
+        });
+
+    game_settings_sub_ = create_subscription<GameSettings::Msg>(
+        referee::topics::kGameSettingsTopic, rclcpp::QoS(1).transient_local(),
+        [this](GameSettings::Msg::ConstSharedPtr msg) {
+            game_settings_ = *msg;
+            has_game_settings_ = true;
             send();
         });
 }

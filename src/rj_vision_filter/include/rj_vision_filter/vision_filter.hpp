@@ -7,7 +7,6 @@
 #include <vector>
 
 #include <rclcpp/rclcpp.hpp>
-#include <rclcpp/subscription.hpp>
 
 #include <rj_common/field_dimensions.hpp>
 #include <rj_common/game_settings.hpp>

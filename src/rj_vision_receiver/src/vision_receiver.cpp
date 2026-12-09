@@ -48,6 +48,7 @@ VisionReceiver::VisionReceiver() : Node{"vision_receiver"}, port_{-1}, socket_{i
 
     rclcpp::TypeAdapter<FieldDimensions, FieldDimensions::Msg>::convert_to_ros_message(
         FieldDimensions::kDefaultDimensions, field_dimensions_);
+
     field_dimensions_pub_->publish(field_dimensions_);
 
     game_settings_sub_ = create_subscription<GameSettings::Msg>(

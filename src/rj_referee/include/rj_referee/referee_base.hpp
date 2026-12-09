@@ -1,8 +1,6 @@
 #pragma once
 
-#include <rclcpp/publisher.hpp>
 #include <rclcpp/rclcpp.hpp>
-#include <rclcpp/subscription.hpp>
 
 #include <rj_common/field_dimensions.hpp>
 #include <rj_common/game_settings.hpp>
@@ -18,7 +16,6 @@
 #include <rj_referee_msgs/msg/play_state.hpp>
 #include <rj_referee_msgs/msg/team_color.hpp>
 #include <rj_referee_msgs/msg/team_info.hpp>
-#include <rj_referee_msgs/srv/set_game_settings.hpp>
 #include <rj_vision_msgs/msg/field_dimensions.hpp>
 #include <rj_vision_msgs/msg/world_state.hpp>
 
@@ -27,8 +24,6 @@ namespace referee {
 using GoalieMsg = rj_referee_msgs::msg::GoalieID;
 using TeamColorMsg = rj_referee_msgs::msg::TeamColor;
 using TeamInfoMsg = rj_referee_msgs::msg::TeamInfo;
-using GameSettingsMsg = rj_referee_msgs::msg::GameSettings;
-using SetGameSettingsSrv = rj_referee_msgs::srv::SetGameSettings;
 
 /**
  * @brief Base class for both types of referee. Handles sending ROS messages to
@@ -199,12 +194,9 @@ private:
     rclcpp::Publisher<TeamInfo::Msg>::SharedPtr their_team_info_pub_;
     rclcpp::Publisher<PlayState::Msg>::SharedPtr play_state_pub_;
     rclcpp::Publisher<MatchState::Msg>::SharedPtr match_state_pub_;
-    rclcpp::Publisher<GameSettingsMsg>::SharedPtr game_settings_pub_;
     rclcpp::Subscription<WorldState::Msg>::SharedPtr world_state_sub_;
-    // rclcpp::Subscription<GameSettings::Msg>::SharedPtr game_settings_sub_;
+    rclcpp::Subscription<GameSettings::Msg>::SharedPtr game_settings_sub_;
     rclcpp::Subscription<FieldDimensions::Msg>::SharedPtr field_dimensions_sub_;
-
-    rclcpp::Service<SetGameSettingsSrv>::SharedPtr set_game_settings_srv_;
 
     rclcpp::TimerBase::SharedPtr pub_timer_;
 };
