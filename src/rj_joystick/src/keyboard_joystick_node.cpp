@@ -1,8 +1,8 @@
 #include "rj_joystick/keyboard_joystick_node.hpp"
 
-#include <rj_common/game_constants.hpp>
-#include <rj_common/ros_params.hpp>
-#include <rj_common/topic_names.hpp>
+#include <rj_geometry/ssl_robot_constants.hpp>
+#include <rj_ros_common/ros_params.hpp>
+#include <rj_ros_common/topic_names.hpp>
 
 namespace joystick {
 

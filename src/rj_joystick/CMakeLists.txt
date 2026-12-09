@@ -75,9 +75,7 @@ target_include_directories(keyboard_joystick_node
 
 ament_target_dependencies(keyboard_joystick_node
   PUBLIC
-  rclcpp
-  rj_common
-  sensor_msgs
+  ${RJ_JOYSTICK_DEPS}
 )
 
 install(

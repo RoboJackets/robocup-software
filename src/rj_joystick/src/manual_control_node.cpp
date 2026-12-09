@@ -1,13 +1,16 @@
 #include "rj_joystick/manual_control_node.hpp"
 
-#include <rj_common/game_constants.hpp>
-#include <rj_common/ros_params.hpp>
-#include <rj_common/topic_names.hpp>
-#include <rj_common/utils.hpp>
+#include <rj_geometry/ssl_robot_constants.hpp>
+#include <rj_ros_common/ros_params.hpp>
+#include <rj_ros_common/topic_names.hpp>
 
 #include "rj_joystick/input_map.hpp"
 
 namespace joystick {
+
+constexpr float lerp(float a, float b, float t) {
+    return a + t * (b - a);
+}
 
 ManualControlNode::ManualControlNode()
     : rclcpp::Node("manual_control"),

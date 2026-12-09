@@ -7,22 +7,14 @@
 
 #include <rclcpp/rclcpp.hpp>
 
-<<<<<<< HEAD
-#include <rj_msgs/msg/manipulator_setpoint.hpp>
-#include <rj_msgs/msg/motion_setpoint.hpp>
-#include <sensor_msgs/msg/joy.hpp>
-#include <rj_geometry/point.hpp>
-=======
 #include <rj_control_msgs/msg/manipulator_setpoint.hpp>
 #include <rj_control_msgs/msg/motion_setpoint.hpp>
 #include <rj_geometry/ssl_robot_constants.hpp>
+#include <rj_geometry/point.hpp>
 #include <rj_joystick_msgs/srv/list_joysticks.hpp>
 #include <rj_joystick_msgs/srv/set_manual.hpp>
 #include <rj_ros_common/topic_names.hpp>
-
-#include "rj_joystick/manual_control.hpp"
-#include "rj_joystick/sdl_manual_control.hpp"
->>>>>>> main
+#include <sensor_msgs/msg/joy.hpp>
 
 namespace joystick {
 
@@ -65,7 +57,6 @@ private:
     std::shared_ptr<ManualControlParams> params_;
     rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr param_callback_handle_;
 
-<<<<<<< HEAD
     std::vector<rclcpp::Subscription<sensor_msgs::msg::Joy>::SharedPtr> joy_subs_;
     std::vector<std::chrono::time_point<std::chrono::steady_clock>> last_command_times_;
     std::vector<double> kick_power_;
@@ -74,13 +65,6 @@ private:
     std::vector<std::array<bool, 4>> previous_power_buttons_;
     std::vector<bool> has_command_;
     rclcpp::TimerBase::SharedPtr tick_timer_;
-=======
-    std::vector<std::unique_ptr<ManualControllerProvider>> providers_;
-    std::map<ManualController*, std::optional<int>> controllers_;
-
-    rclcpp::Service<rj_joystick_msgs::srv::ListJoysticks>::SharedPtr list_joysticks_;
-    rclcpp::Service<rj_joystick_msgs::srv::SetManual>::SharedPtr set_manual_;
->>>>>>> main
 
     std::vector<rclcpp::Publisher<rj_control_msgs::msg::MotionSetpoint>::SharedPtr>
         motion_setpoint_pubs_;
