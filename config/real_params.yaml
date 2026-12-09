@@ -134,6 +134,9 @@
 /manual_control:
   ros__parameters:
     use_sim_time: false
+    left_x_multiplier: 1.0
+    left_y_multiplier: 1.0
+    right_x_multiplier: 1.0
     kick_on_break_beam: false
     kick_power_increment: 0.1
     dribble_power_increment: 0.1

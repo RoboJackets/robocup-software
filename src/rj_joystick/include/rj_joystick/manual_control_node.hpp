@@ -15,6 +15,29 @@
 
 namespace joystick {
 
+// Represents a command to be interpreted into motion and manipulator setpoints.
+struct ControllerCommand {
+    rj_geometry::Point translation;
+    double rotation = 0;
+    bool kick = false;
+    bool chip = false;
+    double kick_power = 0;
+    double dribble_power = 0;
+};
+
+// Read from the /manual_control section of the params YAML and shared with
+// the SDL controllers (see ManualControlNode).
+struct ManualControlParams {
+    double left_x_multiplier;
+    double left_y_multiplier;
+    double right_x_multiplier;
+    double kick_power_increment;          // 0-1
+    double dribble_power_increment;       // 0-1
+    bool kick_on_break_beam;
+    double min_kick_speed;  // m/s
+    double max_kick_speed;  // m/s
+};
+
 /**
  * Keeps track of joysticks (and other manual control methods) and assigning them to robots.
  * Publishes on manipulator and motion setpoints, only for the robots being controlled.

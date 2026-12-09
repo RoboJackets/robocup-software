@@ -17,6 +17,12 @@ ManualControlNode::ManualControlNode()
       previous_power_buttons_(kNumShells),
       has_command_(kNumShells, false) {
     ManualControlParams p{};
+      p.left_x_multiplier = declare_required_param<double>(
+          *this, "left_x_multiplier", "Left joystick x-axis multiplier");
+      p.left_y_multiplier = declare_required_param<double>(
+          *this, "left_y_multiplier", "Left joystick y-axis multiplier");
+      p.right_x_multiplier = declare_required_param<double>(
+          *this, "right_x_multiplier", "Right joystick x-axis multiplier");
     p.kick_power_increment = declare_required_param<double>(
         *this, "kick_power_increment", "Kick power change per button press, 0-1");
     p.dribble_power_increment = declare_required_param<double>(
@@ -36,7 +42,13 @@ ManualControlNode::ManualControlNode()
             ManualControlParams updated = *params_;
             for (const auto& param : params) {
                 const auto& name = param.get_name();
-                if (name == "kick_power_increment") {
+                if (name == "left_x_multiplier") {
+                    updated.left_x_multiplier = param.as_double();
+                } else if (name == "left_y_multiplier") {
+                    updated.left_y_multiplier = param.as_double();
+                } else if (name == "right_x_multiplier") {
+                    updated.right_x_multiplier = param.as_double();
+                } else if (name == "kick_power_increment") {
                     updated.kick_power_increment = param.as_double();
                 } else if (name == "dribble_power_increment") {
                     updated.dribble_power_increment = param.as_double();
@@ -49,6 +61,12 @@ ManualControlNode::ManualControlNode()
                 }
             }
 
+            if (updated.left_x_multiplier < 0 || updated.left_y_multiplier < 0 ||
+                updated.right_x_multiplier < 0) {
+                result.successful = false;
+                result.reason = "joystick multipliers must be nonnegative";
+                return result;
+            }
             if (updated.min_kick_speed < 0 || updated.max_kick_speed < 0) {
                 result.successful = false;
                 result.reason = "manual control speeds must be nonnegative";
@@ -75,9 +93,12 @@ ManualControlNode::ManualControlNode()
             [this, i](const sensor_msgs::msg::Joy::SharedPtr msg) {
                 last_command_times_.at(i) = std::chrono::steady_clock::now();
                 ControllerCommand command;
-                command.translation.x() = -msg->axes.at(joystick::axis::kLeftX);
-                command.translation.y() = msg->axes.at(joystick::axis::kLeftY);
-                command.rotation = msg->axes.at(joystick::axis::kRightX);
+                command.translation.x() =
+                    -msg->axes.at(joystick::axis::kLeftX) * params_->left_x_multiplier;
+                command.translation.y() =
+                    msg->axes.at(joystick::axis::kLeftY) * params_->left_y_multiplier;
+                command.rotation =
+                    msg->axes.at(joystick::axis::kRightX) * params_->right_x_multiplier;
                 command.kick = (-1 * msg->axes.at(joystick::axis::kTriggerRight)) > kTriggerCutoff;
                 command.chip = msg->buttons.at(joystick::button::kLeftShoulder) != 0;
 
