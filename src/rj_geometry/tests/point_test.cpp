@@ -2,7 +2,6 @@
 
 #include <gtest/gtest.h>
 
-#include "rj_geometry/point_eigen.hpp"
 #include "rj_geometry/util.hpp"
 
 using namespace std;
@@ -11,13 +10,6 @@ using namespace rj_geometry;
 bool point_equal(Point p1, Point p2) {
     return nearly_equal(p1.x(), p2.x(), 1e-4) && nearly_equal(p1.y(), p2.y(), 1e-4);
 }
-TEST(Point, eigen_round_trip) {
-    Eigen::Vector2d p = to_eigen(Point(1.0, 2.0));
-    ASSERT_EQ(p(0), 1.0);
-    ASSERT_EQ(p(1), 2.0);
-    ASSERT_EQ(point_from_eigen(p), Point(1.0, 2.0));
-}
-
 TEST(Point, operators) {
     // Test +, - operator
     Point expected;

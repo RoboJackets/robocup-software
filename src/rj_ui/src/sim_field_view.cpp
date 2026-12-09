@@ -4,7 +4,6 @@
 #include <QMouseEvent>
 #include <QPainter>
 
-#include <rj_geometry/point_qt.hpp>
 #include <rj_ros_common/topic_names.hpp>
 #include <rj_ui_msgs/msg/ball_placement.hpp>
 #include <rj_ui_msgs/msg/robot_placement.hpp>
@@ -39,7 +38,7 @@ void SimFieldView::mousePressEvent(QMouseEvent* me) {
     }
 
     rj_geometry::Point pos =
-        _worldToTeam * _screenToWorld * rj_geometry::point_from_qpoint(me->pos());
+        _worldToTeam * _screenToWorld * point_from_qpoint(me->pos());
 
     std::shared_ptr<rj_ui::UIFrame> frame = currentFrame();
     if (me->button() == Qt::LeftButton && frame) {
@@ -91,7 +90,7 @@ void SimFieldView::mouseMoveEvent(QMouseEvent* me) {
     FieldView::mouseMoveEvent(me);
     switch (drag_mode_) {
         case DRAG_SHOOT:
-            drag_point_ = _worldToTeam * _screenToWorld * rj_geometry::point_from_qpoint(me->pos());
+            drag_point_ = _worldToTeam * _screenToWorld * point_from_qpoint(me->pos());
             break;
 
         case DRAG_PLACE:
@@ -109,7 +108,7 @@ void SimFieldView::mouseMoveEvent(QMouseEvent* me) {
 }
 
 void SimFieldView::drag_ball(const QPoint& screen_pos) {
-    set_ball_position(_screenToWorld * rj_geometry::point_from_qpoint(screen_pos));
+    set_ball_position(_screenToWorld * point_from_qpoint(screen_pos));
 }
 
 void SimFieldView::set_ball_position(const rj_geometry::Point& field_pos) {
@@ -132,7 +131,7 @@ void SimFieldView::set_ball_velocity(const rj_geometry::Point& shot) {
 
 void SimFieldView::drag_robot(const QPoint& screen_pos, int robot_id, bool is_blue) {
     set_robot_pose(
-        rj_geometry::Pose(_screenToWorld * rj_geometry::point_from_qpoint(screen_pos), 0), robot_id,
+        rj_geometry::Pose(_screenToWorld * point_from_qpoint(screen_pos), 0), robot_id,
         is_blue);
 }
 

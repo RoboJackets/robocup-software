@@ -14,7 +14,6 @@
 #include <QStyleOption>
 
 #include <rj_geometry/point.hpp>
-#include <rj_geometry/point_qt.hpp>
 #include <rj_geometry/transform_matrix.hpp>
 #include <rj_geometry/util.hpp>
 #include <rj_vision_filter/field_dimensions.hpp>
@@ -70,7 +69,7 @@ void FieldView::enterEvent(QEvent* /*event*/) { _posLabel->setVisible(true); }
 void FieldView::mouseMoveEvent(QMouseEvent* me) {
     _posLabel->move(QPoint(me->pos().x() - 45, me->pos().y() + 17));
     rj_geometry::Point pos =
-        _worldToTeam * _screenToWorld * rj_geometry::point_from_qpoint(me->pos());
+        _worldToTeam * _screenToWorld * point_from_qpoint(me->pos());
     QString s = "X: ";
     s += QString::number(std::round(pos.x() * 100) / 100);
     s += " Y: ";
