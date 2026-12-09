@@ -8,13 +8,13 @@ namespace joystick {
 
 const std::map<SDL_Scancode, KeyboardJoystickNode::AxisBinding>
     KeyboardJoystickNode::kAxisMap = {
-        {SDL_SCANCODE_W, {axis::kLeftX, -1.0f}},
-        {SDL_SCANCODE_S, {axis::kLeftX, 1.0f}},
-        {SDL_SCANCODE_A, {axis::kLeftY, -1.0f}},
-        {SDL_SCANCODE_D, {axis::kLeftY, 1.0f}},
-        {SDL_SCANCODE_Q, {axis::kRightX, -1.0f}},
-        {SDL_SCANCODE_E, {axis::kRightX, 1.0f}},
-        {SDL_SCANCODE_K, {axis::kTriggerRight, 1.0f}},
+        {SDL_SCANCODE_W, {axis::kLeftY, 1.0f}},
+        {SDL_SCANCODE_S, {axis::kLeftY, -1.0f}},
+        {SDL_SCANCODE_A, {axis::kLeftX, 1.0f}},
+        {SDL_SCANCODE_D, {axis::kLeftX, -1.0f}},
+        {SDL_SCANCODE_Q, {axis::kRightX, 1.0f}},
+        {SDL_SCANCODE_E, {axis::kRightX, -1.0f}},
+        {SDL_SCANCODE_K, {axis::kTriggerRight, -1.0f}},
     };
 
 const std::map<SDL_Scancode, size_t> KeyboardJoystickNode::kButtonMap = {
