@@ -3,6 +3,7 @@
 #include <memory>
 #include <set>
 
+#include <rj_geometry/field_dimensions.hpp>
 #include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_protos/state/ssl_gc_referee_message.pb.h>
 #include <rj_radio/robot_status.hpp>
@@ -11,7 +12,6 @@
 #include <rj_referee/play_state.hpp>
 #include <rj_referee/team_info.hpp>
 #include <rj_time/time.hpp>
-#include <rj_vision_filter/field_dimensions.hpp>
 #include <rj_vision_filter/world_state.hpp>
 
 #include "rj_ui/debug_drawer.hpp"

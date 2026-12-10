@@ -5,9 +5,9 @@
 #include <rclcpp/rclcpp.hpp>
 #include <spdlog/spdlog.h>
 
+#include <rj_geometry/field_dimensions.hpp>
 #include <rj_strategy_msgs/msg/waller.hpp>
 #include <rj_strategy_msgs/srv/waller.hpp>
-#include <rj_vision_filter/field_dimensions.hpp>
 #include <rj_vision_filter/world_state.hpp>
 
 #include "rj_strategy/coordinator/waller.hpp"

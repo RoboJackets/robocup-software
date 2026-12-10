@@ -2,11 +2,11 @@
 
 #include <vector>
 
+#include <rj_geometry/field_dimensions.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_motion_primitives/planning/instant.hpp>
 #include <rj_motion_primitives/planning/trajectory.hpp>
 #include <rj_planning/primitives/robot_constraints.hpp>
-#include <rj_vision_filter/field_dimensions.hpp>
 
 #include "rj_planning/obstacle_set.hpp"
 #include "rj_planning/planners/path_planner.hpp"

@@ -4,13 +4,13 @@
 
 #include <rclcpp/rclcpp.hpp>
 
+#include <rj_geometry/field_dimensions.hpp>
 #include <rj_geometry/shape_set.hpp>
 #include <rj_referee/game_settings.hpp>
 #include <rj_referee/play_state.hpp>
 #include <rj_referee_msgs/msg/game_settings.hpp>
 #include <rj_referee_msgs/msg/goalie_id.hpp>
 #include <rj_ros_common/topic_names.hpp>
-#include <rj_vision_filter/field_dimensions.hpp>
 #include <rj_vision_filter/world_state.hpp>
 #include <rj_vision_msgs/msg/field_dimensions.hpp>
 
