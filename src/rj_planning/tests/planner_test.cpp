@@ -3,12 +3,12 @@
 #include <gtest/gtest.h>
 #include <rclcpp/rclcpp.hpp>
 
+#include <rj_geometry/field_dimensions.hpp>
 #include <rj_geometry/pose.hpp>
 #include <rj_motion_primitives/planning/instant.hpp>
 #include <rj_motion_primitives/planning/motion_command.hpp>
 #include <rj_motion_primitives/planning/trajectory.hpp>
 #include <rj_referee/play_state.hpp>
-#include <rj_vision_filter/field_dimensions.hpp>
 
 #include "rj_planning/plan_request.hpp"
 #include "rj_planning/planners/collect_path_planner.hpp"

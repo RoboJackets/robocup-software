@@ -6,11 +6,11 @@
 
 #include <rclcpp/rclcpp.hpp>
 
+#include <rj_geometry/field_dimensions.hpp>
 #include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_ros_common/topic_names.hpp>
 #include <rj_strategy_msgs/msg/marking.hpp>
 #include <rj_strategy_msgs/srv/marking.hpp>
-#include <rj_vision_filter/field_dimensions.hpp>
 #include <rj_vision_filter/world_state.hpp>
 #include <rj_vision_msgs/msg/world_state.hpp>
 

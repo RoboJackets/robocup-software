@@ -9,8 +9,8 @@
 #include <rclcpp/rclcpp.hpp>
 
 #include <rj_config_client/config_client.hpp>
+#include <rj_geometry/field_dimensions.hpp>
 #include <rj_protos/vision/ssl_vision_wrapper.pb.h>
-#include <rj_vision_filter/field_dimensions.hpp>
 #include <rj_vision_msgs/msg/detection_frame.hpp>
 
 #include "rj_vision_receiver/vision_parsing.hpp"

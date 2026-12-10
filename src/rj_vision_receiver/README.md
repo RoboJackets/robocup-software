@@ -27,7 +27,7 @@ Map package relationships before adding, deleting, or moving code. Dependency di
 
 | Field | Details |
 | --- | --- |
-| **Depends on** | rclcpp, boost, rj_vision_msgs, rj_vision_filter (`FieldDimensions`), rj_protos, rj_config_client, rj_ros_common. The rj_vision_filter dependency points upward: the receiver comes before the filter in the pipeline but depends on it only for the `FieldDimensions` class. Moving `FieldDimensions` to a lower package would remove it (follow-up, not done here) |
+| **Depends on** | rclcpp, boost, rj_vision_msgs, rj_geometry (`FieldDimensions`), rj_protos, rj_config_client, rj_ros_common. `FieldDimensions` used to live in rj_vision_filter, which made the receiver depend on the package after it in the pipeline; it now lives in rj_geometry |
 | **Depended on by** | No package links against it. At runtime rj_vision_filter subscribes to `/vision_receiver/detection_frame`, and rj_config_server receives field dimensions through `/config/set_field_dimensions`. Launched by `soccer.launch.py` and `test_motion.launch.py` |
 
 

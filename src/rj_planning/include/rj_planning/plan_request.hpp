@@ -5,6 +5,7 @@
 #include <utility>
 
 #include <rj_debug/ros_debug_drawer.hpp>
+#include <rj_geometry/field_dimensions.hpp>
 #include <rj_geometry/ssl_ball_constants.hpp>
 #include <rj_geometry/ssl_robot_constants.hpp>
 #include <rj_motion_primitives/planning/instant.hpp>
@@ -15,7 +16,6 @@
 #include <rj_planning/planning_params.hpp>
 #include <rj_planning/primitives/motion_constraints.hpp>
 #include <rj_planning/primitives/robot_constraints.hpp>
-#include <rj_vision_filter/field_dimensions.hpp>
 #include <rj_vision_filter/world_state.hpp>
 
 #include "rj_planning/global_state.hpp"
