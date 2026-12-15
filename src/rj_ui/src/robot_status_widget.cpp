@@ -103,20 +103,18 @@ void RobotStatusWidget::setShowstopper(bool showstopper) {
     }
 }
 
-void RobotStatusWidget::load(const RobotStatus& status,
+void RobotStatusWidget::load(const rj_radio_msgs::msg::RobotStatus& status,
                              const std::optional<rj_common::UIRobot>& maybe_robot, bool blueTeam) {
-    setShellID(status.shell_id);
+    setShellID(status.robot_id);
     setBlueTeam(blueTeam);
-    setRobotModel(status.version == RobotStatus::HardwareVersion::kSimulated   ? "Simulation"
-                  : status.version == RobotStatus::HardwareVersion::kFleet2018 ? "RJ2018"
-                                                                               : "Unknown Bot");
-    setHasRadio(status.timestamp != RJ::Time{});
+    setRobotModel("RJ2025");
+    setHasRadio(status.timestamp != rclcpp::Time(0));
     setHasVision(maybe_robot.has_value());
 
     QStringList errors;
     bool motorFault = false;
-    for (size_t i = 0; i < status.motors_healthy.size(); ++i) {
-        const bool faulty = !status.motors_healthy[i];
+    for (size_t i = 0; i < 5; ++i) {
+        const bool faulty = true;
         motorFault = motorFault || faulty;
         if (i < 4)
             setWheelFault(static_cast<int>(i), faulty);
@@ -125,17 +123,7 @@ void RobotStatusWidget::load(const RobotStatus& status,
         if (faulty) errors << QString("Motor Fault %1").arg(static_cast<int>(i));
     }
 
-    const bool kickerFault = status.kicker == RobotStatus::KickerState::kFailed;
-    setKickerState(status.kicker == RobotStatus::KickerState::kCharged);
-    if (kickerFault) errors << "Kicker Fault";
-    setHasBall(status.has_ball);
+    setHasBall(status.has_ball_sense);
 
-    const float battery =
-        status.version == RobotStatus::HardwareVersion::kSimulated
-            ? 1.0f
-            : static_cast<float>(kRJ2015BatteryProfile.get_charge_level(status.battery_voltage));
-    setBatteryLevel(battery);
-    setErrorText(errors.join(", "));
-    setShowstopper(!maybe_robot.has_value() || motorFault || kickerFault || battery < 0.25f ||
-                   !status.fpga_healthy);
+    setBatteryLevel(status.battery_voltage);
 }

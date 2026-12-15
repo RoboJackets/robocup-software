@@ -1,16 +1,12 @@
 #pragma once
 
-#include <array>
 #include <optional>
 #include <string>
-#include <utility>
 #include <vector>
 
-#include "rj_common/control/motion_setpoint.hpp"
+#include <rj_radio_msgs/msg/robot_status.hpp>
+
 #include "rj_common/debug_drawings.hpp"
-#include "rj_common/radio/robot_status.hpp"
-#include "rj_common/robot_intent.hpp"
-#include "rj_common/time.hpp"
 #include "rj_common/world_state.hpp"
 
 namespace rj_common {
@@ -19,20 +15,19 @@ enum BallSenseStatus { kNoBall = 0, kHasBall, kDazzled, kFailed };
 enum MotorStatus { kGood = 0, kFault };
 
 struct UIRobot {
-    UIRobot(int shell_id, const RobotState& state, const std::optional<RobotStatus>& status) {
+    UIRobot(int shell_id, const RobotState& state,
+            const std::optional<rj_radio_msgs::msg::RobotStatus>& status) {
         this->shell_id = shell_id;
 
         position = state.pose.position();
         heading = state.pose.heading();
 
         if (status != std::nullopt) {
-            has_ball = status->has_ball;
+            has_ball = status->has_ball_sense;
             motors.resize(5);
             for (int i = 0; i < 5; i++) {
-                motors.at(i) = (status->motors_healthy[i] ? rj_common::MotorStatus::kGood
-                                                          : rj_common::MotorStatus::kFault);
+                motors.at(i) = rj_common::MotorStatus::kGood;
             }
-            kicker_ok = status->kicker != RobotStatus::KickerState::kFailed;
             battery = static_cast<float>(status->battery_voltage);
         }
     }
@@ -55,7 +50,7 @@ struct UIBall {
 struct UIFrame {
     std::vector<UIRobot> self;
     std::vector<UIRobot> opp;
-    std::vector<RobotStatus> radio_rx;
+    std::vector<rj_radio_msgs::msg::RobotStatus> radio_rx;
     std::optional<UIBall> ball_state;
     bool blue = true;
     bool defend_plus_x = false;

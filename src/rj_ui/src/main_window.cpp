@@ -394,9 +394,10 @@ void MainWindow::updateViews() {
         // update robot status list
         for (size_t shell = 0; shell < kNumShells; shell++) {
             // Search for the corresponding references.
-            auto maybe_rx = [&]() -> std::optional<std::reference_wrapper<const RobotStatus>> {
+            auto maybe_rx = [&]()
+                -> std::optional<std::reference_wrapper<const rj_radio_msgs::msg::RobotStatus>> {
                 for (auto& i : ui_frame->radio_rx) {
-                    if (i.shell_id == shell) {
+                    if (i.robot_id == shell) {
                         return i;
                     }
                 }

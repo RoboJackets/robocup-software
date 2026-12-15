@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace RadioMessage {
+namespace radio {
 
 struct RobotStatusMessage {
     static constexpr float BATTERY_SCALE_FACTOR = 0.09884f;
@@ -27,4 +27,4 @@ struct RobotStatusMessage {
     unsigned motor_errors : 5;
 } __attribute__((packed));
 
-}  // namespace RadioMessage
+}  // namespace radio

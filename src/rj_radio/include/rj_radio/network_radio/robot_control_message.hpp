@@ -2,9 +2,9 @@
 
 #include <cstdint>
 
-namespace RadioMessage {
+namespace radio {
 
-struct ControlMessage {
+struct RobotControlMessage {
     static constexpr float VELOCITY_SCALE_FACTOR = 1000.0f;
 
     // TODO: Determine the mapping for this
@@ -31,4 +31,4 @@ struct ControlMessage {
     unsigned role : 2;
 } __attribute__((packed));
 
-}  // namespace RadioMessage
+}  // namespace radio

@@ -1,7 +1,5 @@
 #pragma once
 
-#include <mutex>
-
 #include <boost/asio.hpp>
 #include <boost/bimap/bimap.hpp>
 #include <boost/bimap/multiset_of.hpp>
@@ -10,9 +8,6 @@
 #include <spdlog/spdlog.h>
 
 #include <rj_common/network.hpp>
-#include <rj_common/radio/messages/control_message.hpp>
-#include <rj_common/radio/messages/robot_status_message.hpp>
-#include <rj_common/radio/packet_convert.hpp>
 #include <rj_common/robot_intent.hpp>
 #include <rj_common/status.hpp>
 #include <rj_common/strategy/positions.hpp>
@@ -20,6 +15,8 @@
 #include <rj_geometry/util.hpp>
 #include <rj_radio_msgs/msg/alive_robots.hpp>
 
+#include "rj_radio/network_radio/robot_control_message.hpp"
+#include "rj_radio/network_radio/robot_status_message.hpp"
 #include "rj_radio/radio.hpp"
 
 namespace radio {
@@ -33,9 +30,9 @@ public:
 
 protected:
     // Send Control Message through the Base Station to the Robots
-    void send_control_message(uint8_t robot_id, const rj_control_msgs::msg::MotionSetpoint& motion,
-                              const rj_control_msgs::msg::ManipulatorSetpoint& manipulator,
-                              strategy::Positions role) override;
+    void send_control_message(
+        uint8_t robot_id, const rj_control_msgs::msg::MotionSetpoint& motion,
+        const rj_control_msgs::msg::ManipulatorSetpoint& manipulator) override;
 
     // Poll the asynchronous boost::asio receiver
     void poll_receive() override;
@@ -68,13 +65,13 @@ private:
     boost::asio::ip::udp::endpoint control_message_endpoint_ = boost::asio::ip::udp::endpoint(
         boost::asio::ip::address::from_string(kBaseStationAddress), kControlMessageSocketPort);
     // Buffer to send a set of control messages
-    std::vector<std::array<uint8_t, sizeof(RadioMessage::ControlMessage)>> send_buffers_{};
+    std::vector<std::array<uint8_t, sizeof(RobotControlMessage)>> send_buffers_{};
 
     // What local endpoint to expect robot statuses to be received at
     boost::asio::ip::udp::endpoint robot_status_endpoint_ = boost::asio::ip::udp::endpoint(
         boost::asio::ip::address::from_string("0.0.0.0"), kRobotStatusMessageSocketPort);
     // Buffer for an incoming robot status from the base station
-    std::array<uint8_t, sizeof(RadioMessage::RobotStatusMessage)> robot_status_buffer_{};
+    std::array<uint8_t, sizeof(radio::RobotStatusMessage)> robot_status_buffer_{};
 
     // Where local endpoint to expect alive robots to be received at
     boost::asio::ip::udp::endpoint alive_robots_endpoint_ = boost::asio::ip::udp::endpoint(

@@ -1,9 +1,9 @@
 #pragma once
 
 #include <memory>
-#include <set>
 
 #include <rj_protos/state/ssl_gc_referee_message.pb.h>
+#include <rj_radio_msgs/msg/robot_status.hpp>
 
 #include "rj_common/control/motion_setpoint.hpp"
 #include "rj_common/debug_drawer.hpp"
@@ -11,7 +11,6 @@
 #include "rj_common/game_settings.hpp"
 #include "rj_common/game_state.hpp"
 #include "rj_common/planning/trajectory.hpp"
-#include "rj_common/radio/robot_status.hpp"
 #include "rj_common/robot_intent.hpp"
 #include "rj_common/team_info.hpp"
 #include "rj_common/time.hpp"
@@ -45,7 +44,10 @@ public:
             const auto& status = robot_status.at(shell);
 
             // Only add the robot to the frame if it recently sent a radio packet
-            if (RJ::now() - status.timestamp < kDropRobotThreshold) {
+            RJ::Time status_time;
+            rclcpp::TypeAdapter<RJ::Time, rclcpp::Time>::convert_to_custom(status.timestamp,
+                                                                           status_time);
+            if (RJ::now() - status_time < kDropRobotThreshold) {
                 frame->radio_rx.push_back(status);
             }
 
@@ -96,7 +98,7 @@ public:
     // Planning -> Motion control
     std::array<planning::Trajectory, kNumShells> trajectories;
     // Radio -> Gameplay
-    std::array<RobotStatus, kNumShells> robot_status;
+    std::array<rj_radio_msgs::msg::RobotStatus, kNumShells> robot_status;
     // Coach -> Positions
     // TODO(sid-parikh) Delete Robot_Positions UI stuff
     std::array<uint32_t, kNumShells> robot_positions;

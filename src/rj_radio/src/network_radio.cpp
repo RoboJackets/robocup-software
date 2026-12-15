@@ -1,15 +1,17 @@
 #include "rj_radio/network_radio.hpp"
 
+#include "rj_radio/network_radio/conversions.hpp"
+
 using namespace boost::asio;
 using ip::udp;
 
 namespace radio {
 
 NetworkRadio::NetworkRadio()
-    : control_message_socket_(io_service_),
+    : send_buffers_(kNumShells),
+      control_message_socket_(io_service_),
       robot_status_socket_(io_service_),
-      alive_robots_socket_(io_service_),
-      send_buffers_(kNumShells) {
+      alive_robots_socket_(io_service_) {
     control_message_socket_.open(udp::v4());
     control_message_socket_.bind(udp::endpoint(udp::v4(), kControlMessageSocketPort));
 
@@ -42,15 +44,20 @@ void NetworkRadio::start_alive_robots_receive() {
 
 void NetworkRadio::send_control_message(
     uint8_t robot_id, const rj_control_msgs::msg::MotionSetpoint& motion,
-    const rj_control_msgs::msg::ManipulatorSetpoint& manipulator, strategy::Positions role) {
+    const rj_control_msgs::msg::ManipulatorSetpoint& manipulator) {
     // Build the control packet for this robot.
-    std::array<uint8_t, sizeof(RadioMessage::ControlMessage)>& forward_packet_buffer =
+    std::array<uint8_t, sizeof(RobotControlMessage)>& forward_packet_buffer =
         send_buffers_[robot_id];
 
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
-    auto* body = reinterpret_cast<RadioMessage::ControlMessage*>(&forward_packet_buffer[0]);
-
-    ConvertTx::ros_to_rtp(manipulator, motion, robot_id, body, role, blue_team(), hardware_params_);
+    auto* body = reinterpret_cast<RobotControlMessage*>(&forward_packet_buffer[0]);
+    rclcpp::TypeAdapter<RobotControlMessage, radio::NetworkRadioCommand>::convert_to_custom(
+        radio::NetworkRadioCommand{
+            static_cast<int>(robot_id),
+            std::make_shared<rj_control_msgs::msg::MotionSetpoint>(motion),
+            std::make_shared<rj_control_msgs::msg::ManipulatorSetpoint>(manipulator),
+            hardware_params_},
+        *body);
 
     control_message_socket_.async_send_to(
         boost::asio::buffer(forward_packet_buffer), control_message_endpoint_,
@@ -66,9 +73,7 @@ void NetworkRadio::poll_receive() {
     io_service_.poll();
 }
 
-void NetworkRadio::switch_team(bool blue_team) {
-    // TODO (Nate): Send some command to the base station to switch teams.
-}
+void NetworkRadio::switch_team([[maybe_unused]] bool blue_team) {}
 
 void NetworkRadio::receive_robot_status(const boost::system::error_code& error, size_t num_bytes) {
     if (static_cast<bool>(error)) {
@@ -76,24 +81,21 @@ void NetworkRadio::receive_robot_status(const boost::system::error_code& error, 
         start_robot_status_receive();
         return;
     }
-    if (num_bytes != sizeof(RadioMessage::RobotStatusMessage)) {
-        SPDLOG_ERROR("Invalid packet length: expected {}, got {}",
-                     sizeof(RadioMessage::RobotStatusMessage), num_bytes);
+    if (num_bytes != sizeof(RobotStatusMessage)) {
+        SPDLOG_ERROR("Invalid packet length: expected {}, got {}", sizeof(RobotStatusMessage),
+                     num_bytes);
         start_robot_status_receive();
         return;
     }
 
-    auto* msg = reinterpret_cast<RadioMessage::RobotStatusMessage*>(&robot_status_buffer_[0]);
+    rj_radio_msgs::msg::RobotStatus robot_status;
+    auto* msg = reinterpret_cast<RobotStatusMessage*>(&robot_status_buffer_[0]);
+    rclcpp::TypeAdapter<RobotStatusMessage,
+                        rj_radio_msgs::msg::RobotStatus>::convert_to_ros_message(*msg,
+                                                                                 robot_status);
 
     int robot_id = msg->robot_id;
-
-    // Extract the rtp to a regular struct.
-    rj_radio_msgs::msg::RobotStatus status_ros;
-    RobotStatus status;
-    ConvertRx::rtp_to_status(*msg, &status);
-    ConvertRx::status_to_ros(status, &status_ros);
-
-    publish_robot_status(robot_id, status_ros);
+    publish_robot_status(robot_id, robot_status);
 
     // Restart receiving
     start_robot_status_receive();
