@@ -20,7 +20,7 @@ RefereeBase::RefereeBase(const std::string& name) : Node{name}, config_client_{t
 
     world_state_sub_ = create_subscription<WorldState::Msg>(
         vision_filter::topics::kWorldStateTopic, rclcpp::QoS(1),
-        [this](WorldState::Msg::ConstSharedPtr msg) {
+        [this](const WorldState::Msg::ConstSharedPtr& msg) {
             WorldState world_state;
             rclcpp::TypeAdapter<WorldState, WorldState::Msg>::convert_to_custom(*msg, world_state);
             if (spin_kick_detector(world_state.ball.position)) {

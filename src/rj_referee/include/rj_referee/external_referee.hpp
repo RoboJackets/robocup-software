@@ -8,7 +8,6 @@
 #include <thread>
 #include <vector>
 
-#include <boost/algorithm/string/predicate.hpp>
 #include <boost/asio.hpp>
 #include <boost/config.hpp>
 #include <fmt/ostream.h>
@@ -20,7 +19,6 @@
 #include <rj_ros_common/topic_names.hpp>
 #include <rj_vision_filter/world_state.hpp>
 #include <rj_vision_msgs/msg/raw_protobuf.hpp>
-#include <unistd.h>
 
 #include "rj_referee/match_state.hpp"
 #include "rj_referee/play_state.hpp"
@@ -73,7 +71,7 @@ private:
     static constexpr size_t kRecvBufferSize = std::numeric_limits<uint16_t>::max() + 1;
     std::array<char, kRecvBufferSize> recv_buffer_{};
 
-    boost::asio::io_service io_service_;
+    boost::asio::io_context io_context_;
     boost::asio::ip::udp::socket asio_socket_;
     boost::asio::ip::udp::endpoint sender_endpoint_;
 
@@ -85,7 +83,5 @@ private:
 
     std::string param_team_name_;
 };
-
-void spin_external_referee();
 
 }  // namespace referee

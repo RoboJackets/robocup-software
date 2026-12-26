@@ -14,8 +14,7 @@ namespace referee {
  * @brief Responsible for handling "quick actions" (UI start/stop/restart
  * buttons) for fake matches.
  *
- * Exposes quick commands and restarts on @ref
- * referee::topics::kQuickCommandsSrv and @ref
+ * Exposes quick commands on @ref referee::topics::kQuickCommandsSrv.
  */
 class InternalReferee : public RefereeBase {
 public:
