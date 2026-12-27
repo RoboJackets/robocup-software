@@ -6,7 +6,6 @@
 #include <spdlog/spdlog.h>
 
 #include <rj_geometry/pose.hpp>
-#include <rj_geometry/shape_set.hpp>
 #include <rj_motion_primitives/planning/instant.hpp>
 #include <rj_motion_primitives/planning/trajectory.hpp>
 

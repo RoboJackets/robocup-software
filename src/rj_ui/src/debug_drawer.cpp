@@ -39,7 +39,7 @@ void DebugDrawer::draw_polygon(const std::vector<rj_geometry::Point>& pts, const
 
 void DebugDrawer::draw_polygon(const rj_geometry::Polygon& polygon, const QColor& qc,
                                const QString& layer) {
-    this->draw_polygon(polygon.vertices, qc, layer);
+    this->draw_polygon(polygon.vertices(), qc, layer);
 }
 
 void DebugDrawer::draw_circle(rj_geometry::Point center, float radius, const QColor& qc,
@@ -63,37 +63,31 @@ void DebugDrawer::draw_arc(const rj_geometry::Arc& arc, const QColor& qc, const 
     current_.arcs.push_back(dbg);
 }
 
-void DebugDrawer::draw_shape(const std::shared_ptr<rj_geometry::Shape>& obs, const QColor& color,
+void DebugDrawer::draw_shape(const rj_geometry::Shape& obs, const QColor& color,
                              const QString& layer) {
-    std::shared_ptr<rj_geometry::Circle> circ_obs =
-        std::dynamic_pointer_cast<rj_geometry::Circle>(obs);
-    std::shared_ptr<rj_geometry::Polygon> poly_obs =
-        std::dynamic_pointer_cast<rj_geometry::Polygon>(obs);
-    std::shared_ptr<rj_geometry::CompositeShape> comp_obs =
-        std::dynamic_pointer_cast<rj_geometry::CompositeShape>(obs);
-    std::shared_ptr<rj_geometry::Rect> rect_obs = std::dynamic_pointer_cast<rj_geometry::Rect>(obs);
+    const auto* circ_obs = dynamic_cast<const rj_geometry::Circle*>(&obs);
+    const auto* poly_obs = dynamic_cast<const rj_geometry::Polygon*>(&obs);
+    const auto* comp_obs = dynamic_cast<const rj_geometry::CompositeShape*>(&obs);
+    const auto* rect_obs = dynamic_cast<const rj_geometry::Rect*>(&obs);
     if (circ_obs) {
-        draw_circle(circ_obs->center, circ_obs->radius(), color, layer);
+        draw_circle(circ_obs->center(), circ_obs->radius(), color, layer);
     } else if (poly_obs) {
-        draw_polygon(poly_obs->vertices, color, layer);
+        draw_polygon(poly_obs->vertices(), color, layer);
     } else if (rect_obs) {
-        std::vector<rj_geometry::Point> points = {
-            rj_geometry::Point{rect_obs->minx(), rect_obs->miny()},
-            rj_geometry::Point{rect_obs->maxx(), rect_obs->miny()},
-            rj_geometry::Point{rect_obs->maxx(), rect_obs->maxy()},
-            rj_geometry::Point{rect_obs->minx(), rect_obs->maxy()}};
-        draw_polygon(points.data(), static_cast<int>(points.size()), color, layer);
+        draw_polygon(rj_geometry::Polygon(*rect_obs), color, layer);
     } else if (comp_obs) {
-        for (const std::shared_ptr<rj_geometry::Shape>& subshape : comp_obs->subshapes()) {
-            draw_shape(subshape, color, layer);
+        for (const auto& subshape : comp_obs->subshapes()) {
+            draw_shape(*subshape, color, layer);
         }
     }
 }
 
-void DebugDrawer::draw_shape_set(const rj_geometry::ShapeSet& shapes, const QColor& color,
-                                 const QString& layer) {
-    for (auto& shape : shapes.shapes()) {
-        draw_shape(shape, color, layer);
+void DebugDrawer::draw_shape_set(const std::vector<std::shared_ptr<rj_geometry::Shape>>& shapes,
+                                 const QColor& color, const QString& layer) {
+    for (const auto& shape : shapes) {
+        if (shape != nullptr) {
+            draw_shape(*shape, color, layer);
+        }
     }
 }
 

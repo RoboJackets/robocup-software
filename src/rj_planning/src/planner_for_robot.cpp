@@ -172,10 +172,11 @@ PlanRequest PlannerForRobot::make_request(const RobotIntent& intent) {
     const auto start = RobotInstant{robot.pose, robot.velocity, robot.timestamp};
 
     const auto def_area_obstacles = global_state_.def_area_obstacles();
-    rj_geometry::ShapeSet field_obstacles = intent.local_obstacles;
+    std::vector<std::shared_ptr<rj_geometry::Shape>> field_obstacles = intent.local_obstacles;
     const bool is_goalie = goalie_id == robot_id_;
     if (!is_goalie) {
-        field_obstacles.add(def_area_obstacles);
+        field_obstacles.insert(field_obstacles.end(), def_area_obstacles.begin(),
+                               def_area_obstacles.end());
     }
 
     const std::shared_ptr<const PlanningParams>& params = params_;

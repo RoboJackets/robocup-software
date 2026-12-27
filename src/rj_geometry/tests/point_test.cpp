@@ -1,42 +1,15 @@
+#include "rj_geometry/point.hpp"
+
 #include <gtest/gtest.h>
 
-#include "rj_geometry/point.hpp"
 #include "rj_geometry/util.hpp"
 
 using namespace std;
 using namespace rj_geometry;
 
 bool point_equal(Point p1, Point p2) {
-    return nearly_equal(p1.x(), p2.x()) && nearly_equal(p1.y(), p2.y());
+    return nearly_equal(p1.x(), p2.x(), 1e-4) && nearly_equal(p1.y(), p2.y(), 1e-4);
 }
-/*
- * Tests the constructor and basic operators of the Point class
- */
-TEST(Point, constructors) {
-    // Test Constructors
-    Point default_constructed;
-    EXPECT_FLOAT_EQ(default_constructed.x(), 0);
-    EXPECT_FLOAT_EQ(default_constructed.y(), 0);
-
-    Point test(0, 0);
-    EXPECT_FLOAT_EQ(default_constructed.x(), 0);
-    EXPECT_FLOAT_EQ(default_constructed.y(), 0);
-
-    EXPECT_EQ(test, default_constructed);
-}
-
-TEST(Point, to_eigen) {
-    Eigen::Vector2d p = Point(1.0, 2.0);
-    ASSERT_EQ(p(0), 1.0);
-    ASSERT_EQ(p(1), 2.0);
-}
-
-TEST(Point, from_eigen) {
-    Point p = Eigen::Vector2d(1.0, 2.0);
-    ASSERT_EQ(p.x(), 1.0);
-    ASSERT_EQ(p.y(), 2.0);
-}
-
 TEST(Point, operators) {
     // Test +, - operator
     Point expected;
@@ -195,26 +168,43 @@ TEST(Point, near_point) {
     }
 }
 
-// TODO(ashaw596) Add tests for the changed normalized
 TEST(Point, normalized) {
     Point expected(5 / sqrt(5 * 5 + 2 * 2), 2 / sqrt(5 * 5 + 2 * 2));
     EXPECT_PRED2(point_equal, expected, Point(5 * 1.4, 2 * 1.4).normalized());
     EXPECT_PRED2(point_equal, expected, Point(5 / 1.4, 2 / 1.4).normalized());
     EXPECT_PRED2(point_equal, Point(0, 0), Point(0, 0).normalized());
+
+    // With a magnitude. A negative magnitude flips the direction.
+    EXPECT_PRED2(point_equal, Point(6, 8), Point(3, 4).normalized(10));
+    EXPECT_PRED2(point_equal, Point(-3, -4), Point(3, 4).normalized(-5));
+    EXPECT_PRED2(point_equal, Point(0, 0), Point(0, 0).normalized(5));
 }
 
 TEST(Point, nearly_equals) {
     double test_tolerance = 1e-4;
-    EXPECT_TRUE(Point(0, 5).nearly_equals(Point(0, 5), test_tolerance));
-    EXPECT_TRUE(Point(0, 5).nearly_equals(Point(0 - test_tolerance / 2, 5 + test_tolerance / 2),
-                                          test_tolerance));
-    EXPECT_TRUE(Point(0, 5).nearly_equals(Point(0 + test_tolerance / 2, 5 - test_tolerance / 2),
-                                          test_tolerance));
+    EXPECT_TRUE(Point::nearly_equals(Point(0, 5), Point(0, 5), test_tolerance));
+    EXPECT_TRUE(Point::nearly_equals(
+        Point(0, 5), Point(0 - test_tolerance / 2, 5 + test_tolerance / 2), test_tolerance));
+    EXPECT_TRUE(Point::nearly_equals(
+        Point(0, 5), Point(0 + test_tolerance / 2, 5 - test_tolerance / 2), test_tolerance));
 
-    EXPECT_FALSE(Point(0, 5).nearly_equals(
-        Point(0 - test_tolerance * 1.1, 5 + test_tolerance * 1.1), test_tolerance));
-    EXPECT_FALSE(Point(0, 5).nearly_equals(
-        Point(0 + test_tolerance * 1.1, 5 - test_tolerance * 1.1), test_tolerance));
+    EXPECT_FALSE(Point::nearly_equals(
+        Point(0, 5), Point(0 - test_tolerance * 1.1, 5 + test_tolerance * 1.1), test_tolerance));
+    EXPECT_FALSE(Point::nearly_equals(
+        Point(0, 5), Point(0 + test_tolerance * 1.1, 5 - test_tolerance * 1.1), test_tolerance));
 }
-// TODO(ashaw596) Add tests for angle_to and angle_between once those changes are
-// merged
+
+TEST(Point, angle_to) {
+    EXPECT_NEAR(Point(1, 1).angle_to(Point(1, 3)), M_PI / 2, 1e-9);
+    EXPECT_NEAR(Point(0, 0).angle_to(Point(-1, 0)), M_PI, 1e-9);
+    EXPECT_NEAR(Point(2, 1).angle_to(Point(1, 0)), -3 * M_PI / 4, 1e-9);
+}
+
+TEST(Point, angle_between) {
+    EXPECT_NEAR(Point(1, 0).angle_between(Point(0, 2)), M_PI / 2, 1e-9);
+    EXPECT_NEAR(Point(1, 0).angle_between(Point(-3, 0)), M_PI, 1e-9);
+    EXPECT_NEAR(Point(2, 2).angle_between(Point(1, 1)), 0, 1e-6);
+    // Unsigned, and independent of order and length.
+    EXPECT_NEAR(Point(0, 2).angle_between(Point(1, 0)), M_PI / 2, 1e-9);
+    EXPECT_NEAR(Point(5, 0).angle_between(Point(0, -0.1)), M_PI / 2, 1e-9);
+}

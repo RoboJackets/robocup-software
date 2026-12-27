@@ -12,7 +12,6 @@ find_package(ament_cmake REQUIRED)
 # find_package(<dependency> REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(eigen3_cmake_module REQUIRED)
-find_package(Qt5 COMPONENTS Core REQUIRED)
 find_package(fmt REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 find_package(std_msgs REQUIRED)
@@ -27,12 +26,11 @@ set(RJ_GEOMETRY_DEPS
 )
 
 add_library(${PROJECT_NAME} SHARED
-  src/arc.cpp
   src/circle.cpp
   src/composite_shape.cpp
   src/line.cpp
-  src/point.cpp
   src/polygon.cpp
+  src/ray.cpp
   src/rect.cpp
   src/segment.cpp
   src/stadium_shape.cpp
@@ -48,14 +46,12 @@ target_include_directories(${PROJECT_NAME}
 
 ament_target_dependencies(${PROJECT_NAME}
   PUBLIC
-  Qt5
   ${RJ_GEOMETRY_DEPS}
 )
 
 target_link_libraries(${PROJECT_NAME}
   PUBLIC
   Eigen3::Eigen
-  Qt5::Core
   fmt
   ${CMAKE_DL_LIBS}
 )
@@ -75,7 +71,6 @@ install(
 )
 
 ament_export_dependencies(
-  Qt5Core
   ${RJ_GEOMETRY_DEPS}
 )
 
@@ -83,15 +78,18 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
 
   set(RJ_GEOMETRY_TESTS
-     arc_test
      circle_test
      composite_shape_test
      line_test
      point_test
+     polygon_test
      pose_test
+     ray_test
      rect_test
      segment_test
+     stadium_shape_test
      transform_matrix_test
+     util_test
   )
 
   foreach(TEST IN LISTS RJ_GEOMETRY_TESTS)

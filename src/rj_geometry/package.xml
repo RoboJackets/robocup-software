@@ -2,19 +2,16 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>rj_geometry</name>
-  <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="n8.wert.b@gmail.com">n8w3rt</maintainer>
-  <license>TODO: License declaration</license>
+  <version>1.0.0</version>
+  <description>Geometry primitives and shapes (Point, Pose, Segment, Line, Ray, Rect, Circle, Polygon, CompositeShape, ...) shared across the RoboJackets SSL stack.</description>
+  <maintainer email="r.koulen.p@gmail.com">rhkoulen</maintainer>
+  <license>Apache-2.0</license>
 
   <depend>eigen3_cmake_modules</depend>
-  <depend>qt5</depend>
   <depend>fmt</depend>
   <depend>eigen3</depend>
   <depend>std_msgs</depend>
   <depend>rclcpp</depend>
-
-  
   <depend>rj_geometry_msgs</depend>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

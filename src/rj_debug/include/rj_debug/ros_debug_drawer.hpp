@@ -25,10 +25,10 @@ public:
         frame_.layer = layer_;
     }
 
-    void draw_shapes(const rj_geometry::ShapeSet& shapes,
+    void draw_shapes(const std::vector<std::shared_ptr<rj_geometry::Shape>>& shapes,
                      const QColor& color = QColor::fromRgb(0, 0, 0, 0)) {
         rj_geometry_msgs::msg::ShapeSet shapes_msg;
-        rclcpp::TypeAdapter<rj_geometry::ShapeSet,
+        rclcpp::TypeAdapter<std::vector<std::shared_ptr<rj_geometry::Shape>>,
                             rj_geometry_msgs::msg::ShapeSet>::convert_to_ros_message(shapes,
                                                                                      shapes_msg);
         frame_.shapes.push_back(rj_drawing_msgs::build<rj_drawing_msgs::msg::DrawShapes>()
@@ -76,7 +76,11 @@ public:
 
     void draw_stadium(const rj_geometry::StadiumShape& stadium,
                       const QColor& color = QColor::fromRgb(0, 0, 0, 0)) {
-        this->draw_shapes(stadium.drawshapes(), color);
+        std::vector<std::shared_ptr<rj_geometry::Shape>> parts;
+        for (const auto& subshape : stadium.subshapes()) {
+            parts.push_back(subshape->clone());
+        }
+        this->draw_shapes(parts, color);
     }
 
     void draw_segment(const rj_geometry::Segment& segment,

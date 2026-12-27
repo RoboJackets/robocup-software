@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <stdexcept>
 
 #include <spdlog/spdlog.h>
@@ -231,7 +232,8 @@ public:
     /**
      * @brief Check whether all poses in two trajectories are nearly equal.
      */
-    static bool nearly_equal(const Trajectory& a, const Trajectory& b, double tolerance = 1e-6);
+    static bool nearly_equals(const Trajectory& a, const Trajectory& b,
+                              std::optional<double> tolerance = std::nullopt);
 
     /**
      * @brief Get the first instant in the past, or crash if the path is empty.

@@ -67,7 +67,8 @@ GlobalState::GlobalState(rclcpp::Node* node) {
     auto lock = std::lock_guard(last_goalie_id_mutex_);
     return last_goalie_id_;
 }
-[[nodiscard]] rj_geometry::ShapeSet GlobalState::def_area_obstacles() const {
+[[nodiscard]] std::vector<std::shared_ptr<rj_geometry::Shape>> GlobalState::def_area_obstacles()
+    const {
     auto lock = std::lock_guard(last_def_area_obstacles_mutex_);
     return last_def_area_obstacles_;
 }
@@ -80,7 +81,7 @@ GlobalState::GlobalState(rclcpp::Node* node) {
     return last_field_dimensions_;
 }
 
-rj_geometry::ShapeSet GlobalState::create_defense_area_obstacles() {
+std::vector<std::shared_ptr<rj_geometry::Shape>> GlobalState::create_defense_area_obstacles() {
     // need field dimensions and to be initialized for this to
     // work
     // Create defense areas as rectangular area obstacles
@@ -106,14 +107,8 @@ rj_geometry::ShapeSet GlobalState::create_defense_area_obstacles() {
                   last_field_dimensions_.their_defense_area_padded(slack_around_box))
             : std::make_shared<rj_geometry::Rect>(last_field_dimensions_.their_defense_area());
 
-    // Combine both defense areas into ShapeSet
-    rj_geometry::ShapeSet def_area_obstacles{};
-    def_area_obstacles.add(our_defense_area);
-    def_area_obstacles.add(our_goal_area);
-    def_area_obstacles.add(their_defense_area);
-    def_area_obstacles.add(their_goal_area);
-
-    return def_area_obstacles;
+    // Combine both defense areas
+    return {our_defense_area, our_goal_area, their_defense_area, their_goal_area};
 }
 
 void GlobalState::set_field_obstacles() {

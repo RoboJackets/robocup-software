@@ -45,9 +45,9 @@ std::optional<RobotIntent> RobotFactoryPosition::derived_get_task([
 
     if (task.has_value() && current_play_state_.is_kickoff() &&
         !client_handles_->kicker_picker->is_selected()) {
-        task->local_obstacles.add(
+        task->local_obstacles.push_back(
             std::make_shared<rj_geometry::Rect>(field_dimensions_.their_half()));
-        task->local_obstacles.add(std::make_shared<rj_geometry::Circle>(
+        task->local_obstacles.push_back(std::make_shared<rj_geometry::Circle>(
             field_dimensions_.center_field_loc(), field_dimensions_.center_radius()));
     }
 

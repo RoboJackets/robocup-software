@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <iterator>
 #include <memory>
@@ -16,7 +17,7 @@
 #include <rj_geometry/pose.hpp>
 #include <rj_geometry/rect.hpp>
 #include <rj_geometry/segment.hpp>
-#include <rj_geometry/shape_set.hpp>
+#include <rj_geometry/shape.hpp>
 #include <rj_geometry_msgs/msg/line.hpp>
 #include <rj_geometry_msgs/msg/point.hpp>
 #include <rj_geometry_msgs/msg/polygon.hpp>
@@ -90,18 +91,21 @@ struct TypeAdapter<rj_geometry::Line, rj_geometry_msgs::msg::Line> {
     using ros_message_type = rj_geometry_msgs::msg::Line;
 
     static void convert_to_ros_message(const custom_type& source, ros_message_type& destination) {
-        for (size_t i = 0; i < source.pt.size(); ++i) {
+        const std::array<rj_geometry::Point, 2> points = source.points();
+        for (size_t i = 0; i < points.size(); ++i) {
             rclcpp::TypeAdapter<rj_geometry::Point, rj_geometry_msgs::msg::Point>::
-                convert_to_ros_message(source.pt[i], destination.pt[i]);
+                convert_to_ros_message(points[i], destination.pt[i]);
         }
     }
 
     static void convert_to_custom(const ros_message_type& source, custom_type& destination) {
-        for (size_t i = 0; i < source.pt.size(); ++i) {
+        std::array<rj_geometry::Point, 2> points;
+        for (size_t i = 0; i < points.size(); ++i) {
             rclcpp::TypeAdapter<rj_geometry::Point,
                                 rj_geometry_msgs::msg::Point>::convert_to_custom(source.pt[i],
-                                                                                 destination.pt[i]);
+                                                                                 points[i]);
         }
+        destination = rj_geometry::Line(points[0], points[1]);
     }
 };
 
@@ -134,18 +138,23 @@ struct TypeAdapter<rj_geometry::Rect, rj_geometry_msgs::msg::Rect> {
     using ros_message_type = rj_geometry_msgs::msg::Rect;
 
     static void convert_to_ros_message(const custom_type& source, ros_message_type& destination) {
-        for (size_t i = 0; i < source.pt.size(); ++i) {
+        // Rect.msg still stores the diagonal in pt. The C++ type exposes that pair through
+        // corners().
+        const std::array<rj_geometry::Point, 2> corners = source.corners();
+        for (size_t i = 0; i < corners.size(); ++i) {
             rclcpp::TypeAdapter<rj_geometry::Point, rj_geometry_msgs::msg::Point>::
-                convert_to_ros_message(source.pt[i], destination.pt[i]);
+                convert_to_ros_message(corners[i], destination.pt[i]);
         }
     }
 
     static void convert_to_custom(const ros_message_type& source, custom_type& destination) {
-        for (size_t i = 0; i < source.pt.size(); ++i) {
+        std::array<rj_geometry::Point, 2> corners;
+        for (size_t i = 0; i < corners.size(); ++i) {
             rclcpp::TypeAdapter<rj_geometry::Point,
                                 rj_geometry_msgs::msg::Point>::convert_to_custom(source.pt[i],
-                                                                                 destination.pt[i]);
+                                                                                 corners[i]);
         }
+        destination = rj_geometry::Rect(corners[0], corners[1]);
     }
 };
 
@@ -158,7 +167,7 @@ struct TypeAdapter<rj_geometry::Circle, rj_geometry_msgs::msg::Circle> {
     static void convert_to_ros_message(const custom_type& source, ros_message_type& destination) {
         rj_geometry_msgs::msg::Point center;
         rclcpp::TypeAdapter<rj_geometry::Point,
-                            rj_geometry_msgs::msg::Point>::convert_to_ros_message(source.center,
+                            rj_geometry_msgs::msg::Point>::convert_to_ros_message(source.center(),
                                                                                   center);
         destination =
             rj_geometry_msgs::build<rj_geometry_msgs::msg::Circle>().center(center).radius(
@@ -181,8 +190,8 @@ struct TypeAdapter<rj_geometry::Polygon, rj_geometry_msgs::msg::Polygon> {
 
     static void convert_to_ros_message(const custom_type& source, ros_message_type& destination) {
         destination.points.clear();
-        destination.points.reserve(source.vertices.size());
-        for (const auto& vertex : source.vertices) {
+        destination.points.reserve(source.vertices().size());
+        for (const auto& vertex : source.vertices()) {
             rj_geometry_msgs::msg::Point point;
             rclcpp::TypeAdapter<rj_geometry::Point,
                                 rj_geometry_msgs::msg::Point>::convert_to_ros_message(vertex,
@@ -192,27 +201,34 @@ struct TypeAdapter<rj_geometry::Polygon, rj_geometry_msgs::msg::Polygon> {
     }
 
     static void convert_to_custom(const ros_message_type& source, custom_type& destination) {
-        destination.vertices.clear();
-        destination.vertices.reserve(source.points.size());
+        std::vector<rj_geometry::Point> vertices;
+        vertices.reserve(source.points.size());
         for (const auto& point : source.points) {
             rj_geometry::Point vertex;
             rclcpp::TypeAdapter<rj_geometry::Point,
                                 rj_geometry_msgs::msg::Point>::convert_to_custom(point, vertex);
-            destination.vertices.push_back(std::move(vertex));
+            vertices.push_back(std::move(vertex));
         }
+        destination = rj_geometry::Polygon(std::move(vertices));
     }
 };
 
+/**
+ * I dislike that ShapeSet msg still exists, but some pieces of code use it. We don't need a class
+ * that wraps a vector, but I suppose we need a msg that wraps arrays, especially since the list of
+ * Shapes is dynamically typed.
+ */
 template <>
-struct TypeAdapter<rj_geometry::ShapeSet, rj_geometry_msgs::msg::ShapeSet> {
+struct TypeAdapter<std::vector<std::shared_ptr<rj_geometry::Shape>>,
+                   rj_geometry_msgs::msg::ShapeSet> {
     using is_specialized = std::true_type;
-    using custom_type = rj_geometry::ShapeSet;
+    using custom_type = std::vector<std::shared_ptr<rj_geometry::Shape>>;
     using ros_message_type = rj_geometry_msgs::msg::ShapeSet;
 
     static void convert_to_ros_message(const custom_type& source, ros_message_type& destination) {
         destination = ros_message_type{};
         // This is definitely a bit sketchy. We have to explicitly check each shape's type.
-        for (const auto& shape : source.shapes()) {
+        for (const auto& shape : source) {
             if (const auto* as_rect = dynamic_cast<rj_geometry::Rect*>(shape.get())) {
                 rj_geometry_msgs::msg::Rect rect;
                 rclcpp::TypeAdapter<rj_geometry::Rect,
@@ -230,8 +246,7 @@ struct TypeAdapter<rj_geometry::ShapeSet, rj_geometry_msgs::msg::ShapeSet> {
                     convert_to_ros_message(*as_polygon, polygon);
                 destination.polygons.emplace_back(std::move(polygon));
             } else {
-                throw std::invalid_argument(
-                    "Object in ShapeSet has invalid type in conversion to ROS type");
+                throw std::invalid_argument("Shape has invalid type in conversion to ROS type");
             }
         }
     }
@@ -239,26 +254,26 @@ struct TypeAdapter<rj_geometry::ShapeSet, rj_geometry_msgs::msg::ShapeSet> {
     static void convert_to_custom(const ros_message_type& source, custom_type& destination) {
         destination = custom_type{};
         std::transform(
-            source.rectangles.begin(), source.rectangles.end(),
-            std::back_inserter(destination.shapes()), [](const auto& rect) {
-                rj_geometry::Rect converted;
+            source.rectangles.begin(), source.rectangles.end(), std::back_inserter(destination),
+            [](const auto& rect) {
+                rj_geometry::Rect converted({}, {});
                 rclcpp::TypeAdapter<rj_geometry::Rect,
                                     rj_geometry_msgs::msg::Rect>::convert_to_custom(rect,
                                                                                     converted);
                 return std::make_shared<rj_geometry::Rect>(std::move(converted));
             });
         std::transform(
-            source.circles.begin(), source.circles.end(), std::back_inserter(destination.shapes()),
+            source.circles.begin(), source.circles.end(), std::back_inserter(destination),
             [](const auto& circle) {
-                rj_geometry::Circle converted;
-                rclcpp::TypeAdapter<rj_geometry::Circle,
-                                    rj_geometry_msgs::msg::Circle>::convert_to_custom(circle,
-                                                                                      converted);
-                return std::make_shared<rj_geometry::Circle>(std::move(converted));
+                rj_geometry::Point center;
+                rclcpp::TypeAdapter<rj_geometry::Point,
+                                    rj_geometry_msgs::msg::Point>::convert_to_custom(circle.center,
+                                                                                     center);
+                return std::make_shared<rj_geometry::Circle>(center, circle.radius);
             });
         std::transform(
-            source.polygons.begin(), source.polygons.end(),
-            std::back_inserter(destination.shapes()), [](const auto& polygon) {
+            source.polygons.begin(), source.polygons.end(), std::back_inserter(destination),
+            [](const auto& polygon) {
                 rj_geometry::Polygon converted;
                 rclcpp::TypeAdapter<rj_geometry::Polygon,
                                     rj_geometry_msgs::msg::Polygon>::convert_to_custom(polygon,

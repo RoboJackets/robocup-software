@@ -167,7 +167,7 @@ TEST(Trajectory, SubTrajectory) {
         RobotInstant bc = traj.evaluate(t1).value();
 
         Trajectory sub = traj.sub_trajectory(t0, t1);
-        EXPECT_TRUE(Trajectory::nearly_equal(sub, Trajectory{{ab, b, bc}}));
+        EXPECT_TRUE(Trajectory::nearly_equals(sub, Trajectory{{ab, b, bc}}));
     }
 
     {
@@ -176,7 +176,7 @@ TEST(Trajectory, SubTrajectory) {
         RobotInstant bc = traj.evaluate(t0).value();
 
         Trajectory sub = traj.sub_trajectory(t0, t1);
-        EXPECT_TRUE(Trajectory::nearly_equal(sub, Trajectory{{bc, c}}));
+        EXPECT_TRUE(Trajectory::nearly_equals(sub, Trajectory{{bc, c}}));
     }
 
     {
@@ -185,7 +185,7 @@ TEST(Trajectory, SubTrajectory) {
         RobotInstant bc = traj.evaluate(t0).value();
 
         Trajectory sub = traj.sub_trajectory(t0, t1);
-        EXPECT_TRUE(Trajectory::nearly_equal(sub, Trajectory{{c}}));
+        EXPECT_TRUE(Trajectory::nearly_equals(sub, Trajectory{{c}}));
     }
 }
 
@@ -196,7 +196,7 @@ TEST(Trajectory, SubTrajectoryEndpoints) {
     Trajectory traj{{a, b, c}};
 
     Trajectory sub = traj.sub_trajectory(RJ::Time(0s), RJ::Time(4s));
-    EXPECT_TRUE(Trajectory::nearly_equal(sub, Trajectory{{a, b, c}}));
+    EXPECT_TRUE(Trajectory::nearly_equals(sub, Trajectory{{a, b, c}}));
 }
 
 TEST(Trajectory, Combining) {
@@ -209,7 +209,7 @@ TEST(Trajectory, Combining) {
 
     Trajectory combined(std::move(traj_1), traj_2);
     EXPECT_TRUE(traj_1.empty()) << "Should have moved out of the first trajectory";
-    EXPECT_TRUE(Trajectory::nearly_equal(combined, Trajectory{{a, b, c}}));
+    EXPECT_TRUE(Trajectory::nearly_equals(combined, Trajectory{{a, b, c}}));
 }
 
 TEST(Trajectory, CombiningFail) {
