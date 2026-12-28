@@ -4,10 +4,10 @@
 #include <rclcpp_action/rclcpp_action.hpp>
 #include <spdlog/spdlog.h>
 
+#include <rj_geometry/field_dimensions.hpp>
 #include <rj_motion_primitives/planning/instant.hpp>
 #include <rj_planning_msgs/action/robot_move.hpp>
 #include <rj_time/time.hpp>
-#include <rj_vision_filter/field_dimensions.hpp>
 #include <rj_vision_filter/world_state.hpp>
 
 #include "rj_strategy/agent/position.hpp"

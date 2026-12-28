@@ -6,10 +6,10 @@
 #include <utility>
 #include <vector>
 
+#include <rj_geometry/field_dimensions.hpp>
 #include <rj_motion_primitives/robot_intent.hpp>
 #include <rj_radio/robot_status.hpp>
 #include <rj_time/time.hpp>
-#include <rj_vision_filter/field_dimensions.hpp>
 #include <rj_vision_filter/world_state.hpp>
 
 #include "rj_ui/debug_drawings.hpp"

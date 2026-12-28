@@ -3,10 +3,10 @@
 #include <optional>
 #include <random>
 
+#include <rj_geometry/field_dimensions.hpp>
 #include <rj_motion_primitives/planning/trajectory.hpp>
 #include <rj_planning/obstacle_set.hpp>
 #include <rj_planning/primitives/motion_constraints.hpp>
-#include <rj_vision_filter/field_dimensions.hpp>
 
 #include "rj_planning/primitives/intermediate_params.hpp"
 #include "rj_planning/primitives/path_smoothing.hpp"

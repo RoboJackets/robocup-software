@@ -4,12 +4,12 @@
 
 #include <spdlog/spdlog.h>
 
+#include <rj_geometry/field_dimensions.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_motion_primitives/planning/instant.hpp>
 #include <rj_motion_primitives/planning/motion_command.hpp>
 #include <rj_motion_primitives/planning/trajectory.hpp>
 #include <rj_time/time.hpp>
-#include <rj_vision_filter/field_dimensions.hpp>
 
 #include "rj_planning/planners/path_planner.hpp"
 #include "rj_planning/planners/path_target_path_planner.hpp"

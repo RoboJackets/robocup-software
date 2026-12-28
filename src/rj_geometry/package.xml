@@ -16,6 +16,7 @@
 
   
   <depend>rj_geometry_msgs</depend>
+  <depend>rj_vision_msgs</depend>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

@@ -12,6 +12,7 @@
 #include <spdlog/spdlog.h>
 
 #include <rj_debug/ros_debug_drawer.hpp>
+#include <rj_geometry/field_dimensions.hpp>
 #include <rj_geometry/geometry_conversions.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_geometry/ssl_ball_constants.hpp>
@@ -22,7 +23,6 @@
 #include <rj_referee/play_state.hpp>
 #include <rj_ros_common/topic_names.hpp>
 #include <rj_time/time.hpp>
-#include <rj_vision_filter/field_dimensions.hpp>
 #include <rj_vision_filter/world_state.hpp>
 
 #include "rj_strategy/agent/position/overriding_positions.hpp"

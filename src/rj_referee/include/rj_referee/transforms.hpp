@@ -1,7 +1,7 @@
 #pragma once
 
+#include <rj_geometry/field_dimensions.hpp>
 #include <rj_geometry/transform_matrix.hpp>
-#include <rj_vision_filter/field_dimensions.hpp>
 
 namespace referee {
 

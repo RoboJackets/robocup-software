@@ -13,10 +13,10 @@
 #include <QStyle>
 #include <QStyleOption>
 
+#include <rj_geometry/field_dimensions.hpp>
 #include <rj_geometry/point.hpp>
 #include <rj_geometry/transform_matrix.hpp>
 #include <rj_geometry/util.hpp>
-#include <rj_vision_filter/field_dimensions.hpp>
 
 #include "rj_ui/ui_frame.hpp"
 

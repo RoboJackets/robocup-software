@@ -17,6 +17,7 @@ find_package(fmt REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(rj_geometry_msgs REQUIRED)
+find_package(rj_vision_msgs REQUIRED)
 find_package(rclcpp REQUIRED)
 
 set(RJ_GEOMETRY_DEPS
@@ -24,6 +25,7 @@ set(RJ_GEOMETRY_DEPS
   fmt
   rclcpp
   rj_geometry_msgs
+  rj_vision_msgs
 )
 
 add_library(${PROJECT_NAME} SHARED

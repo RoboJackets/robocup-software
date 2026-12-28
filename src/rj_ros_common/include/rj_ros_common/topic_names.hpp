@@ -29,7 +29,6 @@ constexpr const char* kQuickCommandsSrv{"/referee/quick_commands"};
 }  // namespace referee::topics
 
 namespace vision_receiver::topics {
-constexpr const char* kRawProtobufTopic{"/vision_receiver/raw_protobuf"};
 constexpr const char* kDetectionFrameTopic{"/vision_receiver/detection_frame"};
 }  // namespace vision_receiver::topics
 
